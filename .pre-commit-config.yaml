@@ -1,0 +1,50 @@
+# Tools are installed by uv and pinned together in uv.lock.
+repos:
+  - repo: local
+    hooks:
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+        entry: uv run --locked --no-sync trailing-whitespace-fixer
+        language: system
+        types: [text]
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+        name: Fix end of files
+        entry: uv run --locked --no-sync end-of-file-fixer
+        language: system
+        types: [text]
+      - id: check-json
+        name: Check JSON
+        entry: uv run --locked --no-sync check-json
+        language: system
+        files: '\.json(\.example)?$'
+      - id: check-yaml
+        name: Check YAML
+        entry: uv run --locked --no-sync check-yaml
+        language: system
+        types: [yaml]
+      - id: check-toml
+        name: Check TOML
+        entry: uv run --locked --no-sync check-toml
+        language: system
+        types: [toml]
+      - id: check-merge-conflict
+        name: Check merge conflicts
+        entry: uv run --locked --no-sync check-merge-conflict
+        language: system
+        types: [text]
+      - id: check-added-large-files
+        name: Check large files (1 MiB)
+        entry: uv run --locked --no-sync check-added-large-files
+        language: system
+        args: [--maxkb=1024]
+      - id: ruff-check
+        name: Ruff lint
+        entry: uv run --locked --no-sync ruff check
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: Ruff format
+        entry: uv run --locked --no-sync ruff format
+        language: system
+        types_or: [python, pyi]

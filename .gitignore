@@ -1,0 +1,28 @@
+# Python and generated artifacts
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local credentials and editor state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+.worktrees/
+
+# Keep the generated project configuration; ignore other client state.
+.codex/*
+!.codex/config.toml
