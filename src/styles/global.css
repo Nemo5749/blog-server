@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+    background: #faf8f2;
+    color: #25382f;
+    font-family: "Source Sans 3", system-ui, sans-serif;
+}
+.brand, .page-title, h2 {
+    font-family: "Source Han Serif SC", "Songti SC", serif;
+}
+.brand { font-size: 1.45rem; font-weight: 700; }
+.page-title { margin: 1em 0 0.75em; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.2; }
+a:hover, .article-body a { color: #256345; text-decoration: underline; }
+a:focus-visible { outline: 2px solid #256345; outline-offset: 3px; }
+time { font-family: ui-monospace, monospace; color: #546357; }
+.article-body { line-height: 1.9; overflow-wrap: anywhere; }
+.article-body > * + * { margin-top: 1.25rem; }
+.article-body h2 { margin-top: 2rem; font-size: 1.5rem; font-weight: 700; }
+.article-body pre { overflow-x: auto; padding: 1rem; border-radius: 0.4rem; }
+.article-body img { width: 100%; height: auto; }

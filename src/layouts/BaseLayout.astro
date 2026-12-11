@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+
+interface Props {
+    title?: string;
+    description: string;
+}
+
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content={description} />
+        <title>{title ? `${title} · 小组手记` : '小组手记'}</title>
+        <link rel="alternate" type="application/rss+xml" title="小组手记" href="/rss.xml" />
+    </head>
+    <body class="mx-auto max-w-5xl px-5 sm:px-10">
+        <header class="flex items-center justify-between border-b py-6">
+            <a class="brand" href="/">小组手记</a>
+            <a href="/rss.xml">RSS 订阅 ↗</a>
+        </header>
+        <main><slot /></main>
+    </body>
+</html>

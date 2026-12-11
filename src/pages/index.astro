@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort(
+    (a, b) => b.data.published.getTime() - a.data.published.getTime(),
+);
+---
+<BaseLayout description="小组成员的写作、开发与协作记录。">
+    <h1 class="page-title">文章手记</h1>
+    <ul class="divide-y border-y">
+        {posts.map(({ id, data }) => (
+            <li class="grid gap-3 py-7 sm:grid-cols-[9rem_1fr]">
+                <time datetime={data.published.toISOString()}>{data.published.toISOString().slice(0, 10)}</time>
+                <div>
+                    <h2 class="text-2xl font-semibold"><a href={`/posts/${id}/`}>{data.title}</a></h2>
+                    <p class="mt-3 leading-7">{data.description}</p>
+                </div>
+            </li>
+        ))}
+    </ul>
+</BaseLayout>

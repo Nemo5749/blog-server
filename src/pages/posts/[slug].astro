@@ -1,0 +1,23 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+    return (await getCollection('posts')).map((post) => ({
+        params: { slug: post.id },
+        props: { post },
+    }));
+}
+
+interface Props { post: CollectionEntry<'posts'> }
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, published } = post.data;
+---
+<BaseLayout {title} {description}>
+    <article class="mx-auto max-w-2xl py-12">
+        <time datetime={published.toISOString()}>{published.toISOString().slice(0, 10)}</time>
+        <h1 class="page-title">{title}</h1>
+        <div class="article-body"><Content /></div>
+    </article>
+</BaseLayout>
