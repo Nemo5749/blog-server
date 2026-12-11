@@ -1,0 +1,117 @@
+name: Deploy blog
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: blog-production
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build static site and publish amd64 image
+        id: publish
+        env:
+          DOMAIN: ${{ vars.BLOG_DOMAIN }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$DOMAIN" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]] \
+            || { echo "Set repository variable BLOG_DOMAIN to a lowercase hostname (e.g. blog.duckdns.org)." >&2; exit 1; }
+          repo=${GITHUB_REPOSITORY,,}
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx build --platform linux/amd64 --push \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --build-arg "SITE_URL=https://$DOMAIN" --tag "ghcr.io/$repo:main" \
+            --metadata-file "$RUNNER_TEMP/image.json" .
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/image.json")
+          echo "image=$repo@$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      articles: ${{ steps.rollout.outputs.articles }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Deploy to GCP
+        id: rollout
+        env:
+          BLOG_IMAGE: ${{ needs.build.outputs.image }}
+          BLOG_DOMAIN: ${{ vars.BLOG_DOMAIN }}
+          GCP_SSH_HOST: ${{ secrets.GCP_SSH_HOST }}
+          GCP_SSH_USER: ${{ secrets.GCP_SSH_USER }}
+          GCP_SSH_PORT: ${{ vars.GCP_SSH_PORT || '22' }}
+          SSH_KEY: ${{ secrets.GCP_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.GCP_SSH_KNOWN_HOSTS }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          sshdir=$(mktemp -d)
+          trap 'rm -r -- "$sshdir"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$sshdir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$sshdir/known_hosts"
+          opts=(-i "$sshdir/key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$sshdir/known_hosts")
+          target="$GCP_SSH_USER@$GCP_SSH_HOST"
+          sshcmd=(ssh "${opts[@]}" -p "$GCP_SSH_PORT" -- "$target")
+          release="team-blog/release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          previous=$("${sshcmd[@]}" "set -e; mkdir -p -m 700 '$release'; if test -f team-blog/current/revision; then cat team-blog/current/revision; fi")
+          printf 'BLOG_DOMAIN=%s\nBLOG_IMAGE=%s\n' "$BLOG_DOMAIN" "$BLOG_IMAGE" > "$sshdir/.env"
+          printf '%s\n' "$GITHUB_SHA" > "$sshdir/revision"
+          scp "${opts[@]}" -P "$GCP_SSH_PORT" -- docker-compose.yml scripts/deploy-gcp.sh \
+            "$sshdir/.env" "$sshdir/revision" "$target:$release/"
+          printf '%s' "$TOKEN" | "${sshcmd[@]}" "bash '$release/deploy-gcp.sh' '$GITHUB_ACTOR'"
+
+          base=$(git hash-object -w -t tree /dev/null)
+          if [[ "$previous" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$previous^{commit}"; then
+            base=$previous
+          fi
+          # Compare whole releases. Encode each slug before putting it in Slack text.
+          git diff --no-renames --diff-filter=A --name-only -z "$base" "$GITHUB_SHA" -- 'src/content/posts/*/index.md' |
+            python3 -c 'import json, os, sys, urllib.parse as u
+          paths = os.fsdecode(sys.stdin.buffer.read()).split("\0")
+          urls = ["https://" + os.environ["BLOG_DOMAIN"] + "/posts/" + u.quote(p.split("/")[3], safe="") + "/" for p in paths if p and len(p.split("/")) == 5]
+          print("articles=" + json.dumps(urls))' >> "$GITHUB_OUTPUT"
+
+  notify:
+    needs: [build, deploy]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Slack
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          BUILD: ${{ needs.build.result }}
+          DEPLOY: ${{ needs.deploy.result }}
+          ARTICLES: ${{ needs.deploy.outputs.articles || '[]' }}
+        run: |
+          set -euo pipefail
+          [[ -n "$WEBHOOK" ]] || { echo "Set repository secret SLACK_WEBHOOK_URL." >&2; exit 1; }
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          payload=$(jq -n --arg url "$run_url" --arg b "$BUILD" --arg d "$DEPLOY" --argjson a "$ARTICLES" '
+            {text: ((if $d == "success" then "博客部署成功" else "博客未完成部署" end)
+              + "（build=" + $b + ", deploy=" + $d + "） " + $url
+              + (if $d == "success" and ($a|length)>0 then
+                 "\n新上线文章 " + ($a|length|tostring) + " 篇\n" + ($a[:20]|join("\n"))
+                 else "" end))}')
+          curl --silent --show-error --fail --max-time 20 \
+            -H 'Content-Type: application/json' --data-binary "$payload" "$WEBHOOK"
