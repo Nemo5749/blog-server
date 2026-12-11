@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!Caddyfile
+!package.json
+!package-lock.json
+!astro.config.mjs
+!tsconfig.json
+!src/
+!src/**
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
+**/.DS_Store

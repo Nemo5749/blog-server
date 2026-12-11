@@ -2,22 +2,19 @@
 
 小组成员用 Markdown 在 GitHub 共同维护文章。本站使用 Astro 7 静态输出和 Tailwind CSS 4，提供文章列表、详情页与 RSS。
 
-## 阶段 1 本地验收
+## 本地 Docker 验收
 
-在仓库根目录运行以下命令。源码以只读方式挂载，npm 依赖和构建产物均保存在临时容器内。按 Ctrl+C 结束预览。
+在仓库根目录运行以下命令。脚本使用 Docker Compose 构建本机镜像，等待 Caddy 能提供 RSS 后返回。修改文章后重新运行同一条命令即可更新预览。
 
 ```sh
-docker run --rm -it -p 127.0.0.1:8080:8080 \
-  -v "$PWD:/source:ro" -w /app -e SITE_URL=http://localhost:8080 \
-  node:24-alpine sh -ec '
-    cp -R /source/src /source/package*.json /source/astro.config.mjs /source/tsconfig.json .
-    npm ci && npm run build
-    test -s dist/index.html && test -s dist/posts/first-post/index.html && test -s dist/rss.xml || exit 1
-    exec ./node_modules/.bin/astro preview --host 0.0.0.0 --port 8080
-  '
+./scripts/test-local.sh
 ```
 
 打开 `http://localhost:8080/`，进入《在 Windows 上运行 LiteLLM，让远端程序通过 SSH 调用》，检查端口转发示意图、代码块和文末返回链接。访问 `http://localhost:8080/rss.xml` 可检查订阅条目的文章地址。生产站点地址由构建时的 `SITE_URL` 注入。
+
+查看日志用 `docker logs team-blog-local`，停止预览用 `docker stop team-blog-local`。
+
+生产 Compose 使用 `BLOG_IMAGE` 指定 GHCR 中的 `owner/repository:tag`（也可使用摘要），`BLOG_DOMAIN` 填写公网主机名。构建镜像时传入 `--build-arg SITE_URL=https://你的域名`，让 RSS 地址与 Caddy 提供服务的域名一致。
 
 新增文章时创建 `src/content/posts/<slug>/index.md`（slug 使用小写英文、数字和连字符），填写 `title`、`description`、`published`，配图放在同一目录。首页与 RSS 按发布日期倒序排列。
 
