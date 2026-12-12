@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-fund
 COPY astro.config.mjs tsconfig.json ./
+COPY public/ ./public/
 COPY src/ ./src/
 ARG SITE_URL=http://localhost:8080
 RUN SITE_URL="$SITE_URL" npm run build

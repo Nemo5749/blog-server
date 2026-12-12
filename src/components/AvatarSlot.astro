@@ -15,11 +15,19 @@ const sizeClass = {
 }[size];
 ---
 <div class={sizeClass} data-avatar-slot={size}>
+    {size === 'hero' && (
+        <>
+            <span class="hud-corner hud-tl" aria-hidden="true"></span>
+            <span class="hud-corner hud-tr" aria-hidden="true"></span>
+            <span class="hud-corner hud-bl" aria-hidden="true"></span>
+            <span class="hud-corner hud-br" aria-hidden="true"></span>
+        </>
+    )}
     {siteProfile.avatarSrc ? (
         <img
             src={siteProfile.avatarSrc}
             alt={siteProfile.avatarAlt}
-            class="avatar-img"
+            class={siteProfile.avatarPixelated ? 'avatar-img avatar-img-pixelated' : 'avatar-img'}
             loading={size === 'hero' ? 'eager' : 'lazy'}
         />
     ) : (
@@ -35,6 +43,9 @@ const sizeClass = {
         </div>
     )}
     {showStatus && (
-        <span class="avatar-status-slot" aria-label="状态槽位">{siteProfile.statusLabel}</span>
+        <span class="avatar-status-slot" aria-label="状态槽位">
+            <span class="status-pixel-dot" aria-hidden="true"></span>
+            <span>{siteProfile.statusLabel}</span>
+        </span>
     )}
 </div>

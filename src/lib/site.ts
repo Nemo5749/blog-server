@@ -11,12 +11,11 @@ export const siteProfile = {
     role: 'Developer · Builder',
     statusLabel: 'STATUS: ONLINE',
     tagline: '记录工程实践、工具链折腾与技术笔记的个人站点。',
-    bio: '这里用于展示个人定位与简短自我介绍。后续第 2 步接入像素赛博朋克风格与定制头像后，只需替换此处文案与头像资源即可全站生效。',
-    // 第 2 步接入风格化像素头像时，填入图片路径（如 '/avatar.png' 或静态导入资源）
-    avatarSrc: '' as string,
-    avatarAlt: '个人风格化头像',
+    bio: '专注全栈工程、DevOps 自动化与轻量工具链实践。这里存放经过实测的部署手册、排错记录与技术手记。',
+    avatarSrc: '/avatar.jpg',
+    avatarAlt: 'Nemo 个人封面图',
+    avatarPixelated: false,
     links: [
         { label: 'GitHub', href: 'https://github.com/Nemo5749', external: true },
-        { label: 'RSS', href: '/rss.xml', external: false },
     ] satisfies SocialLink[],
 };

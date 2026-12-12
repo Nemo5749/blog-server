@@ -9,14 +9,14 @@ const recentPosts = allPosts.slice(0, 8);
 ---
 <BaseLayout description={siteProfile.tagline} showSidebar={true}>
     <section>
-        <div class="mb-5 flex flex-wrap items-baseline justify-between gap-4 border-b border-current/15 pb-4">
+        <div class="mb-5 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--border)] pb-4">
             <div>
-                <p class="meta-subtle text-xs uppercase tracking-widest">Latest Entries</p>
+                <p class="meta-subtle text-xs uppercase tracking-widest">// LATEST ENTRIES</p>
                 <h1 class="page-title page-title-compact">最新文章</h1>
             </div>
-            <a class="text-sm" href="/posts/">查看全部归档（{allPosts.length}）→</a>
+            <a class="meta-subtle text-xs" href="/posts/">查看全部归档（{allPosts.length}）→</a>
         </div>
-        <ul class="divide-y divide-current/15 border-b border-current/15">
+        <ul class="divide-y divide-[var(--border)] border-b border-[var(--border)]">
             {recentPosts.map((post) => <PostRow post={post} />)}
         </ul>
     </section>

@@ -19,15 +19,15 @@ interface Props {
 const { tag } = Astro.props;
 ---
 <BaseLayout title={`标签：${tag.name}`} description={`包含标签 #${tag.name} 的全部文章。`} showSidebar={true}>
-    <section class="mb-6 border-b border-current/15 pb-4">
+    <section class="mb-6 border-b border-[var(--border)] pb-4">
         <div class="mb-3">
-            <a class="text-sm" href="/tags/">← 返回标签索引</a>
+            <a class="meta-subtle text-xs" href="/tags/">← 返回标签索引</a>
         </div>
-        <p class="meta-subtle text-xs uppercase tracking-widest">Topic · 共 {tag.count} 篇</p>
+        <p class="meta-subtle text-xs uppercase tracking-widest">// TOPIC · 共 {tag.count} 篇</p>
         <h1 class="page-title page-title-compact">#{tag.name}</h1>
     </section>
 
-    <ul class="divide-y divide-current/15 border-b border-current/15">
+    <ul class="divide-y divide-[var(--border)] border-b border-[var(--border)]">
         {tag.posts.map((post) => <PostRow post={post} />)}
     </ul>
 </BaseLayout>

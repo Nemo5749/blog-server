@@ -35,17 +35,17 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
         <div class={tocHeadings.length > 0 ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-12' : ''}>
             <article class="min-w-0 max-w-3xl">
-                <header class="border-b border-current/15 pb-7">
-                    <div class="meta-subtle flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                        <time datetime={published.toISOString()}>发布于 {formatDate(published)}</time>
+                <header class="border-b border-[var(--border)] pb-7">
+                    <div class="meta-subtle flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                        <time datetime={published.toISOString()}>PUBLISHED {formatDate(published)}</time>
                         {updated && (
-                            <time datetime={updated.toISOString()}>更新于 {formatDate(updated)}</time>
+                            <time datetime={updated.toISOString()}>UPDATED {formatDate(updated)}</time>
                         )}
-                        <span>作者：{author}</span>
-                        <span>约 {post.readingMinutes} 分钟阅读</span>
+                        <span>BY {author}</span>
+                        <span>~ {post.readingMinutes} MIN READ</span>
                     </div>
                     <h1 class="page-title">{title}</h1>
-                    <p class="text-base leading-7 opacity-85">{description}</p>
+                    <p class="text-base leading-7" style="color: var(--ink-soft);">{description}</p>
                     {tags.length > 0 && (
                         <div class="mt-4 flex flex-wrap gap-2 text-xs">
                             {tags.map((tag) => (
@@ -56,8 +56,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
                 </header>
 
                 {tocHeadings.length > 0 && (
-                    <details class="mt-6 rounded-md border border-current/15 p-4 lg:hidden">
-                        <summary class="cursor-pointer text-sm font-semibold">文章目录（{tocHeadings.length}）</summary>
+                    <details class="mt-6 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-4 lg:hidden">
+                        <summary class="cursor-pointer font-mono text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">// 文章目录（{tocHeadings.length}）</summary>
                         <ul class="toc-list mt-3">
                             {tocHeadings.map((h) => (
                                 <li class={h.depth === 3 ? 'toc-depth-3' : ''}>
@@ -74,26 +74,26 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
                 <AuthorCard />
 
-                <nav aria-label="文章翻页" class="mt-8 grid gap-4 border-t border-current/15 pt-8 sm:grid-cols-2">
+                <nav aria-label="文章翻页" class="mt-8 grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
                     <div>
                         {newerPost && (
-                            <a class="block rounded-md border border-current/15 p-4 no-underline hover:border-current/40" href={`/posts/${newerPost.id}/`}>
+                            <a class="block rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-4 no-underline shadow-[3px_3px_0_var(--shadow-hard)] hover:border-[var(--accent)]" href={`/posts/${newerPost.id}/`}>
                                 <span class="meta-subtle block text-xs">← 上一篇（较新）</span>
-                                <span class="mt-1 block font-semibold">{newerPost.data.title}</span>
+                                <span class="mt-1 block font-bold">{newerPost.data.title}</span>
                             </a>
                         )}
                     </div>
                     <div class="sm:text-right">
                         {olderPost && (
-                            <a class="block rounded-md border border-current/15 p-4 no-underline hover:border-current/40" href={`/posts/${olderPost.id}/`}>
+                            <a class="block rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-4 no-underline shadow-[3px_3px_0_var(--shadow-hard)] hover:border-[var(--accent)]" href={`/posts/${olderPost.id}/`}>
                                 <span class="meta-subtle block text-xs">下一篇（较早）→</span>
-                                <span class="mt-1 block font-semibold">{olderPost.data.title}</span>
+                                <span class="mt-1 block font-bold">{olderPost.data.title}</span>
                             </a>
                         )}
                     </div>
                 </nav>
 
-                <div class="mt-6 flex flex-wrap gap-3">
+                <div class="mt-6 flex flex-wrap gap-3 text-xs">
                     <a class="btn-link" href="/posts/">全部文章</a>
                     <a class="btn-link" href="/tags/">按标签浏览</a>
                 </div>
@@ -101,8 +101,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
             {tocHeadings.length > 0 && (
                 <aside class="hidden lg:block" aria-label="文章目录">
-                    <div class="sticky top-8 border-l border-current/15 pl-5">
-                        <p class="meta-subtle mb-3 text-xs font-semibold uppercase tracking-wider">目录</p>
+                    <div class="sticky top-8 border-l-2 border-[var(--border)] pl-5">
+                        <p class="mb-3 font-mono text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">// TOC</p>
                         <ul class="toc-list">
                             {tocHeadings.map((h) => (
                                 <li class={h.depth === 3 ? 'toc-depth-3' : ''}>
