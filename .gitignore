@@ -31,3 +31,18 @@ node_modules/
 
 # Google Drive draft/media staging
 /drive-staging/
+
+# Keep art references and frame exports local. Track the source notes only.
+/assets/staging/*
+!/assets/staging/soup-pot-ref/
+/assets/staging/soup-pot-ref/*
+!/assets/staging/soup-pot-ref/README.md
+/assets/avatars/
+/assets/widgets/**/soup-pot-static.png
+/assets/**/*.psd
+/assets/**/*.psb
+/assets/**/*.kra
+/assets/**/*.fig
+/assets/**/*.mov
+/assets/**/*.mp4
+/assets/**/*.zip
