@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostRow from '../../components/PostRow.astro';
+import { getAllTags, getSortedPosts, type TagSummary } from '../../lib/posts';
+
+export async function getStaticPaths() {
+    const posts = await getSortedPosts();
+    const tags = getAllTags(posts);
+    return tags.map((tag) => ({
+        params: { tag: tag.slug },
+        props: { tag },
+    }));
+}
+
+interface Props {
+    tag: TagSummary;
+}
+
+const { tag } = Astro.props;
+---
+<BaseLayout title={`标签：${tag.name}`} description={`包含标签 #${tag.name} 的全部文章。`} showSidebar={true}>
+    <section class="mb-6 border-b border-current/15 pb-4">
+        <div class="mb-3">
+            <a class="text-sm" href="/tags/">← 返回标签索引</a>
+        </div>
+        <p class="meta-subtle text-xs uppercase tracking-widest">Topic · 共 {tag.count} 篇</p>
+        <h1 class="page-title page-title-compact">#{tag.name}</h1>
+    </section>
+
+    <ul class="divide-y divide-current/15 border-b border-current/15">
+        {tag.posts.map((post) => <PostRow post={post} />)}
+    </ul>
+</BaseLayout>

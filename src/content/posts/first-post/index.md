@@ -2,6 +2,12 @@
 title: 在 Windows 上运行 LiteLLM，让远端程序通过 SSH 调用
 description: 迁移两条非 Vertex AI 模型路由，在 Windows 本机验证代理，再把远端回环端口转发到它。
 published: 2026-12-11
+author: 小组维护者
+tags:
+  - LiteLLM
+  - SSH
+  - Windows
+featured: true
 ---
 
 这套配置让同事在 Windows 上保管上游网关凭据，远端程序只访问本机地址。假设程序直接运行在远端主机上，它请求的是 `http://127.0.0.1:14000/v1`。Windows 主动建立 SSH 连接，连接内的请求回到 Windows 的 `127.0.0.1:4000`，由 LiteLLM 选路并请求上游。

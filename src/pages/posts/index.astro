@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostRow from '../../components/PostRow.astro';
+import { getSortedPosts, type EnrichedPost } from '../../lib/posts';
+
+const posts = await getSortedPosts();
+const grouped = new Map<number, EnrichedPost[]>();
+for (const post of posts) {
+    const year = post.data.published.getUTCFullYear();
+    const bucket = grouped.get(year);
+    if (bucket) {
+        bucket.push(post);
+    } else {
+        grouped.set(year, [post]);
+    }
+}
+const years = Array.from(grouped.entries()).sort((a, b) => b[0] - a[0]);
+---
+<BaseLayout title="文章归档" description="按时间归档浏览全部文章。" showSidebar={true}>
+    <section class="mb-6 border-b border-current/15 pb-4">
+        <p class="meta-subtle text-xs uppercase tracking-widest">Archive · 共 {posts.length} 篇</p>
+        <h1 class="page-title page-title-compact">文章归档</h1>
+    </section>
+
+    {years.map(([year, yearPosts]) => (
+        <section class="mb-10">
+            <h2 class="mb-3 text-xl font-bold">{year}</h2>
+            <ul class="divide-y divide-current/15 border-y border-current/15">
+                {yearPosts.map((post) => <PostRow post={post} />)}
+            </ul>
+        </section>
+    ))}
+</BaseLayout>

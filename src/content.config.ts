@@ -12,6 +12,10 @@ const posts = defineCollection({
         title: z.string().min(1),
         description: z.string().min(1),
         published: z.coerce.date(),
+        updated: z.coerce.date().optional(),
+        author: z.string().min(1).default('小组维护者'),
+        tags: z.array(z.string().min(1)).default([]),
+        featured: z.boolean().default(false),
     }),
 });
 

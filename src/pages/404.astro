@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="页面未找到" description="访问的页面不存在或已移动。">
+    <section class="py-16">
+        <p class="meta-subtle text-sm">HTTP 404</p>
+        <h1 class="page-title">找不到这个页面</h1>
+        <p class="max-w-xl leading-8 opacity-90">
+            链接可能已更新，或者文章路径拼写有误。你可以回到首页，或直接从文章归档与标签索引继续浏览。
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a class="btn-link btn-link-primary" href="/">回到首页</a>
+            <a class="btn-link" href="/posts/">文章归档</a>
+            <a class="btn-link" href="/tags/">标签索引</a>
+        </div>
+    </section>
+</BaseLayout>

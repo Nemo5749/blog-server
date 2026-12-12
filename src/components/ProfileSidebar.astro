@@ -1,0 +1,78 @@
+---
+import AvatarSlot from './AvatarSlot.astro';
+import { getAllTags, getSortedPosts } from '../lib/posts';
+import { siteProfile } from '../lib/site';
+
+interface Props {
+    currentPath?: string;
+}
+
+const { currentPath = '' } = Astro.props;
+const allPosts = await getSortedPosts();
+const tags = getAllTags(allPosts);
+const onAboutPage = currentPath.startsWith('/about');
+---
+<aside aria-label="个人信息侧边栏" class="profile-sidebar">
+    <div class="profile-sidebar-card">
+        <div class="profile-sidebar-identity">
+            <div class="profile-sidebar-avatar">
+                <AvatarSlot size="hero" showStatus={true} />
+            </div>
+            <div class="profile-sidebar-meta">
+                <p class="profile-sidebar-name">{siteProfile.authorName}</p>
+                <p class="meta-subtle text-xs">{siteProfile.handle} · {siteProfile.role}</p>
+                <p class="mt-2.5 text-sm leading-6 opacity-85">{siteProfile.tagline}</p>
+            </div>
+        </div>
+
+        <p class="mt-4 hidden text-xs leading-6 opacity-75 lg:block">{siteProfile.bio}</p>
+
+        <dl class="profile-stats mt-4">
+            <div>
+                <dt class="meta-subtle text-xs">文章</dt>
+                <dd class="text-base font-bold">
+                    <a href="/posts/">{allPosts.length}</a>
+                </dd>
+            </div>
+            <div>
+                <dt class="meta-subtle text-xs">标签</dt>
+                <dd class="text-base font-bold">
+                    <a href="/tags/">{tags.length}</a>
+                </dd>
+            </div>
+        </dl>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2.5">
+            {!onAboutPage && (
+                <a class="btn-link btn-link-primary text-xs" href="/about/">个人档案</a>
+            )}
+            {siteProfile.links.map(({ label, href, external }) => (
+                <a
+                    class="btn-link text-xs"
+                    href={href}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noreferrer' : undefined}
+                >
+                    {label}{external ? ' ↗' : ''}
+                </a>
+            ))}
+        </div>
+
+        {tags.length > 0 && (
+            <div class="mt-5 hidden border-t border-current/15 pt-4 lg:block">
+                <div class="mb-2.5 flex items-baseline justify-between">
+                    <span class="meta-subtle text-xs uppercase tracking-wider">标签</span>
+                    <a class="text-xs" href="/tags/">全部 →</a>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                    {tags.slice(0, 12).map(({ name, slug, count }) => (
+                        <a class="tag-chip" href={`/tags/${slug}/`}>
+                            <span>#{name}</span>
+                            <span class="meta-subtle">{count}</span>
+                        </a>
+                    ))}
+                </div>
+            </div>
+        )}
+    </div>
+</aside>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllTags, getSortedPosts } from '../../lib/posts';
+
+const posts = await getSortedPosts();
+const tags = getAllTags(posts);
+---
+<BaseLayout title="标签索引" description="按主题标签浏览博客文章。" showSidebar={true}>
+    <section class="mb-6 border-b border-current/15 pb-4">
+        <p class="meta-subtle text-xs uppercase tracking-widest">Topics · 共 {tags.length} 个标签</p>
+        <h1 class="page-title page-title-compact">标签索引</h1>
+    </section>
+
+    {tags.length > 0 ? (
+        <ul class="grid gap-3 sm:grid-cols-2">
+            {tags.map(({ name, slug, count }) => (
+                <li>
+                    <a
+                        class="flex items-center justify-between rounded-md border border-current/15 px-4 py-3.5 no-underline hover:border-current/40"
+                        href={`/tags/${slug}/`}
+                    >
+                        <span class="font-semibold">#{name}</span>
+                        <span class="meta-subtle text-sm">{count} 篇</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    ) : (
+        <p class="opacity-80">暂时还没有标签。给文章的 Frontmatter 加上 <code>tags</code> 后会自动出现在这里。</p>
+    )}
+</BaseLayout>

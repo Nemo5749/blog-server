@@ -1,12 +1,24 @@
 ---
 import '../styles/global.css';
+import AvatarSlot from '../components/AvatarSlot.astro';
+import ProfileSidebar from '../components/ProfileSidebar.astro';
+import { siteProfile } from '../lib/site';
 
 interface Props {
     title?: string;
     description: string;
+    showSidebar?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, showSidebar = false } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+    { href: '/', label: '首页', isActive: (p: string) => p === '/' },
+    { href: '/posts/', label: '文章', isActive: (p: string) => p.startsWith('/posts') },
+    { href: '/tags/', label: '标签', isActive: (p: string) => p.startsWith('/tags') },
+    { href: '/about/', label: '关于', isActive: (p: string) => p.startsWith('/about') },
+];
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -14,14 +26,55 @@ const { title, description } = Astro.props;
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
-        <title>{title ? `${title} · 小组手记` : '小组手记'}</title>
-        <link rel="alternate" type="application/rss+xml" title="小组手记" href="/rss.xml" />
+        <title>{title ? `${title} · ${siteProfile.siteName}` : siteProfile.siteName}</title>
+        <link rel="alternate" type="application/rss+xml" title={siteProfile.siteName} href="/rss.xml" />
     </head>
-    <body class="mx-auto max-w-5xl px-5 sm:px-10">
-        <header class="flex items-center justify-between border-b py-6">
-            <a class="brand" href="/">小组手记</a>
-            <a href="/rss.xml">RSS 订阅 ↗</a>
+    <body class="mx-auto flex min-h-screen max-w-6xl flex-col px-5 sm:px-10">
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-current/15 py-5">
+            <a class="brand-anchor" href="/">
+                <AvatarSlot size="sm" />
+                <span class="brand">{siteProfile.siteName}</span>
+            </a>
+            <nav aria-label="主导航" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm sm:text-base">
+                {navItems.map(({ href, label, isActive }) => {
+                    const active = isActive(currentPath);
+                    return (
+                        <a
+                            href={href}
+                            class={active ? 'nav-link nav-link-active' : 'nav-link'}
+                            aria-current={active ? 'page' : undefined}
+                        >
+                            {label}
+                        </a>
+                    );
+                })}
+                <a class="nav-link" href="/rss.xml">RSS ↗</a>
+            </nav>
         </header>
-        <main><slot /></main>
+
+        <main class="flex-1">
+            {showSidebar ? (
+                <div class="sidebar-shell py-8 sm:py-10">
+                    <ProfileSidebar currentPath={currentPath} />
+                    <div class="min-w-0">
+                        <slot />
+                    </div>
+                </div>
+            ) : (
+                <slot />
+            )}
+        </main>
+
+        <footer class="mt-16 border-t border-current/15 py-8 text-sm opacity-80">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p>{siteProfile.siteName} · {siteProfile.authorName} ({siteProfile.handle})</p>
+                <div class="flex flex-wrap gap-x-5 gap-y-1">
+                    <a href="/posts/">全部文章</a>
+                    <a href="/tags/">标签索引</a>
+                    <a href="/about/">关于我</a>
+                    <a href="/rss.xml">RSS 订阅</a>
+                </div>
+            </div>
+        </footer>
     </body>
 </html>

@@ -1,0 +1,40 @@
+---
+import { siteProfile } from '../lib/site';
+
+interface Props {
+    size?: 'sm' | 'card' | 'hero';
+    showStatus?: boolean;
+}
+
+const { size = 'hero', showStatus = false } = Astro.props;
+
+const sizeClass = {
+    sm: 'avatar-slot avatar-slot-sm',
+    card: 'avatar-slot avatar-slot-card',
+    hero: 'avatar-slot avatar-slot-hero',
+}[size];
+---
+<div class={sizeClass} data-avatar-slot={size}>
+    {siteProfile.avatarSrc ? (
+        <img
+            src={siteProfile.avatarSrc}
+            alt={siteProfile.avatarAlt}
+            class="avatar-img"
+            loading={size === 'hero' ? 'eager' : 'lazy'}
+        />
+    ) : (
+        <div class="avatar-placeholder" role="img" aria-label={`${siteProfile.avatarAlt}占位框`}>
+            {size === 'sm' ? (
+                <span class="avatar-placeholder-mini">AV</span>
+            ) : (
+                <>
+                    <span class="avatar-placeholder-label">AVATAR SLOT</span>
+                    <span class="avatar-placeholder-hint">1:1 像素头像预留位</span>
+                </>
+            )}
+        </div>
+    )}
+    {showStatus && (
+        <span class="avatar-status-slot" aria-label="状态槽位">{siteProfile.statusLabel}</span>
+    )}
+</div>
