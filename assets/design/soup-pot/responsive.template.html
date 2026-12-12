@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汤锅手记 · 阶段 D 版式预览</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #d7dcd7; font: 16px/1.65 "PingFang SC", "Microsoft YaHei", sans-serif }
+button, select { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0 }
+button:hover { text-decoration: underline; text-underline-offset: 5px }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px }
+.controls { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
+    gap: 6px 14px; flex-wrap: wrap; padding: 8px; background: #263732; color: #f6f2e6; font-size: 14px }
+.controls button, select { background: #394e47; padding: 5px 12px; border-radius: 6px }
+.controls select { color-scheme: dark }
+.controls b { letter-spacing: .08em; margin-right: 8px }
+@media (max-width: 740px) {
+    .controls b { display: none }
+    .controls { gap: 5px; font-size: 13px }
+    .controls button, select { padding: 6px 8px }
+}
+@media (max-width: 380px) {
+    .controls { font-size: 12px; gap: 4px; padding-inline: 3px }
+    .controls button, select { padding-inline: 5px }
+    select { max-width: 74px }
+}
+#page {
+    container-type: inline-size; max-width: 100%; margin: auto; min-height: 100vh;
+    --paper: #fcf9f2; --ink: #382b20; --muted: #685f53; --accent: #375a3f;
+    --rule: #d6d4be; --leaf: #97a684; --serif: Georgia, "Songti SC", "Noto Serif SC", serif;
+    background: var(--paper); color: var(--ink)
+}
+#page.night {
+    --paper: #182834; --ink: #f8eddc; --muted: #bdcdd4; --accent: #f1ce8e;
+    --rule: #405664; --leaf: #637b84
+}
+.night #iron-body { fill: #59575a }
+.night #ground-shadow { fill: #071119 }
+.night #pot-ochre-edge { fill: #ffc16b }
+.night #ladle-outline { fill: #936449 }
+.night #pot [stroke="#fffdf8"] { stroke: #f5dec0 }
+#pot { width: 154px; aspect-ratio: 270 / 420; pointer-events: none; justify-self: center; align-self: center }
+#pot svg { display: block; width: 100%; height: 100% }
+#page:not(.article) .detail, #page.article .home, .night .day-only, #page:not(.night) .night-only { display: none }
+header, main { width: min(88%, 1264px); margin: auto }
+header, .brand, .menu, .heading, .byline, .links, .meta { display: flex; align-items: center }
+header { height: 84px; gap: 25px; font-size: 18px }
+.brand { font: bold 30px var(--serif); gap: 15px; margin-right: auto }
+.portrait { display: block; width: 50px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; background: white }
+.menu { gap: min(3.6cqw, 52px); font-weight: 500 }
+.menu span:last-child { border-right: 1px solid var(--rule); padding-right: 20px }
+#page:not(.article) .menu button:first-child, .article .menu button:nth-child(2) {
+    color: var(--accent); box-shadow: 0 2px var(--leaf); padding-block: 7px
+}
+#theme { width: 36px; font: 29px Georgia, serif }
+.night #theme, .heading .night-only { color: var(--accent) }
+.compact { display: none }
+.hero { height: min(22.22cqw, 430px); background: center / cover url("{{day.webp}}") }
+.night .hero { background-image: url("{{night.webp}}") }
+main { display: grid; grid-template-columns: 24.5% 1fr; padding: 44px 0 40px }
+aside { text-align: center; padding-right: min(3cqw, 44px); border-right: 1px solid var(--rule) }
+aside .portrait { width: min(12cqw,166px); margin: auto; border: 2px solid var(--leaf) }
+.name { font: bold 34px/1.45 var(--serif); margin-top: 6px }
+small, p, .meta, .byline { color: var(--muted) }
+p { margin: 0 }
+aside p { margin: 18px auto 22px; max-width: 226px; text-wrap: balance }
+.links { justify-content: space-around; gap: 8px; flex-wrap: wrap; margin-block: 22px; font-size: 15px }
+.social { display: flex; justify-content: space-between; margin-top: 22px; width: 100% }
+.links span, .heading span:last-child, .tags, .read, .back { color: var(--accent); font-weight: 500 }
+.branch { width: 158px; display: block; margin: 25px auto 0; mix-blend-mode: multiply }
+.branch.compact { display: none }
+.branch, .twig { filter: contrast(1.12) }
+.night .branch, .night .twig { mix-blend-mode: screen; filter: contrast(1.15) grayscale(1) invert(1) sepia(1) saturate(1.6) brightness(1.5) }
+section { min-width: 0; padding-left: min(3.35cqw, 48px) }
+.heading { gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--leaf) }
+.twig { width: 52px; mix-blend-mode: multiply }
+h1, h2 { margin: 0; font: bold clamp(24px, 2.36cqw, 34px)/1.55 var(--serif); text-wrap: balance }
+h2 { margin-right: auto }
+.entry { display: grid; grid-template-columns: 68% 1fr; border-bottom: 1px solid var(--rule);
+    padding: 32px 0 28px; grid-template-areas: "meta pot" "title pot" "summary pot" "byline read";
+    align-items: center; row-gap: 12px }
+.meta { grid-area: meta; gap: 22px }
+h1 { grid-area: title }
+.summary { grid-area: summary; max-width: 602px }
+.byline { grid-area: byline; gap: 36px; padding-top: 16px }
+.tags { word-spacing: 15px }
+.meta span:not(.tags) { word-spacing: 5px }
+.read { grid-area: read; justify-self: end; padding-top: 16px; font-size: 17px }
+#pot { grid-area: pot }
+.article header { border-bottom: 1px solid var(--rule) }
+.article main { display: block; width: min(80%,1152px); padding-top: 34px }
+.article section { padding: 0 }
+.article .entry { padding: 0 0 28px; grid-template-areas: "back pot" "title pot" "meta pot";
+    grid-template-columns: 70% 1fr; row-gap: 14px }
+.back { grid-area: back; justify-self: start }
+.article #pot { width: 134px }
+.article h1 { font-size: clamp(26px,3cqw,42px); line-height: 1.48 }
+.article .meta { flex-wrap: wrap; gap: 6px 16px }
+.article .tags { margin-left: 20px }
+.intro { max-width: 780px; margin-top: 34px; font-size: 19px; line-height: 2 }
+.intro p { color: var(--ink) }
+.intro h2 { font-size: 28px; margin-top: 34px }
+@container (max-width: 1100px) {
+    header, main, .article main { width: 92% }
+    .links { font-size: 14px; gap: 6px }
+    .tags { word-spacing: 7px }
+    .byline { gap: 16px }
+    #pot { width: 128px }
+}
+@container (max-width: 930px) {
+    header { height: 68px; font-size: 16px; gap: 15px }
+    .brand { font-size: 25px }
+    .menu { gap: 22px }
+    .hero { height: max(162px,26cqw); background-position: 55% center }
+    main { display: block; padding-top: 22px }
+    aside { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 0 16px;
+        text-align: left; padding: 0; border: none; max-width: 590px; margin: 0 auto 22px }
+    aside .portrait { width: 88px; grid-row: 1 / 3 }
+    .name { display: inline; margin-right: 12px; font-size: 25px }
+    aside p { max-width: 100%; margin: 0; font-size: 15px; text-wrap: wrap }
+    .links { grid-column: 1 / -1; margin: 18px 0 0; justify-content: space-between }
+    .social { display: contents }
+    aside .branch { display: none }
+    section { padding: 0 }
+    .article .tags { margin-left: 0 }
+    .article .meta { font-size: 14px }
+}
+@container (max-width: 680px) {
+    header, main, .article main { width: 89% }
+    header { height: 64px; gap: 14px }
+    .brand { gap: 10px; font-size: 23px }
+    .brand img { width: 38px }
+    .menu, .role { display: none }
+    .compact, .branch.compact { display: block }
+    header .compact { width: 22px; height: 17px; border-block: 2px solid; background: linear-gradient(currentColor,currentColor) center / 100% 2px no-repeat }
+    .heading { padding-bottom: 10px; font-size: 14px; gap: 7px }
+    .twig { width: 36px }
+    .heading .wide { display: none }
+    .entry { padding: 18px 0 10px; grid-template-columns: 1fr 1fr; row-gap: 10px;
+        grid-template-areas: "meta meta" "title title" "summary summary" "byline byline" "pot read" }
+    .meta, .byline { font-size: 14px }
+    h1 { font-size: 22px }
+    .summary { font-size: 15px }
+    .byline { padding-top: 5px; gap: 22px; flex-wrap: wrap }
+    .read { padding: 0 }
+    #pot, .article #pot { width: 72px; justify-self: start; margin-left: 8px }
+    .article main { padding-top: 22px }
+    .article .entry { grid-template-columns: 1fr 80px; grid-template-areas: "back back" "title title" "meta pot"; gap: 10px 0; padding-bottom: 12px }
+    .article h1 { font-size: 25px; line-height: 1.55 }
+    .article .meta { gap: 10px; font-size: 14px }
+    .article #pot { margin: 0 }
+    .intro { font-size: 17px; margin-top: 22px }
+    .intro h2 { font-size: 23px }
+    .branch { width: 120px }
+}
+@container (max-width: 380px) {
+    .links, .heading, .byline, .article .meta { font-size: 13px }
+    .links, .byline { gap: 5px }
+    .links { font-size: 12px }
+    .article .meta { column-gap: 5px }
+    .article .meta span:not(.tags) { word-spacing: 0 }
+    .article .tags { white-space: nowrap }
+    .tags { word-spacing: 4px }
+    h1, .article h1 { font-size: 21px }
+    h2 { font-size: 22px }
+    aside { grid-template-columns: 76px 1fr; gap: 0 10px }
+    aside .portrait { width: 74px }
+}
+</style>
+</head>
+<body>
+<div class="controls" role="group" aria-label="版式预览工具">
+    <b>汤锅手记 · D</b>
+    <select id="width" aria-label="预览宽度">
+        <option value="100%">自适应</option><option value="768px">平板 768</option>
+        <option value="390px">手机 390</option><option value="320px">小屏 320</option>
+    </select>
+    <button id="switch">看文章</button><button id="mode">切到夜间</button>
+    <button id="play">暂停</button><button id="stir">从搅拌看起</button>
+</div>
+<div id="page">
+<header>
+    <button class="brand" data-view="home"><img class="portrait" src="{{avatar}}" alt="">个人手记</button>
+    <div class="menu"><button data-view="home">首页</button><button data-view="article">文章</button><span>标签</span><span>关于</span><span>RSS ↗</span></div>
+    <button id="theme" aria-label="切换日夜主题"><span class="day-only">☾</span><span class="night-only">☼</span></button>
+    <span class="compact" aria-hidden="true"></span>
+</header>
+<div class="hero home"></div>
+<main>
+    <aside class="home">
+        <img class="portrait" src="{{avatar}}" alt="Nemo">
+        <div><div class="name">{{author}}</div><small>@nemo<span class="role">　·　Developer　·　Builder</span></small></div>
+        <p>记录工程实践、工具链折腾与技术笔记的个人站点。</p>
+        <div class="links">文章 1　│　标签 3<div class="social"><span>个人档案</span><span>GitHub ↗</span><span>RSS</span></div></div>
+        <img class="branch" src="{{branch.png}}" alt="">
+    </aside>
+    <section>
+        <div class="heading home">
+            <img class="twig" src="{{twig.png}}" alt=""><h2>最新文章</h2><span><span class="wide">查看</span>全部归档 (1) →</span>
+        </div>
+        <div class="entry">
+            <button class="back detail" data-view="home">← 返回文章列表</button>
+            <div class="meta"><time>{{published}}</time><span>· 约 7 分钟</span><span class="detail">· {{author}}</span>
+                <span class="tags detail">#LiteLLM #SSH #Windows</span></div>
+            <h1>{{title}}</h1>
+            <p class="summary home">{{description}}</p>
+            <div class="byline home">{{author}}<span class="tags">#LiteLLM #SSH #Windows</span></div>
+            <div id="pot" aria-hidden="true"><!--SVG--></div>
+            <button class="read home" data-view="article">阅读全文 →</button>
+        </div>
+        <div class="intro detail"><p>{{intro}}</p><h2>1. 先准备好上游路由参数</h2></div>
+        <img class="branch compact home" src="{{branch.png}}" alt="">
+    </section>
+</main>
+</div>
+<script>/*GSAP*/</script>
+<script>/*MOTION*/</script>
+<script>
+const byId = id => document.getElementById(id);
+const page = byId('page');
+const pot = byId('pot');
+const motion = createSoupMotion(pot.querySelector('svg'), /*DATA*/null, gsap);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let autoplay = !reduce.matches;
+let inView = false;
+motion.setLoop(true);
+function sync() {
+    if (autoplay && inView && !document.hidden) motion.play();
+    else motion.pause();
+    byId('play').textContent = autoplay ? '暂停' : '播放';
+}
+new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    sync();
+}).observe(pot);
+document.addEventListener('visibilitychange', sync);
+reduce.addEventListener('change', () => { autoplay = !reduce.matches; sync(); });
+function reveal() {
+    const rect = pot.getBoundingClientRect();
+    if (rect.bottom > innerHeight || rect.top < document.querySelector('.controls').offsetHeight) {
+        pot.scrollIntoView({block: 'center'});
+    }
+}
+byId('play').onclick = () => {
+    autoplay = !autoplay;
+    if (autoplay) reveal();
+    sync();
+};
+byId('stir').onclick = () => {
+    motion.seek(152);
+    autoplay = true;
+    reveal();
+    sync();
+};
+byId('theme').onclick = byId('mode').onclick = () => {
+    const night = page.classList.toggle('night');
+    byId('mode').textContent = night ? '切到日间' : '切到夜间';
+};
+function view(article) {
+    page.classList.toggle('article', article);
+    byId('switch').textContent = article ? '看首页' : '看文章';
+    window.scrollTo(0, 0);
+}
+byId('switch').onclick = () => view(!page.classList.contains('article'));
+document.querySelectorAll('[data-view]').forEach(button => {
+    button.onclick = () => view(button.dataset.view === 'article');
+});
+byId('width').onchange = event => {
+    page.style.width = event.target.value;
+    window.scrollTo(0, 0);
+};
+</script>
+</body>
+</html>

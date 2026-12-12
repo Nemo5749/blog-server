@@ -1,0 +1,318 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" width="420" height="360" role="img" aria-label="动态手绘炖汤锅与盛汤交互图案">
+  <defs>
+    <!-- Soft warm sticker drop shadow matching storybook aesthetic -->
+    <filter id="sticker-shadow" x="-12%" y="-12%" width="128%" height="128%">
+      <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#5c2822" flood-opacity="0.22" />
+    </filter>
+    <!-- Hand-drawn white die-cut sticker outline around main silhouette -->
+    <filter id="white-sticker" x="-14%" y="-14%" width="128%" height="128%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="4.5" result="thick" />
+      <feFlood flood-color="#fffdf8" result="whiteFill" />
+      <feComposite in="whiteFill" in2="thick" operator="in" result="whiteOutline" />
+      <feDropShadow in="whiteOutline" dx="0" dy="4" stdDeviation="3.5" flood-color="#612822" flood-opacity="0.25" result="outlineShadow" />
+      <feMerge>
+        <feMergeNode in="outlineShadow" />
+        <feMergeNode in="whiteOutline" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <!-- Warm golden glow for the ladle & interactive + button -->
+    <linearGradient id="pot-body-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3c3f46" />
+      <stop offset="32%" stop-color="#2e3036" />
+      <stop offset="78%" stop-color="#26282d" />
+      <stop offset="100%" stop-color="#3a3c42" />
+    </linearGradient>
+    <linearGradient id="stew-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d4834c" />
+      <stop offset="55%" stop-color="#b55d38" />
+      <stop offset="100%" stop-color="#8b3c25" />
+    </linearGradient>
+    <linearGradient id="ladle-wood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b8764b" />
+      <stop offset="45%" stop-color="#8c5032" />
+      <stop offset="100%" stop-color="#63331e" />
+    </linearGradient>
+    <linearGradient id="gold-medallion" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe18c" />
+      <stop offset="55%" stop-color="#f2be54" />
+      <stop offset="100%" stop-color="#d49332" />
+    </linearGradient>
+    <linearGradient id="ceramic-brown" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b6959" />
+      <stop offset="55%" stop-color="#6f5043" />
+      <stop offset="100%" stop-color="#53392f" />
+    </linearGradient>
+    <linearGradient id="steam-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#d8c3ab" stop-opacity="0.72" />
+      <stop offset="60%" stop-color="#e5d5c3" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="pot-inner-clip">
+      <ellipse cx="184" cy="176" rx="70" ry="15" />
+    </clipPath>
+    <clipPath id="front-bowl-clip">
+      <ellipse cx="238" cy="279" rx="28" ry="8.5" />
+    </clipPath>
+    <clipPath id="mug-top-clip">
+      <ellipse cx="268" cy="236" rx="18" ry="5.5" />
+    </clipPath>
+  </defs>
+
+  <style><![CDATA[
+    /* 12-second choreography modeled on 00:14-00:26:
+       0-18%: gentle simmer
+       18-36%: ladle stirs across the stew with motion lines
+       36-46%: ladle lifts up out of the pot brimming with stew
+       46-62%: glides over front bowl, tilts to pour soup ribbon
+       62-78%: glides over back mug, tilts to pour soup ribbon
+       78-90%: returns above pot and dips smoothly back into stew
+       90-100%: cozy simmering rest with full steaming bowls */
+
+    .pot-assembly {
+      transform-origin: 184px 235px;
+      animation: pot-simmer 3.2s ease-in-out infinite;
+    }
+    @keyframes pot-simmer {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      50% { transform: translateY(-1.2px) scale(1.005, 0.996); }
+    }
+
+    .steam-1 { animation: steam-rise 3.4s ease-out infinite; }
+    .steam-2 { animation: steam-rise 3.4s ease-out 1.1s infinite; }
+    .steam-3 { animation: steam-rise 3.4s ease-out 2.2s infinite; }
+    @keyframes steam-rise {
+      0% { transform: translateY(8px) scale(0.82); opacity: 0; }
+      25% { opacity: 0.78; }
+      75% { opacity: 0.35; }
+      100% { transform: translateY(-34px) translateX(6px) scale(1.16); opacity: 0; }
+    }
+
+    .bubble-1 { animation: bubble-pop 2.1s ease-in-out infinite; transform-origin: 162px 176px; }
+    .bubble-2 { animation: bubble-pop 2.5s ease-in-out 0.8s infinite; transform-origin: 196px 179px; }
+    .bubble-3 { animation: bubble-pop 1.9s ease-in-out 1.4s infinite; transform-origin: 178px 173px; }
+    @keyframes bubble-pop {
+      0%, 100% { transform: scale(0.4); opacity: 0; }
+      45% { transform: scale(1.05); opacity: 0.9; }
+      70% { transform: scale(1.3); opacity: 0.25; }
+      80% { transform: scale(0.2); opacity: 0; }
+    }
+
+    .ladle-group {
+      transform-origin: 204px 172px;
+      animation: ladle-choreo 12s cubic-bezier(0.45, 0.05, 0.45, 0.95) infinite;
+    }
+    @keyframes ladle-choreo {
+      0%, 14%   { transform: translate(0px, 0px) rotate(6deg); }
+      21%       { transform: translate(-28px, 3px) rotate(-5deg); }
+      27%       { transform: translate(-42px, 1px) rotate(-8deg); }
+      33%       { transform: translate(-6px, 2px) rotate(5deg); }
+      42%       { transform: translate(-8px, -64px) rotate(3deg); }
+      49%       { transform: translate(34px, -20px) rotate(-22deg); }
+      57%       { transform: translate(34px, -16px) rotate(-32deg); }
+      63%       { transform: translate(52px, -46px) rotate(-14deg); }
+      70%       { transform: translate(58px, -34px) rotate(-30deg); }
+      76%       { transform: translate(54px, -42px) rotate(-18deg); }
+      83%       { transform: translate(-4px, -62px) rotate(4deg); }
+      91%, 100% { transform: translate(0px, 0px) rotate(6deg); }
+    }
+
+    .stir-ticks {
+      animation: stir-flash 12s linear infinite;
+    }
+    @keyframes stir-flash {
+      0%, 19%, 34%, 100% { opacity: 0; }
+      22%, 31% { opacity: 0.9; }
+    }
+
+    .pour-stream-bowl {
+      transform-origin: 238px 218px;
+      animation: pour-bowl-anim 12s ease-in-out infinite;
+    }
+    @keyframes pour-bowl-anim {
+      0%, 49%, 60%, 100% { opacity: 0; transform: scaleY(0.15); }
+      52%, 58% { opacity: 0.95; transform: scaleY(1); }
+    }
+
+    .pour-stream-mug {
+      transform-origin: 268px 186px;
+      animation: pour-mug-anim 12s ease-in-out infinite;
+    }
+    @keyframes pour-mug-anim {
+      0%, 67%, 77%, 100% { opacity: 0; transform: scaleY(0.15); }
+      69%, 75% { opacity: 0.95; transform: scaleY(1); }
+    }
+
+    .bowl-soup-fill {
+      animation: fill-bowl 12s ease-out infinite;
+    }
+    @keyframes fill-bowl {
+      0%, 51% { opacity: 0.12; }
+      58%, 95% { opacity: 1; }
+      100% { opacity: 0.12; }
+    }
+
+    .mug-soup-fill {
+      animation: fill-mug 12s ease-out infinite;
+    }
+    @keyframes fill-mug {
+      0%, 69% { opacity: 0.12; }
+      75%, 95% { opacity: 1; }
+      100% { opacity: 0.12; }
+    }
+
+    .medallion-pulse {
+      transform-origin: 152px 245px;
+      animation: medallion-breathe 2.8s ease-in-out infinite;
+    }
+    @keyframes medallion-breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pot-assembly, .steam-1, .steam-2, .steam-3,
+      .bubble-1, .bubble-2, .bubble-3, .ladle-group,
+      .stir-ticks, .pour-stream-bowl, .pour-stream-mug,
+      .bowl-soup-fill, .mug-soup-fill, .medallion-pulse {
+        animation: none !important;
+      }
+      .bowl-soup-fill, .mug-soup-fill { opacity: 1; }
+    }
+  ]]></style>
+
+  <!-- Subtle warm ground shadow -->
+  <ellipse cx="198" cy="316" rx="112" ry="15" fill="#4f2a22" opacity="0.14" />
+
+  <!-- Rising translucent steam wisps behind ladle -->
+  <g fill="none" stroke="url(#steam-grad)" stroke-linecap="round">
+    <path class="steam-1" d="M150 162 C142 142, 160 126, 152 104" stroke-width="6" />
+    <path class="steam-2" d="M182 158 C192 136, 174 120, 184 96" stroke-width="7.5" />
+    <path class="steam-3" d="M214 162 C222 144, 206 128, 214 108" stroke-width="5.5" />
+  </g>
+
+  <!-- Main die-cut sticker silhouette group -->
+  <g filter="url(#white-sticker)">
+    <!-- Back half of pot + animated ladle + front pot lip -->
+    <g class="pot-assembly">
+      <!-- Left & right cast-iron loop handles -->
+      <path d="M112 184 C93 182, 92 162, 108 164 C113 165, 117 169, 118 174"
+            fill="none" stroke="#25272c" stroke-width="6.5" stroke-linecap="round" />
+      <path d="M111 182 C98 180, 97 166, 108 167"
+            fill="none" stroke="#6c707a" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M256 184 C275 182, 276 162, 260 164 C255 165, 251 169, 250 174"
+            fill="none" stroke="#25272c" stroke-width="6.5" stroke-linecap="round" />
+      <path d="M257 182 C270 180, 271 166, 260 167"
+            fill="none" stroke="#6c707a" stroke-width="1.8" stroke-linecap="round" />
+
+      <!-- Pot back rim interior -->
+      <ellipse cx="184" cy="176" rx="75" ry="18" fill="#23252a" stroke="#1b1c20" stroke-width="3" />
+
+      <!-- Simmering stew surface -->
+      <g clip-path="url(#pot-inner-clip)">
+        <ellipse cx="184" cy="180" rx="71" ry="16" fill="url(#stew-grad)" />
+        <path d="M128 181 Q156 173, 184 180 T240 179" fill="none" stroke="#e9a96d" stroke-width="2.2" opacity="0.65" />
+        <circle class="bubble-1" cx="162" cy="176" r="4" fill="#f3c184" stroke="#8a3c24" stroke-width="1.2" />
+        <circle class="bubble-2" cx="196" cy="179" r="3.4" fill="#f5c98e" stroke="#8a3c24" stroke-width="1.2" />
+        <circle class="bubble-3" cx="178" cy="173" r="2.8" fill="#f7d6a5" />
+      </g>
+
+      <!-- Animated Wooden Ladle (sits inside pot rim, lifts out to pour!) -->
+      <g class="ladle-group">
+        <!-- Hand-drawn stir motion ticks -->
+        <g class="stir-ticks" stroke="#6f4331" stroke-width="2.2" stroke-linecap="round" fill="none">
+          <path d="M180 62 Q176 68, 179 74" />
+          <path d="M173 65 Q170 70, 172 75" />
+          <path d="M225 60 Q229 66, 226 72" />
+        </g>
+        <!-- Ladle scoop cup -->
+        <path d="M184 176 C183 195, 217 195, 217 176 C217 169, 184 169, 184 176 Z"
+              fill="url(#ladle-wood)" stroke="#3d1e13" stroke-width="2.6" stroke-linejoin="round" />
+        <!-- Stew brimming inside ladle scoop -->
+        <ellipse cx="200.5" cy="176" rx="13.5" ry="4.5" fill="#c96b3d" stroke="#5a2617" stroke-width="1.5" />
+        <path d="M192 175 Q200 173, 209 175" fill="none" stroke="#f6c78d" stroke-width="1.6" stroke-linecap="round" />
+        <!-- Ladle long wooden handle -->
+        <path d="M206 174 L212 68 C213 59, 220 53, 223 55 C226 57, 223 64, 221 71 L215 174 Z"
+              fill="url(#ladle-wood)" stroke="#3d1e13" stroke-width="2.6" stroke-linejoin="round" />
+        <!-- Subtle wood highlight -->
+        <path d="M210 166 L215 72" stroke="#d99a6c" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+      </g>
+
+      <!-- Cast-iron pot body front (occludes ladle scoop when resting inside pot) -->
+      <path d="M109 176
+               C109 187, 143 194, 184 194
+               C225 194, 259 187, 259 176
+               L252 276
+               C251 294, 222 304, 184 304
+               C146 304, 117 294, 116 276 Z"
+            fill="url(#pot-body-grad)" stroke="#1b1c20" stroke-width="3" stroke-linejoin="round" />
+
+      <!-- Hand-drawn white metallic sketch highlights on pot -->
+      <path d="M123 197 L126 268" stroke="#c8ced8" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      <path d="M131 200 L133 238" stroke="#c8ced8" stroke-width="1.5" stroke-linecap="round" opacity="0.32" />
+      <path d="M121 187 Q152 195, 195 194" fill="none" stroke="#d9dfe8" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+      <path d="M129 282 Q155 294, 192 294" fill="none" stroke="#8b929e" stroke-width="1.8" stroke-linecap="round" opacity="0.45" />
+      <!-- Subtle riveted handle lugs -->
+      <circle cx="116" cy="186" r="2.2" fill="#8b929e" />
+      <circle cx="252" cy="186" r="2.2" fill="#8b929e" />
+
+      <!-- Golden interactive '+' medallion badge on lower-left of pot -->
+      <g class="medallion-pulse">
+        <circle cx="152" cy="245" r="24" fill="#fffdf8" stroke="#3c2218" stroke-width="2.6" />
+        <circle cx="152" cy="245" r="19.5" fill="url(#gold-medallion)" stroke="#6b3e1d" stroke-width="2" />
+        <circle cx="152" cy="245" r="15.5" fill="none" stroke="#fff4cc" stroke-width="1.3" stroke-dasharray="3 2.5" opacity="0.8" />
+        <path d="M148 235 H156 V241 H162 V249 H156 V255 H148 V249 H142 V241 H148 Z"
+              fill="#fffdf5" stroke="#5b3319" stroke-width="2.1" stroke-linejoin="round" />
+      </g>
+    </g>
+
+    <!-- Animated soup pouring ribbons -->
+    <path class="pour-stream-bowl" d="M235 216 C239 235, 241 256, 238 278"
+          fill="none" stroke="#cf713f" stroke-width="7" stroke-linecap="round" />
+    <path class="pour-stream-bowl" d="M235 216 C238 235, 240 256, 238 278"
+          fill="none" stroke="#f6c687" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />
+
+    <path class="pour-stream-mug" d="M266 188 C269 203, 270 218, 268 235"
+          fill="none" stroke="#cf713f" stroke-width="6.5" stroke-linecap="round" />
+    <path class="pour-stream-mug" d="M266 188 C268 203, 269 218, 268 235"
+          fill="none" stroke="#f6c687" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+
+    <!-- Back-right ceramic mug -->
+    <g>
+      <path d="M286 244 C298 243, 298 263, 285 263"
+            fill="none" stroke="#3e261f" stroke-width="5.5" stroke-linecap="round" />
+      <path d="M286 245 C295 245, 295 261, 285 261"
+            fill="none" stroke="#8b6959" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M248 236 L250 274 C251 281, 285 281, 286 274 L288 236 Z"
+            fill="url(#ceramic-brown)" stroke="#3b221c" stroke-width="2.5" stroke-linejoin="round" />
+      <ellipse cx="268" cy="236" rx="20" ry="6.5" fill="#462e27" stroke="#3b221c" stroke-width="2.4" />
+      <g clip-path="url(#mug-top-clip)">
+        <ellipse class="mug-soup-fill" cx="268" cy="237.5" rx="18" ry="5.5" fill="url(#stew-grad)" />
+      </g>
+      <path d="M254 247 L255 268" stroke="#c7a99b" stroke-width="1.8" stroke-linecap="round" opacity="0.45" />
+    </g>
+
+    <!-- Front ceramic soup bowl -->
+    <g>
+      <ellipse cx="238" cy="301.5" rx="14" ry="4" fill="#4b332a" stroke="#3b221c" stroke-width="2" />
+      <path d="M207 279 C208 307, 268 307, 269 279 Z"
+            fill="url(#ceramic-brown)" stroke="#3b221c" stroke-width="2.6" stroke-linejoin="round" />
+      <ellipse cx="238" cy="279" rx="31" ry="10" fill="#4d332a" stroke="#3b221c" stroke-width="2.5" />
+      <g clip-path="url(#front-bowl-clip)">
+        <ellipse class="bowl-soup-fill" cx="238" cy="280.5" rx="28" ry="8.5" fill="url(#stew-grad)" />
+        <path class="bowl-soup-fill" d="M221 280 Q238 276, 255 280" fill="none" stroke="#f5c98f" stroke-width="1.6" stroke-linecap="round" />
+      </g>
+      <path d="M217 288 C221 296, 232 300, 244 299" fill="none" stroke="#cbb0a1" stroke-width="1.8" stroke-linecap="round" opacity="0.48" />
+    </g>
+
+    <!-- Tiny resting wooden tasting spoon in front-left -->
+    <g>
+      <path d="M167 298 L201 307" stroke="#472417" stroke-width="5.5" stroke-linecap="round" />
+      <path d="M167 298 L201 307" stroke="#a66945" stroke-width="2.8" stroke-linecap="round" />
+      <ellipse cx="207" cy="309" rx="10" ry="5" transform="rotate(14 207 309)"
+               fill="#9a5e3c" stroke="#472417" stroke-width="2.2" />
+      <ellipse cx="207" cy="308.5" rx="6.5" ry="2.6" transform="rotate(14 207 308.5)"
+               fill="#c7875c" opacity="0.65" />
+    </g>
+  </g>
+</svg>

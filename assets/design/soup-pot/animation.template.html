@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汤锅手记 · 盛汤动画</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#273e33;--muted:#68695d;--rule:#d5d4c3;--pine:#315942;--paper:#fcfaf3}
+body{margin:0;background:#f5f2e9;color:var(--ink);font:15px/1.5 system-ui,"PingFang SC",sans-serif}
+main{max-width:1016px;margin:auto;padding:26px 24px}
+header,.controls,.row,nav,.option{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{margin-bottom:18px}
+h1,h2{margin:0;font:700 30px/1.35 "Songti SC",serif;letter-spacing:.025em}
+h2{font-size:24px}
+small,.note,.row{font-size:13px;color:var(--muted)}
+code,.mono,output{font:14px/1.55 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+small{letter-spacing:.05em;font-family:system-ui}
+.study{display:grid;grid-template-columns:minmax(0,270px) minmax(0,270px) minmax(260px,1fr);gap:20px}
+figure{margin:0}
+figcaption{font-size:14px;margin-bottom:8px}
+.frame{border-radius:14px;overflow:hidden;aspect-ratio:270/420;position:relative;background:#eae6d6}
+.frame svg,canvas{display:block;width:100%;height:100%}
+canvas{position:absolute;inset:0}
+#ref{z-index:1}
+#art{position:relative;z-index:2}
+#trail{z-index:3;pointer-events:none}
+aside{align-self:center;padding:6px 0 6px 12px}
+aside .mono{color:#8a5230;letter-spacing:.05em}
+h2{margin:10px 0 14px}
+.row{border-top:1px solid var(--rule);padding:11px 0}
+.row output{color:var(--ink)}
+button,select{font:inherit;border:1px solid #c3c9b8;background:var(--paper);color:var(--ink);padding:7px 12px;cursor:pointer;border-radius:9px}
+button:hover,button:focus-visible,select:hover{background:#e3e9dd}
+#play,button.active{background:var(--pine);color:white;border-color:var(--pine)}
+#play{min-width:84px}
+input{accent-color:var(--pine);cursor:pointer}
+input[type=range]{display:block;width:100%;margin:8px 0 12px}
+label{cursor:pointer;white-space:nowrap}
+#band{display:flex;height:8px;gap:1px;margin-top:18px}
+#band i{background:#bdc9b1;border-radius:2px}
+#band .pour{background:#ce854c}
+#band .current{background:var(--pine)}
+nav{justify-content:flex-start;gap:6px;margin-top:14px}
+nav button{font-size:13px;padding:6px 10px}
+.option{justify-content:flex-start}
+.hint{border-top:1px solid var(--rule);margin-top:17px;padding-top:12px}
+.compare.overlay .study{grid-template-columns:minmax(270px,1.3fr) 1fr}
+.overlay #reference{display:none}
+.overlay #vector{width:100%;max-width:320px;justify-self:center}
+.overlay #art{opacity:.53}
+.animation main{max-width:620px}
+.animation .comparison,.animation #ref,.animation #band,.animation nav{display:none}
+.animation .study{display:block;background:#efe9d8;border-radius:20px}
+.animation .frame{margin:auto;height:min(58vh,540px);background:none}
+.animation h1{font-size:28px}
+.animation .controls{justify-content:center}
+.animation .hint{text-align:center}
+@media(max-width:850px){
+ main{max-width:620px;padding:18px}
+ .study,.compare.overlay .study{grid-template-columns:1fr 1fr;gap:12px}
+ .overlay #vector{grid-column:1/-1;max-width:230px}
+ aside{grid-column:1/-1;padding:0}
+ aside .row{display:inline-flex;padding:6px 10px 6px 0;gap:6px;border:0}
+ aside .note{display:none}
+ h1{font-size:24px}h2{font-size:19px;margin:4px 0}
+ .controls{gap:9px}button,select{padding:7px 9px;font-size:14px}
+ .option{gap:5px}#band{margin-top:10px}
+ .animation .frame{max-width:100%;height:auto;width:min(100%,340px)}
+}
+</style>
+<body class="MODE">
+<main>
+<header>
+<h1>汤锅手记 <small> / 盛汤动画</small></h1>
+<div class="comparison option">
+<label><input id="overlay" type="checkbox"> 原片叠加</label>
+<label><input id="fix" type="checkbox" checked> 校正平移</label>
+<label><input id="trace" type="checkbox"> 轨迹</label>
+</div>
+<output id="counter"></output>
+</header>
+<div class="study">
+<figure id="reference" class="comparison">
+<figcaption>01　原片局部</figcaption>
+<div class="frame"><canvas id="original" width="270" height="420"></canvas></div>
+</figure>
+<figure id="vector">
+<figcaption class="comparison" id="caption">02　SVG 重建</figcaption>
+<div class="frame"><canvas id="ref" width="270" height="420" hidden></canvas>
+<div id="art" style="width:100%;height:100%"><!--SVG--></div>
+<canvas id="trail" width="540" height="840"></canvas></div>
+</figure>
+<aside class="comparison">
+<div class="mono" id="current"></div><h2 id="phase"></h2>
+<div class="row">原片估算时间 <output id="timestamp"></output></div>
+<div class="row">勺柄倾角 <output id="tilt"></output></div>
+<div class="row">汤流 <output id="target"></output></div>
+<div class="row">动作细节 <output id="detail"></output></div>
+<div class="row">柄端 / 勺心偏差 <output id="error"></output></div>
+<p class="note">偏差相对阶段 A 的测量值，勺心被遮住时留空。轨迹显示最近 20 帧，青色为柄端，橙色为勺心。橙色时间段为两次倒汤。</p>
+</aside>
+</div>
+<div id="band" aria-hidden="true"></div>
+<input id="seek" type="range" min="0" max="419" aria-label="剪辑帧">
+<div class="controls">
+<div class="option">
+<button id="prev" aria-label="上一帧">−1 帧</button>
+<button id="play">播放</button>
+<button id="next" aria-label="下一帧">+1 帧</button>
+<button id="restart">重播</button>
+</div>
+<div class="option">
+<select id="speed" aria-label="播放速度">
+<option value="0.25">0.25 ×</option><option value="0.5">0.5 ×</option>
+<option value="1" selected>1 ×</option><option value="2">2 ×</option>
+</select>
+<label><input id="loop" type="checkbox"> 循环</label>
+</div>
+<button id="action">从搅拌看起</button>
+</div>
+<nav aria-label="关键动作"></nav>
+<p class="note hint">← / → 逐帧　·　空格播放或暂停　·　30 FPS　·　14 秒<br>循环时额外用 0.4 秒让杯中余色淡出，木勺回到起点。</p>
+</main>
+<script>/*GSAP*/</script>
+<script>/*MOTION*/</script>
+<script>
+const data = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const comparison = !!data.images;
+const motion = createSoupMotion($('art').querySelector('svg'), data, gsap);
+const photos = comparison ? data.images.map((src,i) => {
+    const image = new Image();
+    image.onload = () => { if (motion.frame === i) reference(i); };
+    image.src = 'data:image/jpeg;base64,' + src;
+    return image;
+}) : [];
+function reference(i) {
+    if (!comparison || !photos[i].complete) return;
+    const target = $('overlay').checked ? $('ref') : $('original');
+    const ctx = target.getContext('2d');
+    const [x, y] = $('fix').checked ? data.drift[i] : [0,0];
+    ctx.clearRect(0,0,270,420);
+    ctx.drawImage(photos[i], -x, -y);
+}
+for (const p of data.phases) {
+    const span = document.createElement('i');
+    span.style.flex = p.endExclusive - p.start;
+    span.title = p.name;
+    $('band').append(span);
+}
+const stops = [[0,'起点'],[152,'搅拌'],[183,'左摆'],[244,'回流'],[249,'提勺'],[284,'倒碗'],
+               [297,'碗末'],[315,'倒杯'],[330,'杯末'],[350,'回锅'],[383,'静置'],[419,'末帧']];
+for (const [i,name] of stops) {
+    const button = document.createElement('button');
+    button.textContent = name + ' ' + i;
+    button.onclick = () => jump(i);
+    document.querySelector('nav').append(button);
+}
+function inspect(i, matrix, bridge) {
+    const [tx,ty,hx,hy] = data.anchors[i];
+    const tip = new DOMPoint(7,0).matrixTransform(matrix);
+    const head = new DOMPoint(-18,172).matrixTransform(matrix);
+    const error = (p,x,y) => x === null ? '—' : Math.hypot(p.x-x,p.y-y).toFixed(2);
+    $('error').textContent = bridge ? '—' : error(tip,tx,ty) + ' / ' + error(head,hx,hy) + ' px';
+    const ctx = $('trail').getContext('2d');
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,270,420);
+    if (!$('trace').checked || bridge) return;
+    for (const [offset,p,color] of [[0,tip,'#0aaf9e'],[2,head,'#ff9a36']]) {
+        if (data.anchors[i][offset] === null) continue;
+        ctx.beginPath();
+        for (let k=i; k>=Math.max(0,i-19); k--) {
+            const x=data.anchors[k][offset], y=data.anchors[k][offset+1];
+            if (x===null) break;
+            ctx.lineTo(x,y);
+        }
+        ctx.lineWidth=1.6;ctx.strokeStyle=color;ctx.stroke();
+        ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,Math.PI*2);
+        ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='white';ctx.stroke();
+    }
+}
+let transition = 0;
+function update(i, bridge) {
+    transition = bridge;
+    const time = data.times[i];
+    $('seek').value = i;
+    $('counter').textContent = bridge ? '复位过渡' : 'F' + String(i).padStart(3,'0') + '　' + time.toFixed(3) + ' s';
+    if (!comparison) return;
+    reference(i);
+    const p = data.phases.findIndex(p => i < p.endExclusive);
+    $('phase').textContent = bridge ? '补充复位过渡' : data.phases[p].name;
+    $('current').textContent = bridge ? '原片停在末帧' : 'F' + i + ' / 419';
+    $('timestamp').textContent = bridge ? '—' : (time + 13).toFixed(3) + ' s';
+    const matrix = $('ladle').transform.baseVal.getItem(0).matrix;
+    inspect(i,matrix,bridge);
+    $('tilt').textContent = (Math.atan2(-matrix.b,matrix.a)*180/Math.PI).toFixed(2)+'°';
+    const flow = data.streams.find(s=>s[0]===i);
+    $('target').textContent = flow ? (flow[1]==='bowl'?'前碗':'后杯') : '—';
+    $('detail').textContent = data.accents.find(a=>i>=a.start && i<a.endExclusive)?.name || '—';
+    [...$('band').children].forEach((node,j) => {
+        node.className = p === j ? 'current' : [284,315].includes(data.phases[j].start) ? 'pour' : '';
+    });
+    document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===stops[j][0]));
+}
+function sync() { $('play').textContent = motion.playing ? '暂停' : '播放'; }
+function jump(i) { motion.seek(i); sync(); }
+function toggle() { if (motion.playing) motion.pause(); else motion.play(); sync(); }
+function playFrom(i) { jump(i); toggle(); }
+motion.onFrame = update;
+motion.onStop = sync;
+$('prev').onclick = () => jump(motion.frame-1);
+$('next').onclick = () => jump(motion.frame+1);
+$('play').onclick = toggle;
+$('action').onclick = () => playFrom(152);
+$('restart').onclick = () => playFrom(0);
+$('seek').oninput = event => jump(+event.target.value);
+$('speed').onchange = event => motion.speed(+event.target.value);
+$('loop').checked = !comparison;
+$('loop').onchange = () => motion.setLoop($('loop').checked);
+$('loop').onchange();
+$('overlay').onchange = () => {
+    const on = $('overlay').checked;
+    document.body.classList.toggle('overlay',on);
+    $('ref').style.display = on ? 'block' : 'none';
+    $('caption').textContent = on ? '原片与矢量稿叠加' : '02　SVG 重建';
+    reference(motion.frame);
+};
+$('overlay').onchange();
+$('fix').onchange = () => reference(motion.frame);
+$('trace').onchange = () => update(motion.frame,transition);
+document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(motion.frame+(e.key==='ArrowLeft'?-1:1))}
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&e.target.type!=='checkbox'){e.preventDefault();toggle()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){motion.pause();sync()}});
+jump(comparison ? 284 : 0);
+if (!comparison && !matchMedia('(prefers-reduced-motion: reduce)').matches) toggle();
+</script>
+</body>
+</html>

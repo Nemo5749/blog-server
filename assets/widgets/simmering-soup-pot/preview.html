@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>动态炖汤锅美术资产与交互预览</title>
+  <style>
+    :root {
+      --bg: #faf7f0;
+      --card: #ffffff;
+      --ink: #2c2420;
+      --muted: #76655a;
+      --border: #e5dac9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #fffdf8, var(--bg));
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+    .showcase {
+      width: min(920px, 100%);
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 28px rgba(72, 42, 26, 0.08);
+    }
+    .card-dark {
+      background: #0d1220;
+      border-color: #24314e;
+      color: #e6eef9;
+    }
+    h2 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+    p.desc { margin: 0 0 1.25rem; font-size: 0.85rem; color: var(--muted); }
+    .card-dark p.desc { color: #8ea2c0; }
+    .stage-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 290px;
+    }
+    .interactive-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pot-wrap { position: relative; width: 250px; }
+    .pot-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .pot-body { transform-origin: 154px 215px; animation: simmer 3.2s ease-in-out infinite; }
+    @keyframes simmer { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+    .steam { animation: steamRise 3.4s ease-out infinite; }
+    .s2 { animation-delay: 1.1s; }
+    .s3 { animation-delay: 2.2s; }
+    @keyframes steamRise {
+      0% { transform: translateY(8px) scale(0.82); opacity: 0; }
+      25% { opacity: 0.82; }
+      75% { opacity: 0.35; }
+      100% { transform: translateY(-34px) translateX(6px) scale(1.16); opacity: 0; }
+    }
+    .ladle { transform-origin: 174px 152px; transform: rotate(6deg); }
+    .stir-ticks, .pour-b, .pour-m { opacity: 0; }
+    .fill-b, .fill-m { opacity: 0.14; transition: opacity 420ms ease; }
+    [data-filled="true"] .fill-b, [data-filled="true"] .fill-m { opacity: 1; }
+    [data-pouring="true"] .ladle { animation: scoop 4.2s cubic-bezier(0.45, 0.05, 0.45, 0.95) forwards; }
+    [data-pouring="true"] .stir-ticks { animation: stir 4.2s linear forwards; }
+    [data-pouring="true"] .pour-b { transform-origin: 208px 198px; animation: pourB 4.2s ease-in-out forwards; }
+    [data-pouring="true"] .pour-m { transform-origin: 238px 168px; animation: pourM 4.2s ease-in-out forwards; }
+    @keyframes scoop {
+      0%   { transform: translate(0px, 0px) rotate(6deg); }
+      12%  { transform: translate(-34px, 2px) rotate(-7deg); }
+      22%  { transform: translate(-6px, 2px) rotate(5deg); }
+      34%  { transform: translate(-8px, -64px) rotate(3deg); }
+      46%  { transform: translate(34px, -20px) rotate(-22deg); }
+      56%  { transform: translate(34px, -16px) rotate(-32deg); }
+      66%  { transform: translate(52px, -46px) rotate(-14deg); }
+      74%  { transform: translate(58px, -34px) rotate(-30deg); }
+      86%  { transform: translate(-4px, -60px) rotate(4deg); }
+      100% { transform: translate(0px, 0px) rotate(6deg); }
+    }
+    @keyframes stir { 0%, 6%, 24%, 100% { opacity: 0; } 10%, 20% { opacity: 0.95; } }
+    @keyframes pourB { 0%, 46%, 60%, 100% { opacity: 0; transform: scaleY(0.15); } 50%, 57% { opacity: 0.95; transform: scaleY(1); } }
+    @keyframes pourM { 0%, 69%, 80%, 100% { opacity: 0; transform: scaleY(0.15); } 72%, 77% { opacity: 0.95; transform: scaleY(1); } }
+    .plus-btn { transform-origin: 122px 225px; cursor: pointer; transition: transform 150ms ease, filter 150ms ease; }
+    .plus-btn:hover { transform: scale(1.1); filter: drop-shadow(0 0 8px rgba(242, 190, 84, 0.8)); }
+    .vessels { cursor: pointer; }
+    .toast {
+      position: absolute; top: 10%; left: 50%; transform: translate(-50%, 6px);
+      background: #8a2c27; color: #fff8ed; padding: 0.22rem 0.7rem;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 220ms ease; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, -6px); }
+    .num { font-family: Georgia, serif; font-size: 2.4rem; font-weight: 800; line-height: 1; }
+    .ribbon {
+      display: inline-block; margin-top: 0.25rem; padding: 0.2rem 0.8rem 0.2rem 0.55rem;
+      background: #8d2f2b; color: #fff6e8; font-size: 0.78rem; font-weight: 700;
+      clip-path: polygon(0 0, 100% 0, 91% 50%, 100% 100%, 0 100%);
+    }
+    .hint { margin-top: 0.45rem; font-size: 0.74rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="showcase">
+    <section class="card">
+      <h2>1. 交互式组件版（点金色 + 舀汤 / 点汤碗品尝）</h2>
+      <p class="desc">还原视频 00:14–00:26 搅拌 → 提勺 → 依次倒入汤碗和马克杯 → 收勺交互</p>
+      <div class="stage-center">
+        <div class="interactive-box" id="widget">
+          <div class="pot-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+              <defs>
+                <filter id="ws" x="-14%" y="-14%" width="128%" height="128%">
+                  <feMorphology in="SourceAlpha" operator="dilate" radius="4.5" result="t" />
+                  <feFlood flood-color="#fffdf8" result="f" />
+                  <feComposite in="f" in2="t" operator="in" result="o" />
+                  <feDropShadow in="o" dx="0" dy="4" stdDeviation="3.5" flood-color="#612822" flood-opacity="0.24" result="s" />
+                  <feMerge><feMergeNode in="s" /><feMergeNode in="o" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+                <linearGradient id="pb" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3c3f46" /><stop offset="40%" stop-color="#2b2d33" /><stop offset="100%" stop-color="#3a3c42" />
+                </linearGradient>
+                <linearGradient id="st" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#d4834c" /><stop offset="55%" stop-color="#b55d38" /><stop offset="100%" stop-color="#8b3c25" />
+                </linearGradient>
+                <linearGradient id="wd" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#b8764b" /><stop offset="50%" stop-color="#8c5032" /><stop offset="100%" stop-color="#63331e" />
+                </linearGradient>
+                <linearGradient id="gd" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe18c" /><stop offset="60%" stop-color="#f2be54" /><stop offset="100%" stop-color="#d49332" />
+                </linearGradient>
+                <linearGradient id="cm" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#8b6959" /><stop offset="55%" stop-color="#6f5043" /><stop offset="100%" stop-color="#53392f" />
+                </linearGradient>
+                <linearGradient id="sm" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#e8d6c0" stop-opacity="0.7" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+                <clipPath id="ci"><ellipse cx="154" cy="156" rx="70" ry="15" /></clipPath>
+                <clipPath id="cb"><ellipse cx="208" cy="259" rx="28" ry="8.5" /></clipPath>
+                <clipPath id="cg"><ellipse cx="238" cy="216" rx="18" ry="5.5" /></clipPath>
+              </defs>
+              <ellipse cx="168" cy="296" rx="108" ry="14" fill="#4f2a22" opacity="0.14" />
+              <g fill="none" stroke="url(#sm)" stroke-linecap="round">
+                <path class="steam" d="M120 142 C112 122, 130 106, 122 84" stroke-width="6" />
+                <path class="steam s2" d="M152 138 C162 116, 144 100, 154 76" stroke-width="7.5" />
+                <path class="steam s3" d="M184 142 C192 124, 176 108, 184 88" stroke-width="5.5" />
+              </g>
+              <g filter="url(#ws)">
+                <g class="pot-body">
+                  <path d="M82 164 C63 162, 62 142, 78 144 C83 145, 87 149, 88 154" fill="none" stroke="#25272c" stroke-width="6.5" stroke-linecap="round" />
+                  <path d="M226 164 C245 162, 246 142, 230 144 C225 145, 221 149, 220 154" fill="none" stroke="#25272c" stroke-width="6.5" stroke-linecap="round" />
+                  <ellipse cx="154" cy="156" rx="75" ry="18" fill="#23252a" stroke="#1b1c20" stroke-width="3" />
+                  <g clip-path="url(#ci)">
+                    <ellipse cx="154" cy="160" rx="71" ry="16" fill="url(#st)" />
+                    <path d="M98 161 Q126 153, 154 160 T210 159" fill="none" stroke="#e9a96d" stroke-width="2.2" opacity="0.65" />
+                  </g>
+                  <g class="ladle">
+                    <g class="stir-ticks" stroke="#6f4331" stroke-width="2.2" stroke-linecap="round" fill="none">
+                      <path d="M150 42 Q146 48, 149 54" /><path d="M195 40 Q199 46, 196 52" />
+                    </g>
+                    <path d="M154 156 C153 175, 187 175, 187 156 C187 149, 154 149, 154 156 Z" fill="url(#wd)" stroke="#3d1e13" stroke-width="2.6" />
+                    <ellipse cx="170.5" cy="156" rx="13.5" ry="4.5" fill="#c96b3d" stroke="#5a2617" stroke-width="1.5" />
+                    <path d="M176 154 L182 48 C183 39, 190 33, 193 35 C196 37, 193 44, 191 51 L185 154 Z" fill="url(#wd)" stroke="#3d1e13" stroke-width="2.6" />
+                  </g>
+                  <path d="M79 156 C79 167, 113 174, 154 174 C195 174, 229 167, 229 156 L222 256 C221 274, 192 284, 154 284 C116 284, 87 274, 86 256 Z" fill="url(#pb)" stroke="#1b1c20" stroke-width="3" />
+                  <path d="M93 177 L96 248" stroke="#c8ced8" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+                  <path d="M91 167 Q122 175, 165 174" fill="none" stroke="#d9dfe8" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+                  <g class="plus-btn" id="scoopBtn">
+                    <circle cx="122" cy="225" r="24" fill="#fffdf8" stroke="#3c2218" stroke-width="2.6" />
+                    <circle cx="122" cy="225" r="19.5" fill="url(#gd)" stroke="#6b3e1d" stroke-width="2" />
+                    <path d="M118 215 H126 V221 H132 V229 H126 V235 H118 V229 H112 V221 H118 Z" fill="#fffdf5" stroke="#5b3319" stroke-width="2.1" stroke-linejoin="round" />
+                  </g>
+                </g>
+                <path class="pour-b" d="M205 196 C209 215, 211 236, 208 258" fill="none" stroke="#cf713f" stroke-width="7" stroke-linecap="round" />
+                <path class="pour-m" d="M236 168 C239 183, 240 198, 238 215" fill="none" stroke="#cf713f" stroke-width="6.5" stroke-linecap="round" />
+                <g class="vessels" id="drinkBtn">
+                  <path d="M256 224 C268 223, 268 243, 255 243" fill="none" stroke="#3e261f" stroke-width="5.5" stroke-linecap="round" />
+                  <path d="M218 216 L220 254 C221 261, 255 261, 256 254 L258 216 Z" fill="url(#cm)" stroke="#3b221c" stroke-width="2.5" />
+                  <ellipse cx="238" cy="216" rx="20" ry="6.5" fill="#462e27" stroke="#3b221c" stroke-width="2.4" />
+                  <g clip-path="url(#cg)"><ellipse class="fill-m" cx="238" cy="217.5" rx="18" ry="5.5" fill="url(#st)" /></g>
+                  <ellipse cx="208" cy="281.5" rx="14" ry="4" fill="#4b332a" stroke="#3b221c" stroke-width="2" />
+                  <path d="M177 259 C178 287, 238 287, 239 259 Z" fill="url(#cm)" stroke="#3b221c" stroke-width="2.6" />
+                  <ellipse cx="208" cy="259" rx="31" ry="10" fill="#4d332a" stroke="#3b221c" stroke-width="2.5" />
+                  <g clip-path="url(#cb)"><ellipse class="fill-b" cx="208" cy="260.5" rx="28" ry="8.5" fill="url(#st)" /></g>
+                </g>
+                <g>
+                  <path d="M137 278 L171 287" stroke="#472417" stroke-width="5.5" stroke-linecap="round" />
+                  <path d="M137 278 L171 287" stroke="#a66945" stroke-width="2.8" stroke-linecap="round" />
+                  <ellipse cx="177" cy="289" rx="10" ry="5" transform="rotate(14 177 289)" fill="#9a5e3c" stroke="#472417" stroke-width="2.2" />
+                </g>
+              </g>
+            </svg>
+            <span class="toast" id="toast"></span>
+          </div>
+          <div>
+            <div class="num" id="val">36</div>
+            <div class="ribbon">理智/135</div>
+            <div class="hint">点金色 + 舀汤 · 点汤碗品尝</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card card-dark">
+      <h2>2. 独立循环动图版（soup-pot.svg）</h2>
+      <p class="desc">单文件矢量资产，可直接用 &lt;img src="soup-pot.svg"&gt; 替代原插图，亮/暗底均通透</p>
+      <div class="stage-center">
+        <img src="./soup-pot.svg" alt="动态炖汤锅循环动图" style="width: 300px; max-width: 100%; height: auto;" />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const widget = document.getElementById('widget');
+    const val = document.getElementById('val');
+    const toast = document.getElementById('toast');
+    let count = 36, t1, t2;
+    const tip = (s) => {
+      toast.textContent = s; toast.classList.add('show');
+      clearTimeout(t2); t2 = setTimeout(() => toast.classList.remove('show'), 1800);
+    };
+    const scoop = () => {
+      if (widget.dataset.pouring === 'true') return;
+      widget.dataset.pouring = 'true';
+      tip('正在盛汤…');
+      setTimeout(() => { widget.dataset.filled = 'true'; }, 2100);
+      clearTimeout(t1);
+      t1 = setTimeout(() => {
+        widget.dataset.pouring = 'false';
+        count = Math.min(135, count + 10);
+        val.textContent = String(count);
+        tip('热汤出锅 +10');
+      }, 4200);
+    };
+    document.getElementById('scoopBtn').addEventListener('click', scoop);
+    document.getElementById('drinkBtn').addEventListener('click', () => {
+      if (widget.dataset.filled !== 'true') { scoop(); return; }
+      widget.dataset.filled = 'false';
+      tip('干杯！碗空啦');
+    });
+  </script>
+</body>
+</html>

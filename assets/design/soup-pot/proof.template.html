@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汤锅手记 · 静态姿态校对</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2e9;color:#33291e;font:15px/1.6 system-ui,'PingFang SC',sans-serif}
+main{max-width:1170px;margin:auto;padding:32px}
+header,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:700 32px 'Songti SC',serif;margin:0}
+small,span{font:14px/1.6 ui-monospace,monospace;color:#586858}
+p{color:#756855;margin:10px 0 18px}
+section{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 24px}
+figure{margin:0;border-top:1px solid #babea4}
+figcaption{padding:12px 0}b{font-size:18px}
+figure div{display:flex;align-items:center;background:#fffcf5;border-radius:9px;overflow:hidden}
+img{width:50%;display:block}
+input{accent-color:#395f40}label{cursor:pointer;padding:5px}
+body:has(#dark:checked) figure div{background:#182834}
+body:has(#grid:checked) figure div{background:repeating-conic-gradient(#d4d6d3 0 25%,#f8f8f6 0 50%) 0 0/20px 20px}
+body:has(#over:checked) figure div{position:relative;justify-content:center}
+body:has(#over:checked) img+img{position:absolute;opacity:.55}
+@media(max-width:790px){section{grid-template-columns:1fr}main{padding:18px}}
+</style>
+<main>
+<header><h1>汤锅手记　<small>阶段 B / 静态校对</small></h1>
+<div><label><input type="radio" name="bg" checked>纸色</label>
+<label><input type="radio" name="bg" id="dark">深底</label>
+<label><input type="radio" name="bg" id="grid">透明网格</label>
+<label><input type="checkbox" id="over">叠加原片</label></div></header>
+<p>每组左侧为原片，右侧为分层矢量稿。打开叠加可核对轮廓、锅口遮挡和汤流位置。矢量稿已扣除界面偏移。</p>
+<section><!--POSES--></section>
+</main>
+</html>

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="420" viewBox="0 0 270 420" role="img" aria-labelledby="pot-title" stroke-linecap="round" stroke-linejoin="round">
+  <title id="pot-title">铸铁汤锅与长柄木勺</title>
+  <!-- F130. Registration follows the stage A crop. No embedded bitmaps or timeline. -->
+  <g id="ground-shadow" fill="#473322" opacity=".23">
+    <path d="M67 343Q84 327 157 323C194 321 224 332 219 348C214 365 179 373 123 368Q47 362 67 343Z"/>
+    <path d="M93 359Q102 353 148 351T197 364C192 380 131 389 106 374Z"/>
+  </g>
+  <g id="pot-back">
+    <path id="pot-ochre-edge" fill="#f6b551" d="M58 227Q155 199 202 223C216 226 209 235 206 241L199 315L178 345L59 340Z"/>
+    <g id="left-ear">
+      <path d="M51 235L45 220L61 214L71 229" stroke="#fffcf4" stroke-width="13" fill="none"/>
+      <path d="M51 235L45 220L61 214L71 229" stroke="#424143" stroke-width="6.5" fill="none"/>
+    </g>
+    <path id="iron-back-rim" fill="#414043" stroke="#fffdf8" stroke-width="4" d="M50 241C39 229 74 220 101 216Q142 210 179 214C201 215 210 225 198 234L191 257L60 267Z"/>
+    <path id="inside" fill="#363638" d="M53 233C63 222 163 211 191 223L184 244L98 254Z"/>
+    <g id="rim-scratches" fill="none" stroke="#e2deda">
+      <path d="M56 235Q54 231 62 229L69 226M73 226L97 222L119 220M125 219L127 219M132 219Q163 216 185 222" stroke-width="1.5"/>
+      <path d="M60 230L68 228M93 223L105 222M161 220L178 222" opacity=".48"/>
+    </g>
+    <g id="pot-liquid">
+      <path fill="#ae6944" d="M68 244Q93 234 139 234Q163 232 185 240L176 248L99 253Z"/>
+      <path fill="#c37e53" d="M75 243C104 236 155 232 175 240L156 246L97 248Z"/>
+      <path d="M88 241Q98 238 111 238M115 237L121 237" fill="none" stroke="#e4a677" stroke-width="1.2"/>
+    </g>
+  </g>
+  <!-- Local handle tip (7,0), scoop centre (-18,172). -->
+  <g id="ladle" transform="translate(154.94 134.87) rotate(5.91)">
+    <path id="ladle-offset" fill="#f4b356" d="M8 8Q17 -1 21 6Q25 11 18 18L16 146Q23 170 14 189Q7 206 -20 200L-7 154L6 141Z"/>
+    <path id="ladle-outline" fill="#79513b" stroke="#fffdf8" stroke-width="3.2" d="M-7 147L-6.7 18Q-7 10 -3 4L2 -4Q8 -10 12 -4Q16 1 9 9L7 14L7 141C8 154 15 169 5 187Q-3 202 -23 200Q-48 196 -47 166C-47 156 -31 153 -7 147Z"/>
+    <g id="wood-handle">
+      <path fill="#895f45" d="M-5 147L-5 16Q-4 9 4 -2L7 -4Q-2 9 -2 21L-2 146Z"/>
+      <path d="M4 140L4 18Q3 11 9 5L11 1" fill="none" stroke="#c59572" stroke-width="1.35"/>
+      <path fill="none" stroke="#704834" stroke-width="1.1" d="M-1 30L0 84M1 100L0 138M-1 10L4 2"/>
+    </g>
+    <g id="scoop">
+      <path fill="#855840" d="M-44 165Q-33 149 -5 149Q9 148 7 162Q5 184 -9 191Q-39 202 -44 165Z"/>
+      <path fill="#795039" d="M-44 166Q-21 174 6 157Q9 171 3 183C-1 194 -17 202 -32 194Q-43 187 -44 166Z"/>
+      <path fill="#67422e" d="M-43 166Q-43 157 -11 151Q7 148 3 156C0 164 -32 176 -43 166Z"/>
+      <path d="M-41 165Q-42 159 -27 156M-20 154L-14 153M-35 171Q-15 171 0 160" stroke="#eab898" fill="none" stroke-width="1.4"/>
+      <path d="M-40 173Q-38 184 -33 188M-31 190L-29 191" stroke="#b7805e" fill="none" stroke-width="1.3"/>
+      <path id="ladle-liquid" fill="#c88154" d="M-42 167Q-35 161 -17 159Q-7 158 -4 162Q-24 171 -39 167Z"/>
+      <path d="M-35 166L-25 164" stroke="#eba474" stroke-width="1.3"/>
+    </g>
+  </g>
+  <g id="stir-marks" display="none" fill="#99765a" stroke="#fffdf7" stroke-width="2.3">
+    <path d="M93 142Q87 148 90 155Q92 157 93 154L96 144Q96 141 93 142Z"/>
+    <path d="M85 140Q79 146 82 152Q84 154 85 151L88 142Q89 139 85 140Z"/>
+  </g>
+  <g id="pot-front">
+    <path id="soup-front" fill="#c37e53" d="M91 241Q128 233 171 235L168 241L141 246L90 245Z"/>
+    <path id="iron-body" fill="#454447" d="M49 236Q59 247 108 246C152 246 190 238 199 230L192 314Q190 349 152 359Q84 370 60 344Q55 335 53 312Z"/>
+    <path id="base-edge" d="M49 239L54 319Q55 338 61 344C80 365 118 363 149 359Q187 350 193 318L200 232" fill="none" stroke="#fffdf8" stroke-width="4.2"/>
+    <path id="iron-shade" fill="#39393b" d="M53 244Q56 278 63 311Q66 334 75 332L83 348L124 355L103 359Q59 355 58 326Z"/>
+    <path id="iron-front-rim" fill="#474648" d="M51 233Q59 243 101 244Q159 245 196 229L192 246Q82 267 51 240Z"/>
+    <g id="iron-scuffs" fill="none" stroke="#d4d3d0">
+      <path d="M55 237Q63 245 103 245Q142 246 170 239M181 236L190 233" stroke="#faf6ec" stroke-width="2.1"/>
+      <path d="M146 243L165 238L170 238M59 244L72 248M77 248L87 248M55 246L56 271M59 289L61 314M62 322Q62 332 68 338M67 321L71 340" stroke-width="1.4"/>
+      <path d="M56 256L57 267M64 304Q67 325 75 341M75 332L79 343M83 340L85 343M92 343L94 345M192 252L190 269" opacity=".85" stroke-width="1.15"/>
+    </g>
+    <g id="right-ear">
+      <path fill="#414043" stroke="#fffaf1" stroke-width="1.9" d="M168 244L173 227L196 218L191 242L185 245L189 228L178 232L174 246Z"/>
+      <path fill="#3f3f41" d="M161 249L194 235L191 253C190 259 167 271 161 265Q157 262 161 249Z"/>
+      <path fill="none" d="M162 250Q155 271 170 267L186 260M190 258L192 256M177 234L186 230M191 245L192 240" stroke="#999592" stroke-width="1.6"/>
+      <path fill="#747273" d="M165 256L169 253L170 259L166 260ZM187 249L190 247L190 251L187 253Z"/>
+    </g>
+  </g>
+  <g id="plus-badge">
+    <path fill="#852f29" d="M77 302Q87 270 111 279Q134 286 127 319Q118 348 94 338Q69 333 77 302Z"/>
+    <path fill="#533f32" stroke="#fffdf6" stroke-width="3.8" d="M73 303C75 287 86 276 99 276C118 276 125 293 122 312C120 327 109 337 95 336C78 335 69 321 73 303Z"/>
+    <path fill="#f5d17a" d="M77 304C79 289 89 281 100 282C113 282 120 296 117 312Q113 331 96 331C82 330 74 320 77 304Z"/>
+    <path fill="#ffe8a0" d="M81 302C82 293 89 285 99 285Q87 288 81 302ZM87 325Q96 332 107 325Q97 334 87 325Z"/>
+    <path id="plus" stroke="#6f4a33" stroke-width="2.4" fill="#fffaf0" d="M94 292L102 292L102 301L109 301L109 311L102 311L101 320L93 320L93 312L85 312L85 302L93 302Z"/>
+  </g>
+  <g id="mug">
+    <path fill="#812d2a" d="M179 293Q210 279 208 301L206 338Q205 352 185 349L151 336L154 308Z"/>
+    <path id="mug-handle" fill="none" stroke="#fffaf3" stroke-width="10" d="M165 301L156 301Q152 301 152 305L152 323Q152 331 163 330"/>
+    <path fill="none" stroke="#7f6251" stroke-width="6" d="M165 301L156 301Q152 301 152 305L152 323Q152 331 163 330"/>
+    <path id="mug-body" stroke="#fffaf2" fill="#806454" stroke-width="2.8" d="M158 318L160 296C161 284 197 280 204 292Q207 296 203 335Q202 344 193 343L158 336L158 318"/>
+    <path id="mug-well" fill="#765746" d="M164 296Q168 286 188 288C206 289 207 299 189 302Q170 305 164 296Z"/>
+    <path id="mug-liquid" display="none" fill="#bd784d" d="M169 298C173 293 195 291 198 298Q182 306 169 298Z"/>
+    <path id="mug-lip" fill="none" d="M166 297C171 305 195 304 199 297L197 294M170 293L175 291M194 304L200 302L198 322M196 308L197 317" stroke="#f7e4d2" stroke-width="1.6"/>
+    <path fill="#e1bd9f" d="M193 308L199 304L197 316L195 310Z"/>
+  </g>
+  <g id="bowl">
+    <path fill="#822f28" d="M129 335Q154 318 195 335Q198 359 177 369Q176 381 146 380Q139 380 139 371Z"/>
+    <path id="bowl-foot" d="M142 360L171 360Q175 375 162 375Q140 378 142 360Z" fill="#7f6150" stroke="#fffaf3" stroke-width="2.6"/>
+    <path id="bowl-body" d="M122 332C121 320 170 314 189 326C198 330 189 356 178 362Q170 368 157 368C133 369 124 358 122 332Z" fill="#846555" stroke="#fffaf3" stroke-width="2.8"/>
+    <path fill="#886b59" d="M127 338Q138 343 157 342L175 340Q155 347 157 365Q132 365 127 338Z"/>
+    <path id="bowl-well" fill="#715444" d="M128 331C129 322 180 319 186 331C187 339 141 344 128 331Z"/>
+    <path id="bowl-liquid" display="none" fill="#c67d53" d="M134 334C144 327 172 326 181 333Q158 343 134 334Z"/>
+    <g id="bowl-lip" stroke="#efd6c0" fill="none" stroke-width="1.7">
+      <path d="M128 332C131 340 161 341 175 336M183 334Q188 331 183 329M170 358Q174 356 176 350M174 359L178 355M150 368L159 369L166 367"/>
+      <path d="M139 327L153 326L158 327" stroke="#fff4e7" stroke-width="2"/>
+    </g>
+  </g>
+  <g id="small-spoon">
+    <path d="M88 354Q105 357 123 365C134 362 142 365 142 374C142 385 126 387 119 379Q115 373 111 372L88 365Q82 362 88 354Z" fill="#842f26"/>
+    <path fill="#795949" stroke="#fffcf6" stroke-width="2.6" d="M85 351Q91 348 118 361C123 365 132 358 136 367C141 380 125 384 118 374L115 370Q113 368 85 359C81 358 81 353 85 351Z"/>
+    <path d="M87 354L91 355M125 372Q129 375 132 371" fill="none" stroke="#ebd8c6" stroke-width="1.6"/>
+  </g>
+  <g id="pour-stream" display="none" fill="#c38156">
+    <path id="bowl-stream" d="M143 310Q143 304 150 304L149 314L150 333Q146 335 143 333Z"/>
+    <path id="mug-stream" display="none" d="M184 263Q185 259 192 259L191 271L191 298Q187 300 184 298Z"/>
+  </g>
+</svg>

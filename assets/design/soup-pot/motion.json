@@ -1,0 +1,11084 @@
+[
+  {
+    "frame": 0,
+    "pts": 0.0,
+    "phase": 0,
+    "drift": [
+      -6.9,
+      -1.12
+    ],
+    "tip": [
+      154.91,
+      133.89
+    ],
+    "tipSource": "template",
+    "shaftX": 143.58,
+    "tilt": -6.08,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.313,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.31,
+    "mugRG": 34.11
+  },
+  {
+    "frame": 1,
+    "pts": 0.033,
+    "phase": 0,
+    "drift": [
+      -6.8,
+      -1.12
+    ],
+    "tip": [
+      155.03,
+      134.04
+    ],
+    "tipSource": "template",
+    "shaftX": 143.66,
+    "tilt": -6.05,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.281,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.32,
+    "mugRG": 34.11
+  },
+  {
+    "frame": 2,
+    "pts": 0.067,
+    "phase": 0,
+    "drift": [
+      -6.44,
+      -1.17
+    ],
+    "tip": [
+      155.05,
+      134.44
+    ],
+    "tipSource": "template",
+    "shaftX": 143.87,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.301,
+    "tipMatch": 0.978,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.31,
+    "mugRG": 34.07
+  },
+  {
+    "frame": 3,
+    "pts": 0.1,
+    "phase": 0,
+    "drift": [
+      -6.24,
+      -1.11
+    ],
+    "tip": [
+      155.35,
+      134.26
+    ],
+    "tipSource": "template",
+    "shaftX": 144.22,
+    "tilt": -6.0,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.324,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.3,
+    "mugRG": 34.05
+  },
+  {
+    "frame": 4,
+    "pts": 0.133,
+    "phase": 0,
+    "drift": [
+      -6.03,
+      -1.07
+    ],
+    "tip": [
+      155.51,
+      134.37
+    ],
+    "tipSource": "template",
+    "shaftX": 144.45,
+    "tilt": -5.87,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.353,
+    "tipMatch": 0.978,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.31,
+    "mugRG": 33.1
+  },
+  {
+    "frame": 5,
+    "pts": 0.167,
+    "phase": 0,
+    "drift": [
+      -5.8,
+      -1.03
+    ],
+    "tip": [
+      155.75,
+      134.34
+    ],
+    "tipSource": "template",
+    "shaftX": 144.71,
+    "tilt": -5.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.284,
+    "tipMatch": 0.978,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.29,
+    "mugRG": 33.11
+  },
+  {
+    "frame": 6,
+    "pts": 0.2,
+    "phase": 0,
+    "drift": [
+      -5.55,
+      -0.97
+    ],
+    "tip": [
+      156.0,
+      134.58
+    ],
+    "tipSource": "template",
+    "shaftX": 144.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.312,
+    "tipMatch": 0.981,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.29,
+    "mugRG": 33.27
+  },
+  {
+    "frame": 7,
+    "pts": 0.233,
+    "phase": 0,
+    "drift": [
+      -5.24,
+      -0.97
+    ],
+    "tip": [
+      156.43,
+      134.4
+    ],
+    "tipSource": "template",
+    "shaftX": 145.3,
+    "tilt": -6.03,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.295,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.29,
+    "mugRG": 33.36
+  },
+  {
+    "frame": 8,
+    "pts": 0.267,
+    "phase": 0,
+    "drift": [
+      -5.07,
+      -0.93
+    ],
+    "tip": [
+      156.6,
+      134.23
+    ],
+    "tipSource": "template",
+    "shaftX": 145.47,
+    "tilt": -6.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.34,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.28,
+    "mugRG": 33.16
+  },
+  {
+    "frame": 9,
+    "pts": 0.3,
+    "phase": 0,
+    "drift": [
+      -4.95,
+      -0.89
+    ],
+    "tip": [
+      156.8,
+      134.34
+    ],
+    "tipSource": "template",
+    "shaftX": 145.61,
+    "tilt": -6.17,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.343,
+    "tipMatch": 0.972,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.16,
+    "mugRG": 33.15
+  },
+  {
+    "frame": 10,
+    "pts": 0.333,
+    "phase": 0,
+    "drift": [
+      -4.86,
+      -0.86
+    ],
+    "tip": [
+      156.8,
+      134.39
+    ],
+    "tipSource": "template",
+    "shaftX": 145.65,
+    "tilt": -6.1,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.323,
+    "tipMatch": 0.973,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.17,
+    "mugRG": 33.15
+  },
+  {
+    "frame": 11,
+    "pts": 0.367,
+    "phase": 0,
+    "drift": [
+      -4.51,
+      -0.81
+    ],
+    "tip": [
+      157.14,
+      134.65
+    ],
+    "tipSource": "template",
+    "shaftX": 145.96,
+    "tilt": -6.05,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.31,
+    "tipMatch": 0.979,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.16,
+    "mugRG": 32.89
+  },
+  {
+    "frame": 12,
+    "pts": 0.4,
+    "phase": 0,
+    "drift": [
+      -4.38,
+      -0.8
+    ],
+    "tip": [
+      157.3,
+      134.75
+    ],
+    "tipSource": "template",
+    "shaftX": 146.07,
+    "tilt": -6.08,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.281,
+    "tipMatch": 0.979,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.14,
+    "mugRG": 32.85
+  },
+  {
+    "frame": 13,
+    "pts": 0.433,
+    "phase": 0,
+    "drift": [
+      -4.29,
+      -0.77
+    ],
+    "tip": [
+      157.36,
+      134.78
+    ],
+    "tipSource": "template",
+    "shaftX": 146.14,
+    "tilt": -6.07,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.247,
+    "tipMatch": 0.979,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.14,
+    "mugRG": 32.85
+  },
+  {
+    "frame": 14,
+    "pts": 0.467,
+    "phase": 0,
+    "drift": [
+      -4.17,
+      -0.73
+    ],
+    "tip": [
+      157.49,
+      134.9
+    ],
+    "tipSource": "template",
+    "shaftX": 146.24,
+    "tilt": -6.07,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.25,
+    "tipMatch": 0.979,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.12,
+    "mugRG": 32.84
+  },
+  {
+    "frame": 15,
+    "pts": 0.5,
+    "phase": 0,
+    "drift": [
+      -4.04,
+      -0.71
+    ],
+    "tip": [
+      157.55,
+      135.0
+    ],
+    "tipSource": "template",
+    "shaftX": 146.35,
+    "tilt": -5.94,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.288,
+    "tipMatch": 0.978,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.11,
+    "mugRG": 32.87
+  },
+  {
+    "frame": 16,
+    "pts": 0.533,
+    "phase": 0,
+    "drift": [
+      -3.91,
+      -0.68
+    ],
+    "tip": [
+      157.8,
+      134.81
+    ],
+    "tipSource": "template",
+    "shaftX": 146.66,
+    "tilt": -6.04,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.361,
+    "tipMatch": 0.979,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.12,
+    "mugRG": 32.81
+  },
+  {
+    "frame": 17,
+    "pts": 0.567,
+    "phase": 0,
+    "drift": [
+      -3.81,
+      -0.67
+    ],
+    "tip": [
+      157.91,
+      134.74
+    ],
+    "tipSource": "template",
+    "shaftX": 146.75,
+    "tilt": -6.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.328,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.15,
+    "mugRG": 32.82
+  },
+  {
+    "frame": 18,
+    "pts": 0.6,
+    "phase": 0,
+    "drift": [
+      -3.74,
+      -0.66
+    ],
+    "tip": [
+      157.93,
+      134.83
+    ],
+    "tipSource": "template",
+    "shaftX": 146.77,
+    "tilt": -6.08,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.313,
+    "tipMatch": 0.979,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.15,
+    "mugRG": 32.83
+  },
+  {
+    "frame": 19,
+    "pts": 0.633,
+    "phase": 0,
+    "drift": [
+      -3.55,
+      -0.61
+    ],
+    "tip": [
+      158.15,
+      134.82
+    ],
+    "tipSource": "template",
+    "shaftX": 146.94,
+    "tilt": -6.17,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.29,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.15,
+    "mugRG": 32.83
+  },
+  {
+    "frame": 20,
+    "pts": 0.667,
+    "phase": 0,
+    "drift": [
+      -3.42,
+      -0.64
+    ],
+    "tip": [
+      158.17,
+      135.18
+    ],
+    "tipSource": "template",
+    "shaftX": 147.0,
+    "tilt": -5.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.343,
+    "tipMatch": 0.978,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.05,
+    "mugRG": 32.94
+  },
+  {
+    "frame": 21,
+    "pts": 0.7,
+    "phase": 0,
+    "drift": [
+      -3.32,
+      -0.62
+    ],
+    "tip": [
+      158.32,
+      135.11
+    ],
+    "tipSource": "template",
+    "shaftX": 147.14,
+    "tilt": -5.99,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.326,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.05,
+    "mugRG": 32.94
+  },
+  {
+    "frame": 22,
+    "pts": 0.733,
+    "phase": 0,
+    "drift": [
+      -3.18,
+      -0.59
+    ],
+    "tip": [
+      158.52,
+      135.07
+    ],
+    "tipSource": "template",
+    "shaftX": 147.29,
+    "tilt": -6.08,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.301,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.06,
+    "mugRG": 32.92
+  },
+  {
+    "frame": 23,
+    "pts": 0.767,
+    "phase": 0,
+    "drift": [
+      -3.11,
+      -0.58
+    ],
+    "tip": [
+      158.55,
+      135.12
+    ],
+    "tipSource": "template",
+    "shaftX": 147.33,
+    "tilt": -6.03,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.281,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.06,
+    "mugRG": 32.92
+  },
+  {
+    "frame": 24,
+    "pts": 0.8,
+    "phase": 0,
+    "drift": [
+      -3.0,
+      -0.56
+    ],
+    "tip": [
+      158.64,
+      135.21
+    ],
+    "tipSource": "template",
+    "shaftX": 147.45,
+    "tilt": -5.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.29,
+    "tipMatch": 0.973,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.06,
+    "mugRG": 32.93
+  },
+  {
+    "frame": 25,
+    "pts": 0.833,
+    "phase": 0,
+    "drift": [
+      -2.95,
+      -0.55
+    ],
+    "tip": [
+      158.7,
+      135.16
+    ],
+    "tipSource": "template",
+    "shaftX": 147.51,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.3,
+    "tipMatch": 0.973,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.06,
+    "mugRG": 32.94
+  },
+  {
+    "frame": 26,
+    "pts": 0.867,
+    "phase": 0,
+    "drift": [
+      -2.86,
+      -0.53
+    ],
+    "tip": [
+      158.61,
+      135.23
+    ],
+    "tipSource": "template",
+    "shaftX": 147.61,
+    "tilt": -5.96,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.286,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 29.05,
+    "mugRG": 32.94
+  },
+  {
+    "frame": 27,
+    "pts": 0.9,
+    "phase": 0,
+    "drift": [
+      -2.75,
+      -0.52
+    ],
+    "tip": [
+      158.61,
+      135.23
+    ],
+    "tipSource": "template",
+    "shaftX": 147.61,
+    "tilt": -5.96,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.286,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 28.19,
+    "mugRG": 32.94
+  },
+  {
+    "frame": 28,
+    "pts": 0.933,
+    "phase": 0,
+    "drift": [
+      -2.67,
+      -0.52
+    ],
+    "tip": [
+      159.14,
+      135.1
+    ],
+    "tipSource": "template",
+    "shaftX": 147.91,
+    "tilt": -6.04,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.363,
+    "tipMatch": 0.972,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 28.24,
+    "mugRG": 32.41
+  },
+  {
+    "frame": 29,
+    "pts": 0.967,
+    "phase": 0,
+    "drift": [
+      -2.61,
+      -0.47
+    ],
+    "tip": [
+      159.14,
+      135.1
+    ],
+    "tipSource": "template",
+    "shaftX": 147.91,
+    "tilt": -6.04,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.363,
+    "tipMatch": 0.972,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 27.57,
+    "mugRG": 29.72
+  },
+  {
+    "frame": 30,
+    "pts": 1.0,
+    "phase": 30,
+    "drift": [
+      -2.43,
+      -0.46
+    ],
+    "tip": [
+      158.99,
+      135.63
+    ],
+    "tipSource": "template",
+    "shaftX": 148.18,
+    "tilt": -5.48,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.606,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.36,
+    "mugRG": 25.98
+  },
+  {
+    "frame": 31,
+    "pts": 1.033,
+    "phase": 30,
+    "drift": [
+      -2.43,
+      -0.46
+    ],
+    "tip": [
+      158.99,
+      135.63
+    ],
+    "tipSource": "template",
+    "shaftX": 148.18,
+    "tilt": -5.48,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.606,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.36,
+    "mugRG": 25.98
+  },
+  {
+    "frame": 32,
+    "pts": 1.067,
+    "phase": 30,
+    "drift": [
+      -2.36,
+      -0.44
+    ],
+    "tip": [
+      159.02,
+      135.62
+    ],
+    "tipSource": "template",
+    "shaftX": 148.23,
+    "tilt": -5.48,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.575,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.36,
+    "mugRG": 25.98
+  },
+  {
+    "frame": 33,
+    "pts": 1.1,
+    "phase": 30,
+    "drift": [
+      -2.3,
+      -0.43
+    ],
+    "tip": [
+      159.1,
+      135.54
+    ],
+    "tipSource": "template",
+    "shaftX": 148.28,
+    "tilt": -5.62,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.578,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 25.98
+  },
+  {
+    "frame": 34,
+    "pts": 1.133,
+    "phase": 30,
+    "drift": [
+      -2.26,
+      -0.42
+    ],
+    "tip": [
+      159.19,
+      135.37
+    ],
+    "tipSource": "template",
+    "shaftX": 148.29,
+    "tilt": -5.85,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.442,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.41,
+    "mugRG": 25.98
+  },
+  {
+    "frame": 35,
+    "pts": 1.167,
+    "phase": 30,
+    "drift": [
+      -2.18,
+      -0.41
+    ],
+    "tip": [
+      159.23,
+      135.74
+    ],
+    "tipSource": "template",
+    "shaftX": 148.2,
+    "tilt": -5.64,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.523,
+    "tipMatch": 0.972,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 25.96
+  },
+  {
+    "frame": 36,
+    "pts": 1.2,
+    "phase": 30,
+    "drift": [
+      -2.14,
+      -0.4
+    ],
+    "tip": [
+      159.58,
+      135.46
+    ],
+    "tipSource": "template",
+    "shaftX": 148.48,
+    "tilt": -5.98,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.374,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 25.95
+  },
+  {
+    "frame": 37,
+    "pts": 1.233,
+    "phase": 30,
+    "drift": [
+      -2.09,
+      -0.39
+    ],
+    "tip": [
+      159.58,
+      135.46
+    ],
+    "tipSource": "template",
+    "shaftX": 148.48,
+    "tilt": -5.98,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.374,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 25.95
+  },
+  {
+    "frame": 38,
+    "pts": 1.267,
+    "phase": 30,
+    "drift": [
+      -2.02,
+      -0.38
+    ],
+    "tip": [
+      159.58,
+      135.46
+    ],
+    "tipSource": "template",
+    "shaftX": 148.48,
+    "tilt": -5.98,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.374,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 25.95
+  },
+  {
+    "frame": 39,
+    "pts": 1.3,
+    "phase": 30,
+    "drift": [
+      -1.97,
+      -0.37
+    ],
+    "tip": [
+      159.64,
+      135.47
+    ],
+    "tipSource": "template",
+    "shaftX": 148.51,
+    "tilt": -6.01,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.367,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 26.39
+  },
+  {
+    "frame": 40,
+    "pts": 1.333,
+    "phase": 30,
+    "drift": [
+      -1.94,
+      -0.36
+    ],
+    "tip": [
+      159.66,
+      135.44
+    ],
+    "tipSource": "template",
+    "shaftX": 148.54,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.349,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 26.39
+  },
+  {
+    "frame": 41,
+    "pts": 1.367,
+    "phase": 30,
+    "drift": [
+      -1.88,
+      -0.34
+    ],
+    "tip": [
+      159.76,
+      135.42
+    ],
+    "tipSource": "template",
+    "shaftX": 148.65,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.312,
+    "tipMatch": 0.979,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 26.39
+  },
+  {
+    "frame": 42,
+    "pts": 1.4,
+    "phase": 30,
+    "drift": [
+      -1.84,
+      -0.33
+    ],
+    "tip": [
+      159.76,
+      135.42
+    ],
+    "tipSource": "template",
+    "shaftX": 148.65,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.312,
+    "tipMatch": 0.979,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.42,
+    "mugRG": 26.39
+  },
+  {
+    "frame": 43,
+    "pts": 1.433,
+    "phase": 30,
+    "drift": [
+      -1.78,
+      -0.32
+    ],
+    "tip": [
+      159.9,
+      135.73
+    ],
+    "tipSource": "template",
+    "shaftX": 148.86,
+    "tilt": -5.83,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.364,
+    "tipMatch": 0.978,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.4,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 44,
+    "pts": 1.467,
+    "phase": 30,
+    "drift": [
+      -1.72,
+      -0.3
+    ],
+    "tip": [
+      159.9,
+      135.73
+    ],
+    "tipSource": "template",
+    "shaftX": 148.86,
+    "tilt": -5.83,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.364,
+    "tipMatch": 0.978,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.4,
+    "mugRG": 26.44
+  },
+  {
+    "frame": 45,
+    "pts": 1.5,
+    "phase": 30,
+    "drift": [
+      -1.65,
+      -0.29
+    ],
+    "tip": [
+      160.04,
+      135.52
+    ],
+    "tipSource": "template",
+    "shaftX": 149.06,
+    "tilt": -5.94,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.326,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.44,
+    "mugRG": 26.44
+  },
+  {
+    "frame": 46,
+    "pts": 1.533,
+    "phase": 30,
+    "drift": [
+      -1.61,
+      -0.29
+    ],
+    "tip": [
+      160.1,
+      135.47
+    ],
+    "tipSource": "template",
+    "shaftX": 149.11,
+    "tilt": -6.01,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.324,
+    "tipMatch": 0.974,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.27,
+    "mugRG": 26.44
+  },
+  {
+    "frame": 47,
+    "pts": 1.567,
+    "phase": 30,
+    "drift": [
+      -1.61,
+      -0.29
+    ],
+    "tip": [
+      160.1,
+      135.47
+    ],
+    "tipSource": "template",
+    "shaftX": 149.11,
+    "tilt": -6.01,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.324,
+    "tipMatch": 0.974,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.27,
+    "mugRG": 26.44
+  },
+  {
+    "frame": 48,
+    "pts": 1.6,
+    "phase": 30,
+    "drift": [
+      -1.49,
+      -0.33
+    ],
+    "tip": [
+      160.16,
+      135.46
+    ],
+    "tipSource": "template",
+    "shaftX": 149.17,
+    "tilt": -6.01,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.33,
+    "tipMatch": 0.973,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.12,
+    "mugRG": 26.44
+  },
+  {
+    "frame": 49,
+    "pts": 1.633,
+    "phase": 30,
+    "drift": [
+      -1.49,
+      -0.33
+    ],
+    "tip": [
+      160.16,
+      135.47
+    ],
+    "tipSource": "template",
+    "shaftX": 149.17,
+    "tilt": -6.01,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.332,
+    "tipMatch": 0.974,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.12,
+    "mugRG": 26.44
+  },
+  {
+    "frame": 50,
+    "pts": 1.667,
+    "phase": 30,
+    "drift": [
+      -1.44,
+      -0.32
+    ],
+    "tip": [
+      160.16,
+      135.47
+    ],
+    "tipSource": "template",
+    "shaftX": 149.17,
+    "tilt": -6.01,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.332,
+    "tipMatch": 0.974,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.12,
+    "mugRG": 26.44
+  },
+  {
+    "frame": 51,
+    "pts": 1.7,
+    "phase": 30,
+    "drift": [
+      -1.37,
+      -0.29
+    ],
+    "tip": [
+      160.41,
+      135.74
+    ],
+    "tipSource": "template",
+    "shaftX": 149.25,
+    "tilt": -6.06,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.3,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.82,
+    "mugRG": 27.12
+  },
+  {
+    "frame": 52,
+    "pts": 1.733,
+    "phase": 30,
+    "drift": [
+      -1.32,
+      -0.28
+    ],
+    "tip": [
+      160.5,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 149.32,
+    "tilt": -6.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.312,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.82,
+    "mugRG": 27.12
+  },
+  {
+    "frame": 53,
+    "pts": 1.767,
+    "phase": 30,
+    "drift": [
+      -1.29,
+      -0.27
+    ],
+    "tip": [
+      160.44,
+      135.77
+    ],
+    "tipSource": "template",
+    "shaftX": 149.26,
+    "tilt": -6.07,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.3,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.82,
+    "mugRG": 27.12
+  },
+  {
+    "frame": 54,
+    "pts": 1.8,
+    "phase": 30,
+    "drift": [
+      -1.25,
+      -0.25
+    ],
+    "tip": [
+      160.5,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 149.32,
+    "tilt": -6.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.312,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.82,
+    "mugRG": 27.12
+  },
+  {
+    "frame": 55,
+    "pts": 1.833,
+    "phase": 30,
+    "drift": [
+      -1.21,
+      -0.25
+    ],
+    "tip": [
+      160.5,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 149.32,
+    "tilt": -6.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.312,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.82,
+    "mugRG": 27.12
+  },
+  {
+    "frame": 56,
+    "pts": 1.867,
+    "phase": 30,
+    "drift": [
+      -1.15,
+      -0.24
+    ],
+    "tip": [
+      160.5,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 149.32,
+    "tilt": -6.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.312,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.81,
+    "mugRG": 27.1
+  },
+  {
+    "frame": 57,
+    "pts": 1.9,
+    "phase": 30,
+    "drift": [
+      -1.15,
+      -0.24
+    ],
+    "tip": [
+      160.5,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 149.32,
+    "tilt": -6.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.312,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.81,
+    "mugRG": 27.1
+  },
+  {
+    "frame": 58,
+    "pts": 1.933,
+    "phase": 30,
+    "drift": [
+      -1.14,
+      -0.24
+    ],
+    "tip": [
+      160.5,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 149.32,
+    "tilt": -6.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.312,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.81,
+    "mugRG": 27.1
+  },
+  {
+    "frame": 59,
+    "pts": 1.967,
+    "phase": 30,
+    "drift": [
+      -1.11,
+      -0.24
+    ],
+    "tip": [
+      160.5,
+      135.76
+    ],
+    "tipSource": "template",
+    "shaftX": 149.43,
+    "tilt": -5.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.281,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.82,
+    "mugRG": 28.49
+  },
+  {
+    "frame": 60,
+    "pts": 2.0,
+    "phase": 30,
+    "drift": [
+      -1.03,
+      -0.2
+    ],
+    "tip": [
+      161.08,
+      135.09
+    ],
+    "tipSource": "template",
+    "shaftX": 149.91,
+    "tilt": -5.97,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.427,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.14
+  },
+  {
+    "frame": 61,
+    "pts": 2.033,
+    "phase": 30,
+    "drift": [
+      -1.01,
+      -0.2
+    ],
+    "tip": [
+      161.08,
+      135.11
+    ],
+    "tipSource": "template",
+    "shaftX": 149.91,
+    "tilt": -5.97,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.427,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.14
+  },
+  {
+    "frame": 62,
+    "pts": 2.067,
+    "phase": 30,
+    "drift": [
+      -0.98,
+      -0.2
+    ],
+    "tip": [
+      161.09,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 149.91,
+    "tilt": -5.97,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.427,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.14
+  },
+  {
+    "frame": 63,
+    "pts": 2.1,
+    "phase": 30,
+    "drift": [
+      -0.98,
+      -0.2
+    ],
+    "tip": [
+      161.09,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 149.91,
+    "tilt": -5.97,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.427,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.14
+  },
+  {
+    "frame": 64,
+    "pts": 2.133,
+    "phase": 30,
+    "drift": [
+      -0.95,
+      -0.2
+    ],
+    "tip": [
+      161.11,
+      135.2
+    ],
+    "tipSource": "template",
+    "shaftX": 149.92,
+    "tilt": -5.96,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.423,
+    "tipMatch": 0.969,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.14
+  },
+  {
+    "frame": 65,
+    "pts": 2.167,
+    "phase": 30,
+    "drift": [
+      -0.94,
+      -0.19
+    ],
+    "tip": [
+      161.11,
+      135.2
+    ],
+    "tipSource": "template",
+    "shaftX": 149.92,
+    "tilt": -5.96,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.423,
+    "tipMatch": 0.969,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.14
+  },
+  {
+    "frame": 66,
+    "pts": 2.2,
+    "phase": 30,
+    "drift": [
+      -0.91,
+      -0.19
+    ],
+    "tip": [
+      161.32,
+      135.22
+    ],
+    "tipSource": "template",
+    "shaftX": 150.13,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.382,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.14
+  },
+  {
+    "frame": 67,
+    "pts": 2.233,
+    "phase": 30,
+    "drift": [
+      -0.89,
+      -0.19
+    ],
+    "tip": [
+      161.32,
+      135.22
+    ],
+    "tipSource": "template",
+    "shaftX": 150.13,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.382,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.14
+  },
+  {
+    "frame": 68,
+    "pts": 2.267,
+    "phase": 30,
+    "drift": [
+      -0.86,
+      -0.19
+    ],
+    "tip": [
+      161.32,
+      135.22
+    ],
+    "tipSource": "template",
+    "shaftX": 150.13,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.382,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.09
+  },
+  {
+    "frame": 69,
+    "pts": 2.3,
+    "phase": 30,
+    "drift": [
+      -0.84,
+      -0.18
+    ],
+    "tip": [
+      161.32,
+      135.22
+    ],
+    "tipSource": "template",
+    "shaftX": 150.13,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.382,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.09
+  },
+  {
+    "frame": 70,
+    "pts": 2.333,
+    "phase": 30,
+    "drift": [
+      -0.81,
+      -0.18
+    ],
+    "tip": [
+      161.06,
+      135.22
+    ],
+    "tipSource": "template",
+    "shaftX": 150.14,
+    "tilt": -6.04,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.411,
+    "tipMatch": 0.969,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.08
+  },
+  {
+    "frame": 71,
+    "pts": 2.367,
+    "phase": 30,
+    "drift": [
+      -0.79,
+      -0.18
+    ],
+    "tip": [
+      161.07,
+      135.27
+    ],
+    "tipSource": "template",
+    "shaftX": 150.14,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.426,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.09
+  },
+  {
+    "frame": 72,
+    "pts": 2.4,
+    "phase": 30,
+    "drift": [
+      -0.77,
+      -0.18
+    ],
+    "tip": [
+      161.09,
+      135.3
+    ],
+    "tipSource": "template",
+    "shaftX": 150.16,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.419,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.09
+  },
+  {
+    "frame": 73,
+    "pts": 2.433,
+    "phase": 30,
+    "drift": [
+      -0.75,
+      -0.18
+    ],
+    "tip": [
+      161.09,
+      135.3
+    ],
+    "tipSource": "template",
+    "shaftX": 150.16,
+    "tilt": -6.02,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.419,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.1
+  },
+  {
+    "frame": 74,
+    "pts": 2.467,
+    "phase": 30,
+    "drift": [
+      -0.72,
+      -0.18
+    ],
+    "tip": [
+      161.22,
+      135.45
+    ],
+    "tipSource": "template",
+    "shaftX": 150.3,
+    "tilt": -5.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.384,
+    "tipMatch": 0.974,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.02
+  },
+  {
+    "frame": 75,
+    "pts": 2.5,
+    "phase": 30,
+    "drift": [
+      -0.71,
+      -0.18
+    ],
+    "tip": [
+      161.22,
+      135.45
+    ],
+    "tipSource": "template",
+    "shaftX": 150.3,
+    "tilt": -5.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.384,
+    "tipMatch": 0.974,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.02
+  },
+  {
+    "frame": 76,
+    "pts": 2.533,
+    "phase": 30,
+    "drift": [
+      -0.69,
+      -0.18
+    ],
+    "tip": [
+      161.22,
+      135.45
+    ],
+    "tipSource": "template",
+    "shaftX": 150.3,
+    "tilt": -5.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.384,
+    "tipMatch": 0.974,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.02
+  },
+  {
+    "frame": 77,
+    "pts": 2.567,
+    "phase": 30,
+    "drift": [
+      -0.66,
+      -0.17
+    ],
+    "tip": [
+      161.22,
+      135.45
+    ],
+    "tipSource": "template",
+    "shaftX": 150.3,
+    "tilt": -5.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.384,
+    "tipMatch": 0.973,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.02
+  },
+  {
+    "frame": 78,
+    "pts": 2.6,
+    "phase": 30,
+    "drift": [
+      -0.63,
+      -0.15
+    ],
+    "tip": [
+      161.22,
+      135.45
+    ],
+    "tipSource": "template",
+    "shaftX": 150.3,
+    "tilt": -5.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.384,
+    "tipMatch": 0.973,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.02
+  },
+  {
+    "frame": 79,
+    "pts": 2.633,
+    "phase": 30,
+    "drift": [
+      -0.61,
+      -0.15
+    ],
+    "tip": [
+      161.22,
+      135.45
+    ],
+    "tipSource": "template",
+    "shaftX": 150.3,
+    "tilt": -5.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.384,
+    "tipMatch": 0.973,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.02
+  },
+  {
+    "frame": 80,
+    "pts": 2.667,
+    "phase": 30,
+    "drift": [
+      -0.58,
+      -0.14
+    ],
+    "tip": [
+      161.2,
+      135.5
+    ],
+    "tipSource": "template",
+    "shaftX": 150.31,
+    "tilt": -5.85,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.416,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 26.02
+  },
+  {
+    "frame": 81,
+    "pts": 2.7,
+    "phase": 30,
+    "drift": [
+      -0.47,
+      -0.15
+    ],
+    "tip": [
+      161.28,
+      135.65
+    ],
+    "tipSource": "template",
+    "shaftX": 150.41,
+    "tilt": -5.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.515,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 25.01
+  },
+  {
+    "frame": 82,
+    "pts": 2.733,
+    "phase": 30,
+    "drift": [
+      -0.47,
+      -0.15
+    ],
+    "tip": [
+      161.28,
+      135.65
+    ],
+    "tipSource": "template",
+    "shaftX": 150.41,
+    "tilt": -5.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.515,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 25.01
+  },
+  {
+    "frame": 83,
+    "pts": 2.767,
+    "phase": 30,
+    "drift": [
+      -0.47,
+      -0.15
+    ],
+    "tip": [
+      161.28,
+      135.65
+    ],
+    "tipSource": "template",
+    "shaftX": 150.41,
+    "tilt": -5.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.515,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 25.01
+  },
+  {
+    "frame": 84,
+    "pts": 2.8,
+    "phase": 30,
+    "drift": [
+      -0.47,
+      -0.15
+    ],
+    "tip": [
+      161.28,
+      135.65
+    ],
+    "tipSource": "template",
+    "shaftX": 150.41,
+    "tilt": -5.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.515,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 25.01
+  },
+  {
+    "frame": 85,
+    "pts": 2.833,
+    "phase": 30,
+    "drift": [
+      -0.47,
+      -0.15
+    ],
+    "tip": [
+      161.28,
+      135.65
+    ],
+    "tipSource": "template",
+    "shaftX": 150.41,
+    "tilt": -5.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.515,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 25.01
+  },
+  {
+    "frame": 86,
+    "pts": 2.867,
+    "phase": 30,
+    "drift": [
+      -0.44,
+      -0.13
+    ],
+    "tip": [
+      161.28,
+      135.65
+    ],
+    "tipSource": "template",
+    "shaftX": 150.41,
+    "tilt": -5.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.515,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 25.02
+  },
+  {
+    "frame": 87,
+    "pts": 2.9,
+    "phase": 30,
+    "drift": [
+      -0.44,
+      -0.13
+    ],
+    "tip": [
+      161.28,
+      135.65
+    ],
+    "tipSource": "template",
+    "shaftX": 150.41,
+    "tilt": -5.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.515,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 25.02
+  },
+  {
+    "frame": 88,
+    "pts": 2.933,
+    "phase": 30,
+    "drift": [
+      -0.42,
+      -0.11
+    ],
+    "tip": [
+      161.28,
+      135.65
+    ],
+    "tipSource": "template",
+    "shaftX": 150.41,
+    "tilt": -5.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.515,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.64,
+    "mugRG": 25.01
+  },
+  {
+    "frame": 89,
+    "pts": 2.967,
+    "phase": 30,
+    "drift": [
+      -0.42,
+      -0.11
+    ],
+    "tip": [
+      161.62,
+      135.26
+    ],
+    "tipSource": "template",
+    "shaftX": 150.45,
+    "tilt": -6.33,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.372,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.58,
+    "mugRG": 23.91
+  },
+  {
+    "frame": 90,
+    "pts": 3.0,
+    "phase": 30,
+    "drift": [
+      -0.33,
+      -0.11
+    ],
+    "tip": [
+      161.73,
+      135.34
+    ],
+    "tipSource": "template",
+    "shaftX": 150.54,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.404,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.06
+  },
+  {
+    "frame": 91,
+    "pts": 3.033,
+    "phase": 30,
+    "drift": [
+      -0.33,
+      -0.11
+    ],
+    "tip": [
+      161.73,
+      135.34
+    ],
+    "tipSource": "template",
+    "shaftX": 150.54,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.404,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.06
+  },
+  {
+    "frame": 92,
+    "pts": 3.067,
+    "phase": 30,
+    "drift": [
+      -0.33,
+      -0.11
+    ],
+    "tip": [
+      161.73,
+      135.34
+    ],
+    "tipSource": "template",
+    "shaftX": 150.54,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.404,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.06
+  },
+  {
+    "frame": 93,
+    "pts": 3.1,
+    "phase": 30,
+    "drift": [
+      -0.32,
+      -0.11
+    ],
+    "tip": [
+      161.73,
+      135.34
+    ],
+    "tipSource": "template",
+    "shaftX": 150.54,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.404,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.06
+  },
+  {
+    "frame": 94,
+    "pts": 3.133,
+    "phase": 30,
+    "drift": [
+      -0.31,
+      -0.11
+    ],
+    "tip": [
+      161.73,
+      135.34
+    ],
+    "tipSource": "template",
+    "shaftX": 150.54,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.404,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.06
+  },
+  {
+    "frame": 95,
+    "pts": 3.167,
+    "phase": 30,
+    "drift": [
+      -0.31,
+      -0.1
+    ],
+    "tip": [
+      161.73,
+      135.34
+    ],
+    "tipSource": "template",
+    "shaftX": 150.54,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.404,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.06
+  },
+  {
+    "frame": 96,
+    "pts": 3.2,
+    "phase": 30,
+    "drift": [
+      -0.3,
+      -0.1
+    ],
+    "tip": [
+      161.73,
+      135.34
+    ],
+    "tipSource": "template",
+    "shaftX": 150.54,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.404,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.06
+  },
+  {
+    "frame": 97,
+    "pts": 3.233,
+    "phase": 30,
+    "drift": [
+      -0.3,
+      -0.1
+    ],
+    "tip": [
+      161.73,
+      135.34
+    ],
+    "tipSource": "template",
+    "shaftX": 150.54,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.404,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.06
+  },
+  {
+    "frame": 98,
+    "pts": 3.267,
+    "phase": 30,
+    "drift": [
+      -0.25,
+      -0.1
+    ],
+    "tip": [
+      162.05,
+      135.2
+    ],
+    "tipSource": "template",
+    "shaftX": 150.59,
+    "tilt": -6.29,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.391,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.09
+  },
+  {
+    "frame": 99,
+    "pts": 3.3,
+    "phase": 30,
+    "drift": [
+      -0.25,
+      -0.1
+    ],
+    "tip": [
+      162.05,
+      135.2
+    ],
+    "tipSource": "template",
+    "shaftX": 150.59,
+    "tilt": -6.29,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.391,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.09
+  },
+  {
+    "frame": 100,
+    "pts": 3.333,
+    "phase": 30,
+    "drift": [
+      -0.25,
+      -0.1
+    ],
+    "tip": [
+      162.05,
+      135.2
+    ],
+    "tipSource": "template",
+    "shaftX": 150.59,
+    "tilt": -6.29,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.391,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.09
+  },
+  {
+    "frame": 101,
+    "pts": 3.367,
+    "phase": 30,
+    "drift": [
+      -0.25,
+      -0.1
+    ],
+    "tip": [
+      162.06,
+      135.25
+    ],
+    "tipSource": "template",
+    "shaftX": 150.59,
+    "tilt": -6.29,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.391,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.09
+  },
+  {
+    "frame": 102,
+    "pts": 3.4,
+    "phase": 30,
+    "drift": [
+      -0.25,
+      -0.1
+    ],
+    "tip": [
+      161.8,
+      135.27
+    ],
+    "tipSource": "template",
+    "shaftX": 150.59,
+    "tilt": -6.29,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.391,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.09
+  },
+  {
+    "frame": 103,
+    "pts": 3.433,
+    "phase": 30,
+    "drift": [
+      -0.23,
+      -0.1
+    ],
+    "tip": [
+      161.81,
+      135.33
+    ],
+    "tipSource": "template",
+    "shaftX": 150.59,
+    "tilt": -6.29,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.391,
+    "tipMatch": 0.972,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.09
+  },
+  {
+    "frame": 104,
+    "pts": 3.467,
+    "phase": 30,
+    "drift": [
+      -0.21,
+      -0.1
+    ],
+    "tip": [
+      161.84,
+      135.48
+    ],
+    "tipSource": "template",
+    "shaftX": 150.59,
+    "tilt": -6.29,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.391,
+    "tipMatch": 0.975,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.09
+  },
+  {
+    "frame": 105,
+    "pts": 3.5,
+    "phase": 30,
+    "drift": [
+      -0.2,
+      -0.1
+    ],
+    "tip": [
+      162.25,
+      135.24
+    ],
+    "tipSource": "template",
+    "shaftX": 150.71,
+    "tilt": -6.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.406,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 106,
+    "pts": 3.533,
+    "phase": 30,
+    "drift": [
+      -0.18,
+      -0.09
+    ],
+    "tip": [
+      162.25,
+      135.24
+    ],
+    "tipSource": "template",
+    "shaftX": 150.71,
+    "tilt": -6.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.406,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 107,
+    "pts": 3.567,
+    "phase": 30,
+    "drift": [
+      -0.17,
+      -0.09
+    ],
+    "tip": [
+      162.25,
+      135.24
+    ],
+    "tipSource": "template",
+    "shaftX": 150.71,
+    "tilt": -6.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.406,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 108,
+    "pts": 3.6,
+    "phase": 30,
+    "drift": [
+      -0.16,
+      -0.09
+    ],
+    "tip": [
+      162.25,
+      135.24
+    ],
+    "tipSource": "template",
+    "shaftX": 150.71,
+    "tilt": -6.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.406,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 109,
+    "pts": 3.633,
+    "phase": 30,
+    "drift": [
+      -0.16,
+      -0.09
+    ],
+    "tip": [
+      162.25,
+      135.24
+    ],
+    "tipSource": "template",
+    "shaftX": 150.71,
+    "tilt": -6.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.406,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 110,
+    "pts": 3.667,
+    "phase": 30,
+    "drift": [
+      -0.13,
+      -0.08
+    ],
+    "tip": [
+      162.25,
+      135.24
+    ],
+    "tipSource": "template",
+    "shaftX": 150.71,
+    "tilt": -6.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.406,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 111,
+    "pts": 3.7,
+    "phase": 30,
+    "drift": [
+      -0.13,
+      -0.08
+    ],
+    "tip": [
+      162.25,
+      135.24
+    ],
+    "tipSource": "template",
+    "shaftX": 150.71,
+    "tilt": -6.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.406,
+    "tipMatch": 0.97,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 112,
+    "pts": 3.733,
+    "phase": 30,
+    "drift": [
+      -0.13,
+      -0.08
+    ],
+    "tip": [
+      162.33,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.331,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 113,
+    "pts": 3.767,
+    "phase": 30,
+    "drift": [
+      -0.12,
+      -0.07
+    ],
+    "tip": [
+      162.33,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.331,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 114,
+    "pts": 3.8,
+    "phase": 30,
+    "drift": [
+      -0.12,
+      -0.07
+    ],
+    "tip": [
+      162.33,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.331,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 115,
+    "pts": 3.833,
+    "phase": 30,
+    "drift": [
+      -0.12,
+      -0.07
+    ],
+    "tip": [
+      162.33,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.331,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 116,
+    "pts": 3.867,
+    "phase": 30,
+    "drift": [
+      -0.11,
+      -0.07
+    ],
+    "tip": [
+      162.33,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.331,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 117,
+    "pts": 3.9,
+    "phase": 30,
+    "drift": [
+      -0.11,
+      -0.07
+    ],
+    "tip": [
+      162.33,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.331,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 118,
+    "pts": 3.933,
+    "phase": 30,
+    "drift": [
+      -0.11,
+      -0.07
+    ],
+    "tip": [
+      162.33,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.331,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 119,
+    "pts": 3.967,
+    "phase": 30,
+    "drift": [
+      -0.11,
+      -0.07
+    ],
+    "tip": [
+      162.33,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.331,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 24.85,
+    "mugRG": 23.08
+  },
+  {
+    "frame": 120,
+    "pts": 4.0,
+    "phase": 30,
+    "drift": [
+      -0.02,
+      -0.02
+    ],
+    "tip": [
+      161.88,
+      135.56
+    ],
+    "tipSource": "template",
+    "shaftX": 150.85,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.476,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.21,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 121,
+    "pts": 4.033,
+    "phase": 30,
+    "drift": [
+      -0.02,
+      -0.02
+    ],
+    "tip": [
+      161.88,
+      135.56
+    ],
+    "tipSource": "template",
+    "shaftX": 150.85,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.476,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.21,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 122,
+    "pts": 4.067,
+    "phase": 30,
+    "drift": [
+      -0.02,
+      -0.02
+    ],
+    "tip": [
+      161.88,
+      135.56
+    ],
+    "tipSource": "template",
+    "shaftX": 150.85,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.476,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.21,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 123,
+    "pts": 4.1,
+    "phase": 30,
+    "drift": [
+      -0.02,
+      -0.02
+    ],
+    "tip": [
+      161.88,
+      135.56
+    ],
+    "tipSource": "template",
+    "shaftX": 150.85,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.476,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.21,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 124,
+    "pts": 4.133,
+    "phase": 30,
+    "drift": [
+      -0.02,
+      -0.02
+    ],
+    "tip": [
+      161.88,
+      135.56
+    ],
+    "tipSource": "template",
+    "shaftX": 150.85,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.476,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.21,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 125,
+    "pts": 4.167,
+    "phase": 30,
+    "drift": [
+      -0.02,
+      -0.02
+    ],
+    "tip": [
+      161.88,
+      135.56
+    ],
+    "tipSource": "template",
+    "shaftX": 150.85,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.476,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.21,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 126,
+    "pts": 4.2,
+    "phase": 30,
+    "drift": [
+      -0.02,
+      -0.02
+    ],
+    "tip": [
+      161.88,
+      135.56
+    ],
+    "tipSource": "template",
+    "shaftX": 150.85,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.476,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.21,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 127,
+    "pts": 4.233,
+    "phase": 30,
+    "drift": [
+      -0.02,
+      -0.02
+    ],
+    "tip": [
+      161.88,
+      135.56
+    ],
+    "tipSource": "template",
+    "shaftX": 150.85,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.476,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.21,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 128,
+    "pts": 4.267,
+    "phase": 30,
+    "drift": [
+      -0.01,
+      -0.01
+    ],
+    "tip": [
+      161.89,
+      135.58
+    ],
+    "tipSource": "template",
+    "shaftX": 150.86,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.467,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 129,
+    "pts": 4.3,
+    "phase": 30,
+    "drift": [
+      -0.01,
+      -0.01
+    ],
+    "tip": [
+      161.89,
+      135.58
+    ],
+    "tipSource": "template",
+    "shaftX": 150.86,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.467,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 130,
+    "pts": 4.333,
+    "phase": 30,
+    "drift": [
+      -0.01,
+      -0.01
+    ],
+    "tip": [
+      161.89,
+      135.58
+    ],
+    "tipSource": "template",
+    "shaftX": 150.86,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.467,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 131,
+    "pts": 4.367,
+    "phase": 30,
+    "drift": [
+      -0.0,
+      -0.01
+    ],
+    "tip": [
+      161.89,
+      135.58
+    ],
+    "tipSource": "template",
+    "shaftX": 150.86,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.467,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 132,
+    "pts": 4.4,
+    "phase": 30,
+    "drift": [
+      0.02,
+      -0.01
+    ],
+    "tip": [
+      161.89,
+      135.58
+    ],
+    "tipSource": "template",
+    "shaftX": 150.86,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.467,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.23,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 133,
+    "pts": 4.433,
+    "phase": 30,
+    "drift": [
+      0.02,
+      -0.01
+    ],
+    "tip": [
+      161.89,
+      135.58
+    ],
+    "tipSource": "template",
+    "shaftX": 150.86,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.467,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.23,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 134,
+    "pts": 4.467,
+    "phase": 30,
+    "drift": [
+      0.03,
+      -0.01
+    ],
+    "tip": [
+      161.89,
+      135.58
+    ],
+    "tipSource": "template",
+    "shaftX": 150.86,
+    "tilt": -5.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.467,
+    "tipMatch": 0.995,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.23,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 135,
+    "pts": 4.5,
+    "phase": 30,
+    "drift": [
+      0.03,
+      -0.01
+    ],
+    "tip": [
+      161.9,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 150.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.469,
+    "tipMatch": 0.997,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.23,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 136,
+    "pts": 4.533,
+    "phase": 30,
+    "drift": [
+      0.05,
+      -0.01
+    ],
+    "tip": [
+      161.9,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 150.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.469,
+    "tipMatch": 0.997,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.23,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 137,
+    "pts": 4.567,
+    "phase": 30,
+    "drift": [
+      0.05,
+      -0.01
+    ],
+    "tip": [
+      161.9,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 150.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.469,
+    "tipMatch": 0.997,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.23,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 138,
+    "pts": 4.6,
+    "phase": 30,
+    "drift": [
+      0.05,
+      -0.01
+    ],
+    "tip": [
+      161.9,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 150.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.469,
+    "tipMatch": 0.997,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.23,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 139,
+    "pts": 4.633,
+    "phase": 30,
+    "drift": [
+      0.05,
+      -0.01
+    ],
+    "tip": [
+      161.9,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 150.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.469,
+    "tipMatch": 0.997,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.23,
+    "mugRG": 24.47
+  },
+  {
+    "frame": 140,
+    "pts": 4.667,
+    "phase": 30,
+    "drift": [
+      0.09,
+      -0.01
+    ],
+    "tip": [
+      161.9,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 150.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.469,
+    "tipMatch": 0.997,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 141,
+    "pts": 4.7,
+    "phase": 30,
+    "drift": [
+      0.1,
+      -0.01
+    ],
+    "tip": [
+      161.9,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 150.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.469,
+    "tipMatch": 0.997,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 142,
+    "pts": 4.733,
+    "phase": 30,
+    "drift": [
+      0.1,
+      -0.01
+    ],
+    "tip": [
+      161.9,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 150.87,
+    "tilt": -5.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.469,
+    "tipMatch": 0.997,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.46
+  },
+  {
+    "frame": 143,
+    "pts": 4.767,
+    "phase": 30,
+    "drift": [
+      0.1,
+      -0.01
+    ],
+    "tip": [
+      161.91,
+      135.62
+    ],
+    "tipSource": "template",
+    "shaftX": 150.89,
+    "tilt": -5.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.464,
+    "tipMatch": 0.996,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.68
+  },
+  {
+    "frame": 144,
+    "pts": 4.8,
+    "phase": 30,
+    "drift": [
+      0.1,
+      -0.01
+    ],
+    "tip": [
+      161.91,
+      135.62
+    ],
+    "tipSource": "template",
+    "shaftX": 150.89,
+    "tilt": -5.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.464,
+    "tipMatch": 0.996,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.68
+  },
+  {
+    "frame": 145,
+    "pts": 4.833,
+    "phase": 30,
+    "drift": [
+      0.1,
+      -0.01
+    ],
+    "tip": [
+      161.91,
+      135.62
+    ],
+    "tipSource": "template",
+    "shaftX": 150.89,
+    "tilt": -5.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.464,
+    "tipMatch": 0.996,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.68
+  },
+  {
+    "frame": 146,
+    "pts": 4.867,
+    "phase": 30,
+    "drift": [
+      0.1,
+      -0.01
+    ],
+    "tip": [
+      161.92,
+      135.6
+    ],
+    "tipSource": "template",
+    "shaftX": 150.89,
+    "tilt": -5.93,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.451,
+    "tipMatch": 0.996,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.68
+  },
+  {
+    "frame": 147,
+    "pts": 4.9,
+    "phase": 30,
+    "drift": [
+      0.1,
+      -0.01
+    ],
+    "tip": [
+      161.92,
+      135.6
+    ],
+    "tipSource": "template",
+    "shaftX": 150.89,
+    "tilt": -5.93,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.451,
+    "tipMatch": 0.996,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.68
+  },
+  {
+    "frame": 148,
+    "pts": 4.933,
+    "phase": 30,
+    "drift": [
+      0.11,
+      -0.0
+    ],
+    "tip": [
+      161.91,
+      135.62
+    ],
+    "tipSource": "template",
+    "shaftX": 150.89,
+    "tilt": -5.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.464,
+    "tipMatch": 0.996,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.68
+  },
+  {
+    "frame": 149,
+    "pts": 4.967,
+    "phase": 30,
+    "drift": [
+      0.11,
+      -0.0
+    ],
+    "tip": [
+      161.92,
+      135.6
+    ],
+    "tipSource": "template",
+    "shaftX": 150.89,
+    "tilt": -5.93,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.451,
+    "tipMatch": 0.996,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.22,
+    "mugRG": 24.68
+  },
+  {
+    "frame": 150,
+    "pts": 5.0,
+    "phase": 30,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      162.01,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 150.92,
+    "tilt": -5.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.463,
+    "tipMatch": 1.0,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 151,
+    "pts": 5.033,
+    "phase": 30,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      162.01,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 150.92,
+    "tilt": -5.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.463,
+    "tipMatch": 1.0,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 152,
+    "pts": 5.067,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      162.45,
+      135.72
+    ],
+    "tipSource": "template",
+    "shaftX": 151.37,
+    "tilt": -5.8,
+    "head": null,
+    "headSource": "hidden",
+    "support": 77,
+    "fitPx": 0.428,
+    "tipMatch": 0.986,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 153,
+    "pts": 5.1,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      163.82,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 152.71,
+    "tilt": -5.7,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.445,
+    "tipMatch": 0.983,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 154,
+    "pts": 5.133,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      165.64,
+      136.09
+    ],
+    "tipSource": "template",
+    "shaftX": 154.65,
+    "tilt": -5.5,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.364,
+    "tipMatch": 0.973,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 155,
+    "pts": 5.167,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      167.35,
+      136.44
+    ],
+    "tipSource": "template",
+    "shaftX": 156.81,
+    "tilt": -5.08,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.345,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 156,
+    "pts": 5.2,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      169.32,
+      136.6
+    ],
+    "tipSource": "template",
+    "shaftX": 158.84,
+    "tilt": -4.99,
+    "head": null,
+    "headSource": "hidden",
+    "support": 74,
+    "fitPx": 0.286,
+    "tipMatch": 0.964,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 157,
+    "pts": 5.233,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      171.22,
+      136.43
+    ],
+    "tipSource": "template",
+    "shaftX": 160.84,
+    "tilt": -4.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 74,
+    "fitPx": 0.298,
+    "tipMatch": 0.961,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 158,
+    "pts": 5.267,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      172.36,
+      137.31
+    ],
+    "tipSource": "template",
+    "shaftX": 162.42,
+    "tilt": -4.39,
+    "head": null,
+    "headSource": "hidden",
+    "support": 73,
+    "fitPx": 0.355,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 159,
+    "pts": 5.3,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      173.08,
+      138.39
+    ],
+    "tipSource": "template",
+    "shaftX": 163.58,
+    "tilt": -3.63,
+    "head": null,
+    "headSource": "hidden",
+    "support": 73,
+    "fitPx": 0.365,
+    "tipMatch": 0.944,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 160,
+    "pts": 5.333,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      173.84,
+      138.73
+    ],
+    "tipSource": "template",
+    "shaftX": 164.39,
+    "tilt": -3.66,
+    "head": null,
+    "headSource": "hidden",
+    "support": 72,
+    "fitPx": 0.282,
+    "tipMatch": 0.939,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 161,
+    "pts": 5.367,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      173.97,
+      139.36
+    ],
+    "tipSource": "template",
+    "shaftX": 164.7,
+    "tilt": -3.59,
+    "head": null,
+    "headSource": "hidden",
+    "support": 72,
+    "fitPx": 0.279,
+    "tipMatch": 0.94,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 162,
+    "pts": 5.4,
+    "phase": 152,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      173.98,
+      139.88
+    ],
+    "tipSource": "template",
+    "shaftX": 164.71,
+    "tilt": -3.36,
+    "head": null,
+    "headSource": "hidden",
+    "support": 71,
+    "fitPx": 0.313,
+    "tipMatch": 0.936,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 163,
+    "pts": 5.433,
+    "phase": 163,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      173.16,
+      140.65
+    ],
+    "tipSource": "template",
+    "shaftX": 164.14,
+    "tilt": -3.15,
+    "head": null,
+    "headSource": "hidden",
+    "support": 70,
+    "fitPx": 0.269,
+    "tipMatch": 0.934,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 164,
+    "pts": 5.467,
+    "phase": 163,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      171.94,
+      141.69
+    ],
+    "tipSource": "template",
+    "shaftX": 163.09,
+    "tilt": -2.96,
+    "head": null,
+    "headSource": "hidden",
+    "support": 70,
+    "fitPx": 0.339,
+    "tipMatch": 0.926,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 165,
+    "pts": 5.5,
+    "phase": 163,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      170.26,
+      142.53
+    ],
+    "tipSource": "template",
+    "shaftX": 161.44,
+    "tilt": -3.19,
+    "head": null,
+    "headSource": "hidden",
+    "support": 69,
+    "fitPx": 0.339,
+    "tipMatch": 0.925,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 166,
+    "pts": 5.533,
+    "phase": 163,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      168.06,
+      143.49
+    ],
+    "tipSource": "template",
+    "shaftX": 159.32,
+    "tilt": -3.07,
+    "head": null,
+    "headSource": "hidden",
+    "support": 69,
+    "fitPx": 0.314,
+    "tipMatch": 0.931,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 167,
+    "pts": 5.567,
+    "phase": 163,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      165.57,
+      143.94
+    ],
+    "tipSource": "template",
+    "shaftX": 156.87,
+    "tilt": -3.3,
+    "head": null,
+    "headSource": "hidden",
+    "support": 68,
+    "fitPx": 0.249,
+    "tipMatch": 0.934,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.45
+  },
+  {
+    "frame": 168,
+    "pts": 5.6,
+    "phase": 163,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      162.68,
+      145.19
+    ],
+    "tipSource": "template",
+    "shaftX": 154.08,
+    "tilt": -3.06,
+    "head": null,
+    "headSource": "hidden",
+    "support": 67,
+    "fitPx": 0.341,
+    "tipMatch": 0.942,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 169,
+    "pts": 5.633,
+    "phase": 163,
+    "drift": [
+      0.14,
+      0.01
+    ],
+    "tip": [
+      159.65,
+      145.55
+    ],
+    "tipSource": "template",
+    "shaftX": 151.0,
+    "tilt": -3.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 67,
+    "fitPx": 0.275,
+    "tipMatch": 0.955,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 170,
+    "pts": 5.667,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      156.44,
+      145.89
+    ],
+    "tipSource": "template",
+    "shaftX": 147.69,
+    "tilt": -3.25,
+    "head": null,
+    "headSource": "hidden",
+    "support": 66,
+    "fitPx": 0.307,
+    "tipMatch": 0.947,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 171,
+    "pts": 5.7,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      152.7,
+      146.57
+    ],
+    "tipSource": "template",
+    "shaftX": 144.12,
+    "tilt": -3.2,
+    "head": null,
+    "headSource": "hidden",
+    "support": 66,
+    "fitPx": 0.324,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 172,
+    "pts": 5.733,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      146.67,
+      148.0
+    ],
+    "tipSource": "template",
+    "shaftX": 138.46,
+    "tilt": -2.76,
+    "head": null,
+    "headSource": "hidden",
+    "support": 65,
+    "fitPx": 0.342,
+    "tipMatch": 0.956,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 173,
+    "pts": 5.767,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      142.64,
+      148.12
+    ],
+    "tipSource": "template",
+    "shaftX": 134.36,
+    "tilt": -2.91,
+    "head": null,
+    "headSource": "hidden",
+    "support": 65,
+    "fitPx": 0.255,
+    "tipMatch": 0.955,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 174,
+    "pts": 5.8,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      138.02,
+      148.23
+    ],
+    "tipSource": "template",
+    "shaftX": 129.57,
+    "tilt": -3.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 64,
+    "fitPx": 0.24,
+    "tipMatch": 0.926,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 175,
+    "pts": 5.833,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      132.98,
+      149.26
+    ],
+    "tipSource": "template",
+    "shaftX": 124.64,
+    "tilt": -2.9,
+    "head": null,
+    "headSource": "hidden",
+    "support": 64,
+    "fitPx": 0.304,
+    "tipMatch": 0.948,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 176,
+    "pts": 5.867,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      128.57,
+      148.92
+    ],
+    "tipSource": "template",
+    "shaftX": 120.35,
+    "tilt": -3.0,
+    "head": null,
+    "headSource": "hidden",
+    "support": 63,
+    "fitPx": 0.277,
+    "tipMatch": 0.943,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 177,
+    "pts": 5.9,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      124.96,
+      148.43
+    ],
+    "tipSource": "template",
+    "shaftX": 116.47,
+    "tilt": -3.18,
+    "head": null,
+    "headSource": "hidden",
+    "support": 63,
+    "fitPx": 0.358,
+    "tipMatch": 0.95,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 178,
+    "pts": 5.933,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      123.8,
+      147.4
+    ],
+    "tipSource": "template",
+    "shaftX": 115.08,
+    "tilt": -3.95,
+    "head": null,
+    "headSource": "hidden",
+    "support": 63,
+    "fitPx": 0.381,
+    "tipMatch": 0.934,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 179,
+    "pts": 5.967,
+    "phase": 163,
+    "drift": [
+      0.23,
+      0.01
+    ],
+    "tip": [
+      119.95,
+      151.1
+    ],
+    "tipSource": "template",
+    "shaftX": 111.67,
+    "tilt": -2.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 62,
+    "fitPx": 0.403,
+    "tipMatch": 0.891,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.99,
+    "mugRG": 26.47
+  },
+  {
+    "frame": 180,
+    "pts": 6.0,
+    "phase": 163,
+    "drift": [
+      0.24,
+      0.01
+    ],
+    "tip": [
+      117.47,
+      150.22
+    ],
+    "tipSource": "template",
+    "shaftX": 109.25,
+    "tilt": -2.72,
+    "head": null,
+    "headSource": "hidden",
+    "support": 62,
+    "fitPx": 0.331,
+    "tipMatch": 0.892,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 181,
+    "pts": 6.033,
+    "phase": 163,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      115.6,
+      149.31
+    ],
+    "tipSource": "template",
+    "shaftX": 107.4,
+    "tilt": -2.56,
+    "head": null,
+    "headSource": "hidden",
+    "support": 62,
+    "fitPx": 0.371,
+    "tipMatch": 0.891,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 182,
+    "pts": 6.067,
+    "phase": 163,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      114.49,
+      149.01
+    ],
+    "tipSource": "template",
+    "shaftX": 106.44,
+    "tilt": -2.22,
+    "head": null,
+    "headSource": "hidden",
+    "support": 62,
+    "fitPx": 0.321,
+    "tipMatch": 0.884,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 183,
+    "pts": 6.1,
+    "phase": 163,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      114.51,
+      147.34
+    ],
+    "tipSource": "template",
+    "shaftX": 106.36,
+    "tilt": -2.1,
+    "head": null,
+    "headSource": "hidden",
+    "support": 62,
+    "fitPx": 0.295,
+    "tipMatch": 0.883,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 184,
+    "pts": 6.133,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      114.47,
+      147.37
+    ],
+    "tipSource": "template",
+    "shaftX": 106.39,
+    "tilt": -1.64,
+    "head": null,
+    "headSource": "hidden",
+    "support": 62,
+    "fitPx": 0.305,
+    "tipMatch": 0.883,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 185,
+    "pts": 6.167,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      115.55,
+      145.34
+    ],
+    "tipSource": "template",
+    "shaftX": 107.32,
+    "tilt": -2.46,
+    "head": null,
+    "headSource": "hidden",
+    "support": 63,
+    "fitPx": 0.345,
+    "tipMatch": 0.897,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 186,
+    "pts": 6.2,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      116.76,
+      143.98
+    ],
+    "tipSource": "template",
+    "shaftX": 108.16,
+    "tilt": -3.01,
+    "head": null,
+    "headSource": "hidden",
+    "support": 63,
+    "fitPx": 0.33,
+    "tipMatch": 0.879,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 187,
+    "pts": 6.233,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      118.03,
+      143.51
+    ],
+    "tipSource": "template",
+    "shaftX": 109.41,
+    "tilt": -2.86,
+    "head": null,
+    "headSource": "hidden",
+    "support": 64,
+    "fitPx": 0.303,
+    "tipMatch": 0.893,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 188,
+    "pts": 6.267,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      120.0,
+      142.08
+    ],
+    "tipSource": "template",
+    "shaftX": 111.01,
+    "tilt": -3.87,
+    "head": null,
+    "headSource": "hidden",
+    "support": 64,
+    "fitPx": 0.297,
+    "tipMatch": 0.879,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 189,
+    "pts": 6.3,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      121.85,
+      141.26
+    ],
+    "tipSource": "template",
+    "shaftX": 112.54,
+    "tilt": -3.96,
+    "head": null,
+    "headSource": "hidden",
+    "support": 65,
+    "fitPx": 0.411,
+    "tipMatch": 0.885,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 190,
+    "pts": 6.333,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      124.19,
+      139.95
+    ],
+    "tipSource": "template",
+    "shaftX": 114.42,
+    "tilt": -4.36,
+    "head": null,
+    "headSource": "hidden",
+    "support": 66,
+    "fitPx": 0.352,
+    "tipMatch": 0.876,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 191,
+    "pts": 6.367,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      126.73,
+      139.66
+    ],
+    "tipSource": "template",
+    "shaftX": 116.51,
+    "tilt": -5.31,
+    "head": null,
+    "headSource": "hidden",
+    "support": 66,
+    "fitPx": 0.323,
+    "tipMatch": 0.878,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 192,
+    "pts": 6.4,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      129.53,
+      137.89
+    ],
+    "tipSource": "template",
+    "shaftX": 118.81,
+    "tilt": -5.85,
+    "head": null,
+    "headSource": "hidden",
+    "support": 67,
+    "fitPx": 0.316,
+    "tipMatch": 0.918,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 193,
+    "pts": 6.433,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      132.26,
+      136.75
+    ],
+    "tipSource": "template",
+    "shaftX": 121.17,
+    "tilt": -6.15,
+    "head": null,
+    "headSource": "hidden",
+    "support": 68,
+    "fitPx": 0.419,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 194,
+    "pts": 6.467,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      134.5,
+      136.63
+    ],
+    "tipSource": "template",
+    "shaftX": 123.25,
+    "tilt": -6.43,
+    "head": null,
+    "headSource": "hidden",
+    "support": 69,
+    "fitPx": 0.372,
+    "tipMatch": 0.951,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 195,
+    "pts": 6.5,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      137.51,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 125.54,
+    "tilt": -7.31,
+    "head": null,
+    "headSource": "hidden",
+    "support": 70,
+    "fitPx": 0.357,
+    "tipMatch": 0.941,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 196,
+    "pts": 6.533,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      139.88,
+      137.2
+    ],
+    "tipSource": "template",
+    "shaftX": 128.17,
+    "tilt": -7.92,
+    "head": null,
+    "headSource": "hidden",
+    "support": 71,
+    "fitPx": 0.361,
+    "tipMatch": 0.927,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 197,
+    "pts": 6.567,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      143.2,
+      135.78
+    ],
+    "tipSource": "template",
+    "shaftX": 130.71,
+    "tilt": -8.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 72,
+    "fitPx": 0.293,
+    "tipMatch": 0.923,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 198,
+    "pts": 6.6,
+    "phase": 184,
+    "drift": [
+      0.25,
+      0.0
+    ],
+    "tip": [
+      146.05,
+      135.9
+    ],
+    "tipSource": "template",
+    "shaftX": 133.38,
+    "tilt": -8.31,
+    "head": null,
+    "headSource": "hidden",
+    "support": 72,
+    "fitPx": 0.413,
+    "tipMatch": 0.954,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.71
+  },
+  {
+    "frame": 199,
+    "pts": 6.633,
+    "phase": 184,
+    "drift": [
+      0.28,
+      0.01
+    ],
+    "tip": [
+      148.69,
+      136.42
+    ],
+    "tipSource": "template",
+    "shaftX": 136.17,
+    "tilt": -8.89,
+    "head": null,
+    "headSource": "hidden",
+    "support": 73,
+    "fitPx": 0.381,
+    "tipMatch": 0.944,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 25.53
+  },
+  {
+    "frame": 200,
+    "pts": 6.667,
+    "phase": 184,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      152.66,
+      136.49
+    ],
+    "tipSource": "template",
+    "shaftX": 140.11,
+    "tilt": -8.95,
+    "head": null,
+    "headSource": "hidden",
+    "support": 74,
+    "fitPx": 0.412,
+    "tipMatch": 0.941,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 201,
+    "pts": 6.7,
+    "phase": 184,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      154.88,
+      136.78
+    ],
+    "tipSource": "template",
+    "shaftX": 142.49,
+    "tilt": -8.84,
+    "head": null,
+    "headSource": "hidden",
+    "support": 74,
+    "fitPx": 0.378,
+    "tipMatch": 0.94,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 202,
+    "pts": 6.733,
+    "phase": 184,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      157.47,
+      136.5
+    ],
+    "tipSource": "template",
+    "shaftX": 144.88,
+    "tilt": -8.94,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.378,
+    "tipMatch": 0.941,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 203,
+    "pts": 6.767,
+    "phase": 184,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      158.83,
+      135.47
+    ],
+    "tipSource": "template",
+    "shaftX": 145.84,
+    "tilt": -8.69,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.338,
+    "tipMatch": 0.946,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 204,
+    "pts": 6.8,
+    "phase": 184,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      160.65,
+      135.2
+    ],
+    "tipSource": "template",
+    "shaftX": 147.78,
+    "tilt": -8.47,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.341,
+    "tipMatch": 0.95,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 205,
+    "pts": 6.833,
+    "phase": 184,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      162.01,
+      135.14
+    ],
+    "tipSource": "template",
+    "shaftX": 149.17,
+    "tilt": -8.41,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.354,
+    "tipMatch": 0.957,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 206,
+    "pts": 6.867,
+    "phase": 184,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      162.74,
+      135.25
+    ],
+    "tipSource": "template",
+    "shaftX": 150.05,
+    "tilt": -8.2,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.385,
+    "tipMatch": 0.96,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 207,
+    "pts": 6.9,
+    "phase": 207,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      162.61,
+      135.42
+    ],
+    "tipSource": "template",
+    "shaftX": 150.31,
+    "tilt": -7.55,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.385,
+    "tipMatch": 0.965,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 208,
+    "pts": 6.933,
+    "phase": 207,
+    "drift": [
+      0.29,
+      0.02
+    ],
+    "tip": [
+      162.64,
+      135.33
+    ],
+    "tipSource": "template",
+    "shaftX": 150.4,
+    "tilt": -7.55,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.318,
+    "tipMatch": 0.961,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 209,
+    "pts": 6.967,
+    "phase": 207,
+    "drift": [
+      0.3,
+      0.02
+    ],
+    "tip": [
+      162.25,
+      135.49
+    ],
+    "tipSource": "template",
+    "shaftX": 150.43,
+    "tilt": -7.22,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.33,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 23.43,
+    "mugRG": 24.7
+  },
+  {
+    "frame": 210,
+    "pts": 7.0,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.24,
+      135.8
+    ],
+    "tipSource": "template",
+    "shaftX": 150.58,
+    "tilt": -6.75,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.489,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.41,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 211,
+    "pts": 7.033,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.26,
+      135.75
+    ],
+    "tipSource": "template",
+    "shaftX": 150.68,
+    "tilt": -6.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.449,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.41,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 212,
+    "pts": 7.067,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.26,
+      135.75
+    ],
+    "tipSource": "template",
+    "shaftX": 150.79,
+    "tilt": -6.53,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.458,
+    "tipMatch": 0.954,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.41,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 213,
+    "pts": 7.1,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.18,
+      135.86
+    ],
+    "tipSource": "template",
+    "shaftX": 150.81,
+    "tilt": -6.32,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.468,
+    "tipMatch": 0.956,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.42,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 214,
+    "pts": 7.133,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.25,
+      135.62
+    ],
+    "tipSource": "template",
+    "shaftX": 151.08,
+    "tilt": -6.24,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.41,
+    "tipMatch": 0.95,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.39,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 215,
+    "pts": 7.167,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.27,
+      135.66
+    ],
+    "tipSource": "template",
+    "shaftX": 151.1,
+    "tilt": -6.21,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.405,
+    "tipMatch": 0.954,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.39,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 216,
+    "pts": 7.2,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.29,
+      135.63
+    ],
+    "tipSource": "template",
+    "shaftX": 151.14,
+    "tilt": -6.22,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.409,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.39,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 217,
+    "pts": 7.233,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.31,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 151.17,
+    "tilt": -6.23,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.402,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 218,
+    "pts": 7.267,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.31,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 151.17,
+    "tilt": -6.23,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.402,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 219,
+    "pts": 7.3,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.31,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 151.17,
+    "tilt": -6.23,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.402,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 220,
+    "pts": 7.333,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.31,
+      135.64
+    ],
+    "tipSource": "template",
+    "shaftX": 151.17,
+    "tilt": -6.23,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.402,
+    "tipMatch": 0.953,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 221,
+    "pts": 7.367,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.34,
+      135.51
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -6.28,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.388,
+    "tipMatch": 0.948,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 222,
+    "pts": 7.4,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.34,
+      135.51
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -6.28,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.388,
+    "tipMatch": 0.948,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 223,
+    "pts": 7.433,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.34,
+      135.51
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -6.28,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.388,
+    "tipMatch": 0.948,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 224,
+    "pts": 7.467,
+    "phase": 207,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.34,
+      135.51
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -6.28,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.388,
+    "tipMatch": 0.948,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 225,
+    "pts": 7.5,
+    "phase": 225,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.17,
+      135.58
+    ],
+    "tipSource": "template",
+    "shaftX": 151.31,
+    "tilt": -5.66,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.383,
+    "tipMatch": 0.959,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 226,
+    "pts": 7.533,
+    "phase": 225,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.02,
+      135.61
+    ],
+    "tipSource": "template",
+    "shaftX": 151.5,
+    "tilt": -5.09,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.47,
+    "tipMatch": 0.957,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 227,
+    "pts": 7.567,
+    "phase": 225,
+    "drift": [
+      0.31,
+      0.03
+    ],
+    "tip": [
+      162.05,
+      135.94
+    ],
+    "tipSource": "template",
+    "shaftX": 151.72,
+    "tilt": -4.75,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.412,
+    "tipMatch": 0.955,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 26.37,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 228,
+    "pts": 7.6,
+    "phase": 225,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      161.89,
+      136.41
+    ],
+    "tipSource": "template",
+    "shaftX": 151.88,
+    "tilt": -4.59,
+    "head": null,
+    "headSource": "hidden",
+    "support": 73,
+    "fitPx": 0.337,
+    "tipMatch": 0.948,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 229,
+    "pts": 7.633,
+    "phase": 225,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      161.85,
+      137.69
+    ],
+    "tipSource": "template",
+    "shaftX": 152.11,
+    "tilt": -4.42,
+    "head": null,
+    "headSource": "hidden",
+    "support": 71,
+    "fitPx": 0.328,
+    "tipMatch": 0.943,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 230,
+    "pts": 7.667,
+    "phase": 225,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      161.53,
+      138.82
+    ],
+    "tipSource": "template",
+    "shaftX": 152.12,
+    "tilt": -3.69,
+    "head": null,
+    "headSource": "hidden",
+    "support": 70,
+    "fitPx": 0.439,
+    "tipMatch": 0.94,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 231,
+    "pts": 7.7,
+    "phase": 225,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      161.52,
+      140.26
+    ],
+    "tipSource": "template",
+    "shaftX": 152.11,
+    "tilt": -4.3,
+    "head": null,
+    "headSource": "hidden",
+    "support": 68,
+    "fitPx": 0.293,
+    "tipMatch": 0.93,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 232,
+    "pts": 7.733,
+    "phase": 225,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      161.35,
+      142.02
+    ],
+    "tipSource": "template",
+    "shaftX": 151.84,
+    "tilt": -4.24,
+    "head": null,
+    "headSource": "hidden",
+    "support": 66,
+    "fitPx": 0.376,
+    "tipMatch": 0.93,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 233,
+    "pts": 7.767,
+    "phase": 225,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      161.06,
+      143.44
+    ],
+    "tipSource": "template",
+    "shaftX": 151.52,
+    "tilt": -4.34,
+    "head": null,
+    "headSource": "hidden",
+    "support": 65,
+    "fitPx": 0.383,
+    "tipMatch": 0.932,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 234,
+    "pts": 7.8,
+    "phase": 225,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      161.15,
+      144.0
+    ],
+    "tipSource": "template",
+    "shaftX": 151.38,
+    "tilt": -4.61,
+    "head": null,
+    "headSource": "hidden",
+    "support": 65,
+    "fitPx": 0.362,
+    "tipMatch": 0.926,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 235,
+    "pts": 7.833,
+    "phase": 235,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      161.32,
+      143.22
+    ],
+    "tipSource": "template",
+    "shaftX": 151.34,
+    "tilt": -5.68,
+    "head": null,
+    "headSource": "hidden",
+    "support": 68,
+    "fitPx": 0.373,
+    "tipMatch": 0.916,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 236,
+    "pts": 7.867,
+    "phase": 235,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      162.43,
+      136.67
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -6.51,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.365,
+    "tipMatch": 0.922,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.4
+  },
+  {
+    "frame": 237,
+    "pts": 7.9,
+    "phase": 235,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      163.94,
+      125.78
+    ],
+    "tipSource": "template",
+    "shaftX": 150.77,
+    "tilt": -7.28,
+    "head": null,
+    "headSource": "hidden",
+    "support": 86,
+    "fitPx": 0.445,
+    "tipMatch": 0.899,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.34
+  },
+  {
+    "frame": 238,
+    "pts": 7.933,
+    "phase": 235,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      165.14,
+      117.36
+    ],
+    "tipSource": "template",
+    "shaftX": 150.27,
+    "tilt": -7.6,
+    "head": null,
+    "headSource": "hidden",
+    "support": 94,
+    "fitPx": 0.369,
+    "tipMatch": 0.873,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.34
+  },
+  {
+    "frame": 239,
+    "pts": 7.967,
+    "phase": 235,
+    "drift": [
+      0.32,
+      0.04
+    ],
+    "tip": [
+      165.66,
+      111.96
+    ],
+    "tipSource": "template",
+    "shaftX": 149.99,
+    "tilt": -7.71,
+    "head": null,
+    "headSource": "hidden",
+    "support": 100,
+    "fitPx": 0.434,
+    "tipMatch": 0.888,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.84,
+    "mugRG": 23.34
+  },
+  {
+    "frame": 240,
+    "pts": 8.0,
+    "phase": 235,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      166.68,
+      103.68
+    ],
+    "tipSource": "bridge",
+    "shaftX": 149.71,
+    "tilt": -7.87,
+    "head": null,
+    "headSource": "hidden",
+    "support": 107,
+    "fitPx": 0.496,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.15,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 241,
+    "pts": 8.033,
+    "phase": 241,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      168.15,
+      93.08
+    ],
+    "tipSource": "bridge",
+    "shaftX": 149.51,
+    "tilt": -7.64,
+    "head": [
+      119.87,
+      253.07
+    ],
+    "headSource": "rim-estimate",
+    "support": 114,
+    "fitPx": 0.473,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.15,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 242,
+    "pts": 8.067,
+    "phase": 241,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      169.75,
+      81.46
+    ],
+    "tipSource": "bridge",
+    "shaftX": 149.48,
+    "tilt": -7.69,
+    "head": [
+      120.58,
+      247.01
+    ],
+    "headSource": "rim-estimate",
+    "support": 118,
+    "fitPx": 0.485,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.15,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 243,
+    "pts": 8.1,
+    "phase": 241,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      171.15,
+      70.08
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 149.4,
+    "tilt": -7.96,
+    "head": [
+      121.57,
+      236.81
+    ],
+    "headSource": "rim-estimate",
+    "support": 112,
+    "fitPx": 0.469,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.14,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 244,
+    "pts": 8.133,
+    "phase": 241,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      172.26,
+      59.01
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 149.58,
+    "tilt": -7.67,
+    "head": [
+      123.54,
+      226.0
+    ],
+    "headSource": "rim-estimate",
+    "support": 101,
+    "fitPx": 0.456,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 245,
+    "pts": 8.167,
+    "phase": 241,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      173.53,
+      48.96
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 149.71,
+    "tilt": -7.58,
+    "head": [
+      125.08,
+      216.03
+    ],
+    "headSource": "rim-estimate",
+    "support": 87,
+    "fitPx": 0.475,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 246,
+    "pts": 8.2,
+    "phase": 241,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      175.34,
+      36.27
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 150.29,
+    "tilt": -7.39,
+    "head": [
+      127.82,
+      203.55
+    ],
+    "headSource": "template",
+    "support": 74,
+    "fitPx": 0.444,
+    "tipMatch": null,
+    "headMatch": 0.829,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 247,
+    "pts": 8.233,
+    "phase": 241,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      176.4,
+      28.5
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 151.2,
+    "tilt": -7.06,
+    "head": [
+      129.3,
+      195.98
+    ],
+    "headSource": "template",
+    "support": 64,
+    "fitPx": 0.495,
+    "tipMatch": null,
+    "headMatch": 0.927,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 248,
+    "pts": 8.267,
+    "phase": 241,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      176.41,
+      22.6
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 151.72,
+    "tilt": -6.6,
+    "head": [
+      130.93,
+      190.4
+    ],
+    "headSource": "template",
+    "support": 56,
+    "fitPx": 0.357,
+    "tipMatch": null,
+    "headMatch": 0.972,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 249,
+    "pts": 8.3,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      178.76,
+      20.53
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 151.97,
+    "tilt": -7.28,
+    "head": [
+      131.89,
+      187.94
+    ],
+    "headSource": "template",
+    "support": 55,
+    "fitPx": 0.527,
+    "tipMatch": null,
+    "headMatch": 0.986,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 250,
+    "pts": 8.333,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      178.84,
+      20.87
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 152.48,
+    "tilt": -7.14,
+    "head": [
+      132.66,
+      188.43
+    ],
+    "headSource": "template",
+    "support": 55,
+    "fitPx": 0.512,
+    "tipMatch": null,
+    "headMatch": 1.0,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 251,
+    "pts": 8.367,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      177.73,
+      21.32
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 153.8,
+    "tilt": -6.27,
+    "head": [
+      133.36,
+      189.32
+    ],
+    "headSource": "template",
+    "support": 56,
+    "fitPx": 0.445,
+    "tipMatch": null,
+    "headMatch": 0.987,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 252,
+    "pts": 8.4,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      178.38,
+      22.27
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 154.14,
+    "tilt": -6.42,
+    "head": [
+      134.08,
+      190.24
+    ],
+    "headSource": "template",
+    "support": 57,
+    "fitPx": 0.487,
+    "tipMatch": null,
+    "headMatch": 0.98,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 253,
+    "pts": 8.433,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      178.77,
+      23.24
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 154.35,
+    "tilt": -6.53,
+    "head": [
+      134.45,
+      191.19
+    ],
+    "headSource": "template",
+    "support": 57,
+    "fitPx": 0.416,
+    "tipMatch": null,
+    "headMatch": 0.981,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 254,
+    "pts": 8.467,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      177.75,
+      23.87
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 155.19,
+    "tilt": -5.86,
+    "head": [
+      134.93,
+      192.12
+    ],
+    "headSource": "template",
+    "support": 59,
+    "fitPx": 0.504,
+    "tipMatch": null,
+    "headMatch": 0.964,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 255,
+    "pts": 8.5,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      177.65,
+      24.48
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 155.41,
+    "tilt": -5.77,
+    "head": [
+      135.15,
+      192.79
+    ],
+    "headSource": "template",
+    "support": 60,
+    "fitPx": 0.478,
+    "tipMatch": null,
+    "headMatch": 0.957,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 256,
+    "pts": 8.533,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      178.1,
+      25.46
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 155.36,
+    "tilt": -6.0,
+    "head": [
+      135.33,
+      193.7
+    ],
+    "headSource": "template",
+    "support": 60,
+    "fitPx": 0.432,
+    "tipMatch": null,
+    "headMatch": 0.95,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 257,
+    "pts": 8.567,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      175.84,
+      25.31
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 157.01,
+    "tilt": -4.51,
+    "head": [
+      136.4,
+      194.18
+    ],
+    "headSource": "template",
+    "support": 60,
+    "fitPx": 0.56,
+    "tipMatch": null,
+    "headMatch": 0.953,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 258,
+    "pts": 8.6,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      176.31,
+      26.03
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 157.23,
+    "tilt": -4.62,
+    "head": [
+      136.91,
+      194.88
+    ],
+    "headSource": "template",
+    "support": 62,
+    "fitPx": 0.505,
+    "tipMatch": null,
+    "headMatch": 0.94,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 259,
+    "pts": 8.633,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      177.08,
+      25.78
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 157.96,
+    "tilt": -4.64,
+    "head": [
+      137.55,
+      194.62
+    ],
+    "headSource": "template",
+    "support": 63,
+    "fitPx": 0.569,
+    "tipMatch": null,
+    "headMatch": 0.944,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 260,
+    "pts": 8.667,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      177.35,
+      25.21
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 158.73,
+    "tilt": -4.43,
+    "head": [
+      138.6,
+      194.16
+    ],
+    "headSource": "template",
+    "support": 62,
+    "fitPx": 0.516,
+    "tipMatch": null,
+    "headMatch": 0.946,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 261,
+    "pts": 8.7,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      176.78,
+      23.64
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 159.41,
+    "tilt": -3.92,
+    "head": [
+      139.86,
+      192.84
+    ],
+    "headSource": "template",
+    "support": 61,
+    "fitPx": 0.387,
+    "tipMatch": null,
+    "headMatch": 0.946,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 262,
+    "pts": 8.733,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      176.89,
+      23.68
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 159.35,
+    "tilt": -3.98,
+    "head": [
+      139.64,
+      192.84
+    ],
+    "headSource": "template",
+    "support": 59,
+    "fitPx": 0.388,
+    "tipMatch": null,
+    "headMatch": 0.948,
+    "stream": null,
+    "bowlRG": 25.16,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 263,
+    "pts": 8.767,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      177.16,
+      23.06
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 159.26,
+    "tilt": -4.1,
+    "head": [
+      139.47,
+      192.16
+    ],
+    "headSource": "template",
+    "support": 58,
+    "fitPx": 0.417,
+    "tipMatch": null,
+    "headMatch": 0.965,
+    "stream": null,
+    "bowlRG": 25.17,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 264,
+    "pts": 8.8,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      177.54,
+      22.0
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 158.99,
+    "tilt": -4.31,
+    "head": [
+      139.24,
+      191.01
+    ],
+    "headSource": "template",
+    "support": 56,
+    "fitPx": 0.441,
+    "tipMatch": null,
+    "headMatch": 0.967,
+    "stream": null,
+    "bowlRG": 25.17,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 265,
+    "pts": 8.833,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      177.67,
+      21.28
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 158.64,
+    "tilt": -4.47,
+    "head": [
+      138.72,
+      190.2
+    ],
+    "headSource": "template",
+    "support": 56,
+    "fitPx": 0.466,
+    "tipMatch": null,
+    "headMatch": 0.978,
+    "stream": null,
+    "bowlRG": 25.17,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 266,
+    "pts": 8.867,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      178.71,
+      20.67
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 157.1,
+    "tilt": -5.39,
+    "head": [
+      137.82,
+      189.22
+    ],
+    "headSource": "template",
+    "support": 56,
+    "fitPx": 0.507,
+    "tipMatch": null,
+    "headMatch": 0.979,
+    "stream": null,
+    "bowlRG": 25.17,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 267,
+    "pts": 8.9,
+    "phase": 249,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      178.08,
+      21.28
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 157.4,
+    "tilt": -5.07,
+    "head": [
+      138.02,
+      189.97
+    ],
+    "headSource": "template",
+    "support": 59,
+    "fitPx": 0.548,
+    "tipMatch": null,
+    "headMatch": 0.982,
+    "stream": null,
+    "bowlRG": 25.17,
+    "mugRG": 24.62
+  },
+  {
+    "frame": 268,
+    "pts": 8.933,
+    "phase": 268,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      179.7,
+      29.72
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 159.59,
+    "tilt": -5.14,
+    "head": [
+      138.83,
+      198.32
+    ],
+    "headSource": "template",
+    "support": 64,
+    "fitPx": 0.431,
+    "tipMatch": null,
+    "headMatch": 0.972,
+    "stream": null,
+    "bowlRG": 25.17,
+    "mugRG": 24.63
+  },
+  {
+    "frame": 269,
+    "pts": 8.967,
+    "phase": 268,
+    "drift": [
+      0.35,
+      0.04
+    ],
+    "tip": [
+      181.9,
+      38.02
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 161.82,
+    "tilt": -5.44,
+    "head": [
+      140.49,
+      206.51
+    ],
+    "headSource": "template",
+    "support": 73,
+    "fitPx": 0.53,
+    "tipMatch": null,
+    "headMatch": 0.944,
+    "stream": null,
+    "bowlRG": 25.17,
+    "mugRG": 24.63
+  },
+  {
+    "frame": 270,
+    "pts": 9.0,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      182.72,
+      46.87
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 164.96,
+    "tilt": -4.79,
+    "head": [
+      142.49,
+      215.62
+    ],
+    "headSource": "template",
+    "support": 82,
+    "fitPx": 0.552,
+    "tipMatch": null,
+    "headMatch": 0.94,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 24.63
+  },
+  {
+    "frame": 271,
+    "pts": 9.033,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      184.51,
+      56.54
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 169.51,
+    "tilt": -3.85,
+    "head": [
+      146.77,
+      225.7
+    ],
+    "headSource": "template",
+    "support": 93,
+    "fitPx": 0.509,
+    "tipMatch": null,
+    "headMatch": 0.939,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 24.63
+  },
+  {
+    "frame": 272,
+    "pts": 9.067,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      186.64,
+      67.01
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 174.83,
+    "tilt": -2.55,
+    "head": [
+      152.72,
+      236.69
+    ],
+    "headSource": "template",
+    "support": 103,
+    "fitPx": 0.573,
+    "tipMatch": null,
+    "headMatch": 0.93,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 24.63
+  },
+  {
+    "frame": 273,
+    "pts": 9.1,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      188.33,
+      76.75
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 180.19,
+    "tilt": -0.66,
+    "head": [
+      159.84,
+      247.04
+    ],
+    "headSource": "template",
+    "support": 110,
+    "fitPx": 0.477,
+    "tipMatch": null,
+    "headMatch": 0.916,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 24.59
+  },
+  {
+    "frame": 274,
+    "pts": 9.133,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      190.06,
+      85.04
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 185.11,
+    "tilt": 1.31,
+    "head": [
+      167.71,
+      255.77
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.489,
+    "tipMatch": null,
+    "headMatch": 0.885,
+    "stream": null,
+    "bowlRG": 27.07,
+    "mugRG": 23.33
+  },
+  {
+    "frame": 275,
+    "pts": 9.167,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      191.03,
+      91.92
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 189.63,
+    "tilt": 3.87,
+    "head": [
+      175.63,
+      262.96
+    ],
+    "headSource": "template",
+    "support": 116,
+    "fitPx": 0.366,
+    "tipMatch": null,
+    "headMatch": 0.867,
+    "stream": null,
+    "bowlRG": 27.07,
+    "mugRG": 21.75
+  },
+  {
+    "frame": 276,
+    "pts": 9.2,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      191.36,
+      94.96
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 193.02,
+    "tilt": 6.2,
+    "head": [
+      183.37,
+      265.92
+    ],
+    "headSource": "template",
+    "support": 120,
+    "fitPx": 0.404,
+    "tipMatch": null,
+    "headMatch": 0.868,
+    "stream": null,
+    "bowlRG": 27.07,
+    "mugRG": 13.43
+  },
+  {
+    "frame": 277,
+    "pts": 9.233,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      187.6,
+      97.36
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 192.45,
+    "tilt": 8.73,
+    "head": [
+      187.27,
+      267.92
+    ],
+    "headSource": "template",
+    "support": 119,
+    "fitPx": 0.348,
+    "tipMatch": null,
+    "headMatch": 0.866,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 19.56
+  },
+  {
+    "frame": 278,
+    "pts": 9.267,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      184.21,
+      99.67
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 190.57,
+    "tilt": 10.14,
+    "head": [
+      188.18,
+      269.86
+    ],
+    "headSource": "template",
+    "support": 120,
+    "fitPx": 0.447,
+    "tipMatch": null,
+    "headMatch": 0.845,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 23.63
+  },
+  {
+    "frame": 279,
+    "pts": 9.3,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      175.93,
+      105.53
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 184.65,
+    "tilt": 12.9,
+    "head": [
+      187.21,
+      274.91
+    ],
+    "headSource": "template",
+    "support": 115,
+    "fitPx": 0.413,
+    "tipMatch": null,
+    "headMatch": 0.826,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 36.8
+  },
+  {
+    "frame": 280,
+    "pts": 9.333,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      166.18,
+      112.28
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 176.75,
+    "tilt": 15.88,
+    "head": [
+      184.71,
+      280.6
+    ],
+    "headSource": "template",
+    "support": 115,
+    "fitPx": 0.585,
+    "tipMatch": null,
+    "headMatch": 0.818,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 39.84
+  },
+  {
+    "frame": 281,
+    "pts": 9.367,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      150.0,
+      121.49
+    ],
+    "tipSource": "template",
+    "shaftX": 162.04,
+    "tilt": 19.85,
+    "head": [
+      180.89,
+      286.82
+    ],
+    "headSource": "template",
+    "support": 110,
+    "fitPx": 0.589,
+    "tipMatch": 0.927,
+    "headMatch": 0.785,
+    "stream": null,
+    "bowlRG": 27.13,
+    "mugRG": 39.47
+  },
+  {
+    "frame": 282,
+    "pts": 9.4,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      140.57,
+      127.58
+    ],
+    "tipSource": "template",
+    "shaftX": 151.89,
+    "tilt": 21.78,
+    "head": [
+      177.23,
+      293.32
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.525,
+    "tipMatch": 0.93,
+    "headMatch": 0.765,
+    "stream": null,
+    "bowlRG": 27.07,
+    "mugRG": 40.58
+  },
+  {
+    "frame": 283,
+    "pts": 9.433,
+    "phase": 268,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      135.97,
+      132.07
+    ],
+    "tipSource": "template",
+    "shaftX": 146.9,
+    "tilt": 23.16,
+    "head": [
+      175.22,
+      295.86
+    ],
+    "headSource": "template",
+    "support": 120,
+    "fitPx": 0.526,
+    "tipMatch": 0.919,
+    "headMatch": 0.753,
+    "stream": null,
+    "bowlRG": 27.0,
+    "mugRG": 40.58
+  },
+  {
+    "frame": 284,
+    "pts": 9.467,
+    "phase": 284,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      128.12,
+      137.04
+    ],
+    "tipSource": "template",
+    "shaftX": 137.73,
+    "tilt": 25.03,
+    "head": [
+      172.57,
+      298.85
+    ],
+    "headSource": "template",
+    "support": 116,
+    "fitPx": 0.568,
+    "tipMatch": 0.936,
+    "headMatch": 0.718,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        149.62,
+        321.38
+      ],
+      "pixels": 24
+    },
+    "bowlRG": 34.87,
+    "mugRG": 38.66
+  },
+  {
+    "frame": 285,
+    "pts": 9.5,
+    "phase": 284,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      122.09,
+      141.41
+    ],
+    "tipSource": "template",
+    "shaftX": 130.58,
+    "tilt": 26.19,
+    "head": [
+      170.1,
+      300.8
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.546,
+    "tipMatch": 0.941,
+    "headMatch": 0.719,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        146.7,
+        320.75
+      ],
+      "pixels": 76
+    },
+    "bowlRG": 35.5,
+    "mugRG": 38.94
+  },
+  {
+    "frame": 286,
+    "pts": 9.533,
+    "phase": 284,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      122.09,
+      141.41
+    ],
+    "tipSource": "template",
+    "shaftX": 130.58,
+    "tilt": 26.19,
+    "head": [
+      170.1,
+      300.8
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.546,
+    "tipMatch": 0.941,
+    "headMatch": 0.719,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        146.7,
+        320.75
+      ],
+      "pixels": 76
+    },
+    "bowlRG": 35.5,
+    "mugRG": 38.94
+  },
+  {
+    "frame": 287,
+    "pts": 9.567,
+    "phase": 284,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      122.06,
+      140.76
+    ],
+    "tipSource": "template",
+    "shaftX": 130.84,
+    "tilt": 26.19,
+    "head": [
+      170.1,
+      300.73
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.449,
+    "tipMatch": 0.948,
+    "headMatch": 0.72,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        146.95,
+        320.82
+      ],
+      "pixels": 82
+    },
+    "bowlRG": 35.92,
+    "mugRG": 38.94
+  },
+  {
+    "frame": 288,
+    "pts": 9.6,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      122.14,
+      140.44
+    ],
+    "tipSource": "template",
+    "shaftX": 131.32,
+    "tilt": 26.58,
+    "head": [
+      170.88,
+      299.49
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.496,
+    "tipMatch": 0.942,
+    "headMatch": 0.71,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        147.45,
+        320.8
+      ],
+      "pixels": 80
+    },
+    "bowlRG": 35.84,
+    "mugRG": 38.91
+  },
+  {
+    "frame": 289,
+    "pts": 9.633,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      122.25,
+      139.55
+    ],
+    "tipSource": "template",
+    "shaftX": 132.08,
+    "tilt": 26.83,
+    "head": [
+      171.46,
+      298.58
+    ],
+    "headSource": "template",
+    "support": 112,
+    "fitPx": 0.471,
+    "tipMatch": 0.947,
+    "headMatch": 0.707,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        147.65,
+        320.73
+      ],
+      "pixels": 77
+    },
+    "bowlRG": 38.46,
+    "mugRG": 39.22
+  },
+  {
+    "frame": 290,
+    "pts": 9.667,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      122.04,
+      137.03
+    ],
+    "tipSource": "template",
+    "shaftX": 132.67,
+    "tilt": 26.98,
+    "head": [
+      171.87,
+      297.05
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.503,
+    "tipMatch": 0.937,
+    "headMatch": 0.695,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        147.88,
+        320.59
+      ],
+      "pixels": 66
+    },
+    "bowlRG": 40.86,
+    "mugRG": 39.15
+  },
+  {
+    "frame": 291,
+    "pts": 9.7,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      122.24,
+      136.14
+    ],
+    "tipSource": "template",
+    "shaftX": 133.44,
+    "tilt": 27.21,
+    "head": [
+      172.4,
+      296.19
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.497,
+    "tipMatch": 0.946,
+    "headMatch": 0.692,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        148.31,
+        320.66
+      ],
+      "pixels": 67
+    },
+    "bowlRG": 43.45,
+    "mugRG": 39.09
+  },
+  {
+    "frame": 292,
+    "pts": 9.733,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      122.55,
+      136.47
+    ],
+    "tipSource": "template",
+    "shaftX": 134.32,
+    "tilt": 27.39,
+    "head": [
+      172.72,
+      294.77
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.551,
+    "tipMatch": 0.94,
+    "headMatch": 0.683,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        148.39,
+        320.7
+      ],
+      "pixels": 69
+    },
+    "bowlRG": 44.77,
+    "mugRG": 39.14
+  },
+  {
+    "frame": 293,
+    "pts": 9.767,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      122.6,
+      135.52
+    ],
+    "tipSource": "template",
+    "shaftX": 134.93,
+    "tilt": 27.43,
+    "head": [
+      173.3,
+      292.83
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.464,
+    "tipMatch": 0.945,
+    "headMatch": 0.697,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        148.65,
+        321.0
+      ],
+      "pixels": 65
+    },
+    "bowlRG": 46.12,
+    "mugRG": 39.37
+  },
+  {
+    "frame": 294,
+    "pts": 9.8,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      122.62,
+      134.56
+    ],
+    "tipSource": "template",
+    "shaftX": 135.41,
+    "tilt": 27.51,
+    "head": [
+      173.44,
+      292.28
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.545,
+    "tipMatch": 0.935,
+    "headMatch": 0.696,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        149.35,
+        320.84
+      ],
+      "pixels": 49
+    },
+    "bowlRG": 47.17,
+    "mugRG": 39.22
+  },
+  {
+    "frame": 295,
+    "pts": 9.833,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      123.08,
+      133.68
+    ],
+    "tipSource": "template",
+    "shaftX": 136.05,
+    "tilt": 27.15,
+    "head": [
+      173.58,
+      291.94
+    ],
+    "headSource": "template",
+    "support": 112,
+    "fitPx": 0.552,
+    "tipMatch": 0.949,
+    "headMatch": 0.707,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        149.35,
+        320.84
+      ],
+      "pixels": 49
+    },
+    "bowlRG": 50.47,
+    "mugRG": 39.23
+  },
+  {
+    "frame": 296,
+    "pts": 9.867,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      123.88,
+      132.35
+    ],
+    "tipSource": "template",
+    "shaftX": 137.02,
+    "tilt": 26.4,
+    "head": [
+      172.11,
+      291.5
+    ],
+    "headSource": "template",
+    "support": 115,
+    "fitPx": 0.563,
+    "tipMatch": 0.944,
+    "headMatch": 0.717,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        147.6,
+        320.4
+      ],
+      "pixels": 50
+    },
+    "bowlRG": 55.08,
+    "mugRG": 39.24
+  },
+  {
+    "frame": 297,
+    "pts": 9.9,
+    "phase": 284,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      126.47,
+      128.66
+    ],
+    "tipSource": "template",
+    "shaftX": 139.6,
+    "tilt": 24.52,
+    "head": [
+      169.52,
+      290.72
+    ],
+    "headSource": "template",
+    "support": 120,
+    "fitPx": 0.535,
+    "tipMatch": 0.938,
+    "headMatch": 0.722,
+    "stream": {
+      "target": "bowl",
+      "bandXY": [
+        145.47,
+        321.5
+      ],
+      "pixels": 34
+    },
+    "bowlRG": 58.88,
+    "mugRG": 39.47
+  },
+  {
+    "frame": 298,
+    "pts": 9.933,
+    "phase": 298,
+    "drift": [
+      0.37,
+      0.04
+    ],
+    "tip": [
+      129.62,
+      122.08
+    ],
+    "tipSource": "template",
+    "shaftX": 142.85,
+    "tilt": 22.34,
+    "head": [
+      166.66,
+      288.54
+    ],
+    "headSource": "template",
+    "support": 119,
+    "fitPx": 0.541,
+    "tipMatch": 0.938,
+    "headMatch": 0.742,
+    "stream": null,
+    "bowlRG": 65.26,
+    "mugRG": 39.3
+  },
+  {
+    "frame": 299,
+    "pts": 9.967,
+    "phase": 298,
+    "drift": [
+      0.36,
+      0.04
+    ],
+    "tip": [
+      133.1,
+      118.68
+    ],
+    "tipSource": "template",
+    "shaftX": 146.25,
+    "tilt": 20.33,
+    "head": [
+      164.63,
+      285.08
+    ],
+    "headSource": "template",
+    "support": 119,
+    "fitPx": 0.446,
+    "tipMatch": 0.934,
+    "headMatch": 0.751,
+    "stream": null,
+    "bowlRG": 65.62,
+    "mugRG": 37.23
+  },
+  {
+    "frame": 300,
+    "pts": 10.0,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      136.72,
+      112.69
+    ],
+    "tipSource": "template",
+    "shaftX": 150.13,
+    "tilt": 18.57,
+    "head": [
+      163.14,
+      281.01
+    ],
+    "headSource": "template",
+    "support": 119,
+    "fitPx": 0.576,
+    "tipMatch": 0.919,
+    "headMatch": 0.781,
+    "stream": null,
+    "bowlRG": 65.67,
+    "mugRG": 31.58
+  },
+  {
+    "frame": 301,
+    "pts": 10.033,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      140.64,
+      108.28
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 154.83,
+    "tilt": 17.9,
+    "head": [
+      165.05,
+      275.39
+    ],
+    "headSource": "template",
+    "support": 117,
+    "fitPx": 0.497,
+    "tipMatch": null,
+    "headMatch": 0.795,
+    "stream": null,
+    "bowlRG": 65.67,
+    "mugRG": 26.61
+  },
+  {
+    "frame": 302,
+    "pts": 10.067,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      144.44,
+      102.26
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 160.38,
+    "tilt": 17.75,
+    "head": [
+      168.8,
+      269.35
+    ],
+    "headSource": "template",
+    "support": 117,
+    "fitPx": 0.474,
+    "tipMatch": null,
+    "headMatch": 0.819,
+    "stream": null,
+    "bowlRG": 65.67,
+    "mugRG": 17.21
+  },
+  {
+    "frame": 303,
+    "pts": 10.1,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      147.96,
+      95.86
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 165.88,
+    "tilt": 17.71,
+    "head": [
+      172.62,
+      262.83
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.49,
+    "tipMatch": null,
+    "headMatch": 0.824,
+    "stream": null,
+    "bowlRG": 65.67,
+    "mugRG": 20.68
+  },
+  {
+    "frame": 304,
+    "pts": 10.133,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      151.19,
+      89.93
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 171.36,
+    "tilt": 17.93,
+    "head": [
+      175.95,
+      256.93
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.481,
+    "tipMatch": null,
+    "headMatch": 0.827,
+    "stream": null,
+    "bowlRG": 65.67,
+    "mugRG": 24.61
+  },
+  {
+    "frame": 305,
+    "pts": 10.167,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      154.17,
+      84.46
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 176.28,
+    "tilt": 18.02,
+    "head": [
+      179.05,
+      251.45
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.544,
+    "tipMatch": null,
+    "headMatch": 0.827,
+    "stream": null,
+    "bowlRG": 65.67,
+    "mugRG": 24.28
+  },
+  {
+    "frame": 306,
+    "pts": 10.2,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      155.49,
+      81.91
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 178.63,
+    "tilt": 18.15,
+    "head": [
+      181.05,
+      248.72
+    ],
+    "headSource": "template",
+    "support": 115,
+    "fitPx": 0.562,
+    "tipMatch": null,
+    "headMatch": 0.828,
+    "stream": null,
+    "bowlRG": 65.67,
+    "mugRG": 24.58
+  },
+  {
+    "frame": 307,
+    "pts": 10.233,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      157.53,
+      77.7
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 183.39,
+    "tilt": 18.87,
+    "head": [
+      185.01,
+      244.06
+    ],
+    "headSource": "template",
+    "support": 112,
+    "fitPx": 0.549,
+    "tipMatch": null,
+    "headMatch": 0.832,
+    "stream": null,
+    "bowlRG": 67.67,
+    "mugRG": 24.73
+  },
+  {
+    "frame": 308,
+    "pts": 10.267,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      158.63,
+      74.8
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 187.36,
+    "tilt": 19.85,
+    "head": [
+      189.17,
+      240.36
+    ],
+    "headSource": "template",
+    "support": 111,
+    "fitPx": 0.651,
+    "tipMatch": null,
+    "headMatch": 0.833,
+    "stream": null,
+    "bowlRG": 67.67,
+    "mugRG": 24.73
+  },
+  {
+    "frame": 309,
+    "pts": 10.3,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      158.56,
+      74.7
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 189.75,
+    "tilt": 21.09,
+    "head": [
+      192.19,
+      239.45
+    ],
+    "headSource": "template",
+    "support": 109,
+    "fitPx": 0.638,
+    "tipMatch": null,
+    "headMatch": 0.834,
+    "stream": null,
+    "bowlRG": 67.67,
+    "mugRG": 24.73
+  },
+  {
+    "frame": 310,
+    "pts": 10.333,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      158.94,
+      76.43
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 191.08,
+    "tilt": 21.93,
+    "head": [
+      195.44,
+      240.29
+    ],
+    "headSource": "template",
+    "support": 104,
+    "fitPx": 0.611,
+    "tipMatch": null,
+    "headMatch": 0.83,
+    "stream": null,
+    "bowlRG": 67.67,
+    "mugRG": 24.73
+  },
+  {
+    "frame": 311,
+    "pts": 10.367,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      158.8,
+      79.32
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 192.38,
+    "tilt": 23.29,
+    "head": [
+      198.51,
+      242.23
+    ],
+    "headSource": "template",
+    "support": 105,
+    "fitPx": 0.596,
+    "tipMatch": null,
+    "headMatch": 0.824,
+    "stream": null,
+    "bowlRG": 67.67,
+    "mugRG": 24.73
+  },
+  {
+    "frame": 312,
+    "pts": 10.4,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.09,
+      82.2
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 193.19,
+    "tilt": 24.24,
+    "head": [
+      202.56,
+      243.72
+    ],
+    "headSource": "template",
+    "support": 104,
+    "fitPx": 0.48,
+    "tipMatch": null,
+    "headMatch": 0.818,
+    "stream": null,
+    "bowlRG": 67.67,
+    "mugRG": 24.73
+  },
+  {
+    "frame": 313,
+    "pts": 10.433,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      158.98,
+      85.63
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 194.15,
+    "tilt": 25.66,
+    "head": [
+      205.17,
+      246.28
+    ],
+    "headSource": "template",
+    "support": 109,
+    "fitPx": 0.675,
+    "tipMatch": null,
+    "headMatch": 0.812,
+    "stream": null,
+    "bowlRG": 67.67,
+    "mugRG": 24.73
+  },
+  {
+    "frame": 314,
+    "pts": 10.467,
+    "phase": 298,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.03,
+      90.8
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 194.63,
+    "tilt": 27.31,
+    "head": [
+      208.63,
+      250.27
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.75,
+    "tipMatch": null,
+    "headMatch": 0.793,
+    "stream": null,
+    "bowlRG": 67.67,
+    "mugRG": 26.9
+  },
+  {
+    "frame": 315,
+    "pts": 10.5,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.21,
+      93.89
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 193.83,
+    "tilt": 27.66,
+    "head": [
+      210.28,
+      252.71
+    ],
+    "headSource": "template",
+    "support": 111,
+    "fitPx": 0.67,
+    "tipMatch": null,
+    "headMatch": 0.785,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.4,
+        282.11
+      ],
+      "pixels": 65
+    },
+    "bowlRG": 67.81,
+    "mugRG": 38.21
+  },
+  {
+    "frame": 316,
+    "pts": 10.533,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.94,
+      96.25
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 192.78,
+    "tilt": 27.34,
+    "head": [
+      210.65,
+      255.15
+    ],
+    "headSource": "template",
+    "support": 109,
+    "fitPx": 0.646,
+    "tipMatch": null,
+    "headMatch": 0.781,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.35,
+        281.67
+      ],
+      "pixels": 82
+    },
+    "bowlRG": 67.88,
+    "mugRG": 38.21
+  },
+  {
+    "frame": 317,
+    "pts": 10.567,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      160.11,
+      97.56
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 192.78,
+    "tilt": 27.66,
+    "head": [
+      211.06,
+      256.43
+    ],
+    "headSource": "template",
+    "support": 112,
+    "fitPx": 0.71,
+    "tipMatch": null,
+    "headMatch": 0.767,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.55,
+        281.87
+      ],
+      "pixels": 77
+    },
+    "bowlRG": 67.88,
+    "mugRG": 38.22
+  },
+  {
+    "frame": 318,
+    "pts": 10.6,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      160.11,
+      97.56
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 192.78,
+    "tilt": 27.66,
+    "head": [
+      211.06,
+      256.43
+    ],
+    "headSource": "template",
+    "support": 112,
+    "fitPx": 0.71,
+    "tipMatch": null,
+    "headMatch": 0.767,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.55,
+        281.87
+      ],
+      "pixels": 77
+    },
+    "bowlRG": 67.88,
+    "mugRG": 38.22
+  },
+  {
+    "frame": 319,
+    "pts": 10.633,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      160.12,
+      97.34
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 192.89,
+    "tilt": 27.64,
+    "head": [
+      210.74,
+      256.38
+    ],
+    "headSource": "template",
+    "support": 109,
+    "fitPx": 0.622,
+    "tipMatch": null,
+    "headMatch": 0.763,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.44,
+        282.04
+      ],
+      "pixels": 82
+    },
+    "bowlRG": 67.88,
+    "mugRG": 37.44
+  },
+  {
+    "frame": 320,
+    "pts": 10.667,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.99,
+      97.36
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 193.21,
+    "tilt": 27.92,
+    "head": [
+      210.44,
+      256.59
+    ],
+    "headSource": "template",
+    "support": 113,
+    "fitPx": 0.7,
+    "tipMatch": null,
+    "headMatch": 0.756,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.69,
+        281.77
+      ],
+      "pixels": 78
+    },
+    "bowlRG": 67.88,
+    "mugRG": 36.05
+  },
+  {
+    "frame": 321,
+    "pts": 10.7,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.88,
+      97.41
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 193.56,
+    "tilt": 28.21,
+    "head": [
+      210.21,
+      256.81
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.66,
+    "tipMatch": null,
+    "headMatch": 0.75,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.69,
+        281.77
+      ],
+      "pixels": 78
+    },
+    "bowlRG": 67.88,
+    "mugRG": 35.3
+  },
+  {
+    "frame": 322,
+    "pts": 10.733,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.59,
+      96.54
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 193.85,
+    "tilt": 28.28,
+    "head": [
+      210.98,
+      255.39
+    ],
+    "headSource": "template",
+    "support": 110,
+    "fitPx": 0.623,
+    "tipMatch": null,
+    "headMatch": 0.737,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.84,
+        282.03
+      ],
+      "pixels": 73
+    },
+    "bowlRG": 69.21,
+    "mugRG": 34.39
+  },
+  {
+    "frame": 323,
+    "pts": 10.767,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.63,
+      96.45
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 194.25,
+    "tilt": 28.46,
+    "head": [
+      210.64,
+      255.58
+    ],
+    "headSource": "template",
+    "support": 109,
+    "fitPx": 0.625,
+    "tipMatch": null,
+    "headMatch": 0.732,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        188.06,
+        281.83
+      ],
+      "pixels": 70
+    },
+    "bowlRG": 69.23,
+    "mugRG": 34.77
+  },
+  {
+    "frame": 324,
+    "pts": 10.8,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.25,
+      95.87
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 194.43,
+    "tilt": 28.61,
+    "head": [
+      211.53,
+      254.36
+    ],
+    "headSource": "template",
+    "support": 112,
+    "fitPx": 0.648,
+    "tipMatch": null,
+    "headMatch": 0.732,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        188.39,
+        281.52
+      ],
+      "pixels": 69
+    },
+    "bowlRG": 69.23,
+    "mugRG": 35.51
+  },
+  {
+    "frame": 325,
+    "pts": 10.833,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.26,
+      95.91
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 194.79,
+    "tilt": 28.82,
+    "head": [
+      211.22,
+      254.64
+    ],
+    "headSource": "template",
+    "support": 112,
+    "fitPx": 0.673,
+    "tipMatch": null,
+    "headMatch": 0.731,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        188.05,
+        281.34
+      ],
+      "pixels": 59
+    },
+    "bowlRG": 69.23,
+    "mugRG": 36.3
+  },
+  {
+    "frame": 326,
+    "pts": 10.867,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.37,
+      95.52
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 195.04,
+    "tilt": 28.77,
+    "head": [
+      211.21,
+      254.31
+    ],
+    "headSource": "template",
+    "support": 109,
+    "fitPx": 0.608,
+    "tipMatch": null,
+    "headMatch": 0.734,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        187.93,
+        281.5
+      ],
+      "pixels": 56
+    },
+    "bowlRG": 69.59,
+    "mugRG": 38.15
+  },
+  {
+    "frame": 327,
+    "pts": 10.9,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      159.15,
+      94.95
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 195.62,
+    "tilt": 29.06,
+    "head": [
+      211.74,
+      253.42
+    ],
+    "headSource": "template",
+    "support": 110,
+    "fitPx": 0.644,
+    "tipMatch": null,
+    "headMatch": 0.733,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        188.04,
+        281.88
+      ],
+      "pixels": 52
+    },
+    "bowlRG": 69.59,
+    "mugRG": 38.97
+  },
+  {
+    "frame": 328,
+    "pts": 10.933,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      158.61,
+      94.18
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 195.79,
+    "tilt": 29.22,
+    "head": [
+      213.46,
+      251.45
+    ],
+    "headSource": "template",
+    "support": 111,
+    "fitPx": 0.665,
+    "tipMatch": null,
+    "headMatch": 0.738,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        189.05,
+        282.14
+      ],
+      "pixels": 44
+    },
+    "bowlRG": 69.59,
+    "mugRG": 40.2
+  },
+  {
+    "frame": 329,
+    "pts": 10.967,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      158.62,
+      93.84
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 196.26,
+    "tilt": 29.37,
+    "head": [
+      213.38,
+      251.21
+    ],
+    "headSource": "template",
+    "support": 109,
+    "fitPx": 0.6,
+    "tipMatch": null,
+    "headMatch": 0.742,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        189.37,
+        282.05
+      ],
+      "pixels": 43
+    },
+    "bowlRG": 69.59,
+    "mugRG": 41.92
+  },
+  {
+    "frame": 330,
+    "pts": 11.0,
+    "phase": 315,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      158.8,
+      94.06
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 196.64,
+    "tilt": 29.55,
+    "head": [
+      212.72,
+      252.01
+    ],
+    "headSource": "template",
+    "support": 110,
+    "fitPx": 0.687,
+    "tipMatch": null,
+    "headMatch": 0.739,
+    "stream": {
+      "target": "mug",
+      "bandXY": [
+        189.45,
+        281.24
+      ],
+      "pixels": 38
+    },
+    "bowlRG": 71.32,
+    "mugRG": 43.63
+  },
+  {
+    "frame": 331,
+    "pts": 11.033,
+    "phase": 331,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      158.8,
+      93.9
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 196.81,
+    "tilt": 29.59,
+    "head": [
+      212.84,
+      251.81
+    ],
+    "headSource": "template",
+    "support": 108,
+    "fitPx": 0.65,
+    "tipMatch": null,
+    "headMatch": 0.734,
+    "stream": null,
+    "bowlRG": 72.63,
+    "mugRG": 43.16
+  },
+  {
+    "frame": 332,
+    "pts": 11.067,
+    "phase": 331,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      158.56,
+      93.42
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 197.07,
+    "tilt": 29.72,
+    "head": [
+      213.78,
+      250.74
+    ],
+    "headSource": "template",
+    "support": 105,
+    "fitPx": 0.645,
+    "tipMatch": null,
+    "headMatch": 0.731,
+    "stream": null,
+    "bowlRG": 72.63,
+    "mugRG": 42.66
+  },
+  {
+    "frame": 333,
+    "pts": 11.1,
+    "phase": 331,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      158.56,
+      93.42
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 197.07,
+    "tilt": 29.72,
+    "head": [
+      213.78,
+      250.74
+    ],
+    "headSource": "template",
+    "support": 105,
+    "fitPx": 0.645,
+    "tipMatch": null,
+    "headMatch": 0.731,
+    "stream": null,
+    "bowlRG": 72.63,
+    "mugRG": 42.66
+  },
+  {
+    "frame": 334,
+    "pts": 11.133,
+    "phase": 331,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      158.12,
+      94.79
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 196.35,
+    "tilt": 30.0,
+    "head": [
+      213.27,
+      252.32
+    ],
+    "headSource": "template",
+    "support": 108,
+    "fitPx": 0.641,
+    "tipMatch": null,
+    "headMatch": 0.732,
+    "stream": null,
+    "bowlRG": 72.63,
+    "mugRG": 42.48
+  },
+  {
+    "frame": 335,
+    "pts": 11.167,
+    "phase": 331,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      157.37,
+      96.3
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 194.26,
+    "tilt": 29.73,
+    "head": [
+      212.53,
+      253.66
+    ],
+    "headSource": "template",
+    "support": 110,
+    "fitPx": 0.65,
+    "tipMatch": null,
+    "headMatch": 0.741,
+    "stream": null,
+    "bowlRG": 72.7,
+    "mugRG": 42.48
+  },
+  {
+    "frame": 336,
+    "pts": 11.2,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      157.45,
+      97.51
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 189.63,
+    "tilt": 27.33,
+    "head": [
+      208.22,
+      256.38
+    ],
+    "headSource": "template",
+    "support": 114,
+    "fitPx": 0.604,
+    "tipMatch": null,
+    "headMatch": 0.763,
+    "stream": null,
+    "bowlRG": 72.7,
+    "mugRG": 42.48
+  },
+  {
+    "frame": 337,
+    "pts": 11.233,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      158.4,
+      97.98
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 183.89,
+    "tilt": 23.27,
+    "head": [
+      198.8,
+      260.58
+    ],
+    "headSource": "template",
+    "support": 117,
+    "fitPx": 0.493,
+    "tipMatch": null,
+    "headMatch": 0.781,
+    "stream": null,
+    "bowlRG": 72.63,
+    "mugRG": 39.39
+  },
+  {
+    "frame": 338,
+    "pts": 11.267,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      159.15,
+      97.53
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 181.37,
+    "tilt": 20.99,
+    "head": [
+      193.22,
+      262.08
+    ],
+    "headSource": "template",
+    "support": 120,
+    "fitPx": 0.532,
+    "tipMatch": null,
+    "headMatch": 0.783,
+    "stream": null,
+    "bowlRG": 72.63,
+    "mugRG": 33.69
+  },
+  {
+    "frame": 339,
+    "pts": 11.3,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.94,
+      93.43
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 174.45,
+    "tilt": 13.59,
+    "head": [
+      173.79,
+      262.86
+    ],
+    "headSource": "template",
+    "support": 120,
+    "fitPx": 0.431,
+    "tipMatch": null,
+    "headMatch": 0.796,
+    "stream": null,
+    "bowlRG": 72.79,
+    "mugRG": 44.72
+  },
+  {
+    "frame": 340,
+    "pts": 11.333,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      164.23,
+      88.2
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 169.99,
+    "tilt": 8.41,
+    "head": [
+      161.38,
+      259.07
+    ],
+    "headSource": "template",
+    "support": 120,
+    "fitPx": 0.546,
+    "tipMatch": null,
+    "headMatch": 0.818,
+    "stream": null,
+    "bowlRG": 72.7,
+    "mugRG": 51.4
+  },
+  {
+    "frame": 341,
+    "pts": 11.367,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      165.74,
+      81.97
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 164.6,
+    "tilt": 3.61,
+    "head": [
+      149.3,
+      253.01
+    ],
+    "headSource": "template",
+    "support": 115,
+    "fitPx": 0.454,
+    "tipMatch": null,
+    "headMatch": 0.838,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.71
+  },
+  {
+    "frame": 342,
+    "pts": 11.4,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      166.85,
+      78.46
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 162.04,
+    "tilt": 1.3,
+    "head": [
+      143.73,
+      249.2
+    ],
+    "headSource": "template",
+    "support": 108,
+    "fitPx": 0.455,
+    "tipMatch": null,
+    "headMatch": 0.856,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.75
+  },
+  {
+    "frame": 343,
+    "pts": 11.433,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      171.14,
+      65.75
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 153.51,
+    "tilt": -5.54,
+    "head": [
+      128.02,
+      234.05
+    ],
+    "headSource": "template",
+    "support": 97,
+    "fitPx": 0.629,
+    "tipMatch": null,
+    "headMatch": 0.863,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.75
+  },
+  {
+    "frame": 344,
+    "pts": 11.467,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      172.46,
+      58.63
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 149.78,
+    "tilt": -7.64,
+    "head": [
+      122.98,
+      225.53
+    ],
+    "headSource": "template",
+    "support": 84,
+    "fitPx": 0.446,
+    "tipMatch": null,
+    "headMatch": 0.864,
+    "stream": null,
+    "bowlRG": 72.74,
+    "mugRG": 51.63
+  },
+  {
+    "frame": 345,
+    "pts": 11.5,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      173.05,
+      54.31
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 149.09,
+    "tilt": -7.97,
+    "head": [
+      122.38,
+      220.89
+    ],
+    "headSource": "template",
+    "support": 75,
+    "fitPx": 0.521,
+    "tipMatch": null,
+    "headMatch": 0.859,
+    "stream": null,
+    "bowlRG": 72.74,
+    "mugRG": 51.63
+  },
+  {
+    "frame": 346,
+    "pts": 11.533,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      175.08,
+      44.02
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 150.06,
+    "tilt": -7.81,
+    "head": [
+      124.86,
+      210.74
+    ],
+    "headSource": "template",
+    "support": 68,
+    "fitPx": 0.399,
+    "tipMatch": null,
+    "headMatch": 0.855,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.6
+  },
+  {
+    "frame": 347,
+    "pts": 11.567,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      176.33,
+      41.27
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 151.03,
+    "tilt": -7.77,
+    "head": [
+      126.52,
+      208.07
+    ],
+    "headSource": "template",
+    "support": 64,
+    "fitPx": 0.637,
+    "tipMatch": null,
+    "headMatch": 0.848,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.6
+  },
+  {
+    "frame": 348,
+    "pts": 11.6,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      178.08,
+      34.72
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 153.53,
+    "tilt": -7.11,
+    "head": [
+      130.29,
+      202.09
+    ],
+    "headSource": "template",
+    "support": 61,
+    "fitPx": 0.475,
+    "tipMatch": null,
+    "headMatch": 0.849,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.6
+  },
+  {
+    "frame": 349,
+    "pts": 11.633,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      179.28,
+      29.91
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 156.6,
+    "tilt": -6.15,
+    "head": [
+      134.58,
+      197.9
+    ],
+    "headSource": "template",
+    "support": 59,
+    "fitPx": 0.533,
+    "tipMatch": null,
+    "headMatch": 0.89,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.6
+  },
+  {
+    "frame": 350,
+    "pts": 11.667,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      178.51,
+      27.6
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 160.34,
+    "tilt": -4.32,
+    "head": [
+      138.83,
+      196.5
+    ],
+    "headSource": "template",
+    "support": 58,
+    "fitPx": 0.448,
+    "tipMatch": null,
+    "headMatch": 0.907,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.6
+  },
+  {
+    "frame": 351,
+    "pts": 11.7,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      178.24,
+      27.3
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 163.58,
+    "tilt": -2.96,
+    "head": [
+      142.55,
+      196.79
+    ],
+    "headSource": "template",
+    "support": 60,
+    "fitPx": 0.593,
+    "tipMatch": null,
+    "headMatch": 0.915,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.6
+  },
+  {
+    "frame": 352,
+    "pts": 11.733,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      178.24,
+      28.24
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 166.69,
+    "tilt": -1.77,
+    "head": [
+      146.0,
+      198.17
+    ],
+    "headSource": "template",
+    "support": 61,
+    "fitPx": 0.644,
+    "tipMatch": null,
+    "headMatch": 0.913,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.6
+  },
+  {
+    "frame": 353,
+    "pts": 11.767,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      179.02,
+      29.92
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 168.56,
+    "tilt": -1.36,
+    "head": [
+      149.21,
+      200.01
+    ],
+    "headSource": "template",
+    "support": 55,
+    "fitPx": 0.474,
+    "tipMatch": null,
+    "headMatch": 0.9,
+    "stream": null,
+    "bowlRG": 72.8,
+    "mugRG": 51.6
+  },
+  {
+    "frame": 354,
+    "pts": 11.8,
+    "phase": 336,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      175.34,
+      31.58
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 172.29,
+    "tilt": 1.58,
+    "head": [
+      152.7,
+      202.38
+    ],
+    "headSource": "template",
+    "support": 62,
+    "fitPx": 0.585,
+    "tipMatch": null,
+    "headMatch": 0.876,
+    "stream": null,
+    "bowlRG": 72.73,
+    "mugRG": 51.68
+  },
+  {
+    "frame": 355,
+    "pts": 11.833,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      174.41,
+      34.85
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 175.38,
+    "tilt": 3.26,
+    "head": [
+      158.1,
+      205.8
+    ],
+    "headSource": "rim-estimate",
+    "support": 63,
+    "fitPx": 0.485,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 72.73,
+    "mugRG": 51.68
+  },
+  {
+    "frame": 356,
+    "pts": 11.867,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      172.81,
+      36.97
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 176.79,
+    "tilt": 4.56,
+    "head": [
+      160.36,
+      207.96
+    ],
+    "headSource": "rim-estimate",
+    "support": 65,
+    "fitPx": 0.536,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 72.73,
+    "mugRG": 51.68
+  },
+  {
+    "frame": 357,
+    "pts": 11.9,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      172.07,
+      40.02
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 177.22,
+    "tilt": 5.15,
+    "head": [
+      161.38,
+      211.0
+    ],
+    "headSource": "rim-estimate",
+    "support": 68,
+    "fitPx": 0.529,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 72.73,
+    "mugRG": 51.68
+  },
+  {
+    "frame": 358,
+    "pts": 11.933,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      170.51,
+      43.05
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 176.02,
+    "tilt": 5.43,
+    "head": [
+      160.64,
+      214.02
+    ],
+    "headSource": "rim-estimate",
+    "support": 72,
+    "fitPx": 0.64,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 72.73,
+    "mugRG": 51.68
+  },
+  {
+    "frame": 359,
+    "pts": 11.967,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.04
+    ],
+    "tip": [
+      170.33,
+      45.03
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 174.89,
+    "tilt": 5.09,
+    "head": [
+      159.47,
+      216.01
+    ],
+    "headSource": "rim-estimate",
+    "support": 77,
+    "fitPx": 0.575,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 72.73,
+    "mugRG": 51.68
+  },
+  {
+    "frame": 360,
+    "pts": 12.0,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      170.03,
+      48.93
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 171.9,
+    "tilt": 4.03,
+    "head": [
+      156.02,
+      219.92
+    ],
+    "headSource": "rim-estimate",
+    "support": 83,
+    "fitPx": 0.421,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 361,
+    "pts": 12.033,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      169.02,
+      52.86
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 168.88,
+    "tilt": 3.22,
+    "head": [
+      152.59,
+      223.8
+    ],
+    "headSource": "rim-estimate",
+    "support": 89,
+    "fitPx": 0.369,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 362,
+    "pts": 12.067,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      167.74,
+      60.8
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 165.92,
+    "tilt": 2.6,
+    "head": [
+      149.47,
+      231.69
+    ],
+    "headSource": "rim-estimate",
+    "support": 98,
+    "fitPx": 0.445,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 363,
+    "pts": 12.1,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      166.88,
+      72.7
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 162.81,
+    "tilt": 1.65,
+    "head": [
+      145.77,
+      243.48
+    ],
+    "headSource": "rim-estimate",
+    "support": 104,
+    "fitPx": 0.347,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 364,
+    "pts": 12.133,
+    "phase": 355,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      166.6,
+      81.59
+    ],
+    "tipSource": "axis-estimate",
+    "shaftX": 160.41,
+    "tilt": 0.49,
+    "head": [
+      142.07,
+      252.16
+    ],
+    "headSource": "rim-estimate",
+    "support": 114,
+    "fitPx": 0.212,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 365,
+    "pts": 12.167,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      165.85,
+      90.68
+    ],
+    "tipSource": "bridge",
+    "shaftX": 158.02,
+    "tilt": -0.09,
+    "head": null,
+    "headSource": "hidden",
+    "support": 118,
+    "fitPx": 0.324,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 366,
+    "pts": 12.2,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      164.76,
+      99.86
+    ],
+    "tipSource": "bridge",
+    "shaftX": 155.99,
+    "tilt": -1.25,
+    "head": null,
+    "headSource": "hidden",
+    "support": 109,
+    "fitPx": 0.286,
+    "tipMatch": null,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 367,
+    "pts": 12.233,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      163.86,
+      108.86
+    ],
+    "tipSource": "template",
+    "shaftX": 154.54,
+    "tilt": -2.04,
+    "head": null,
+    "headSource": "hidden",
+    "support": 100,
+    "fitPx": 0.321,
+    "tipMatch": 0.959,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 368,
+    "pts": 12.267,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      163.35,
+      117.52
+    ],
+    "tipSource": "template",
+    "shaftX": 153.46,
+    "tilt": -2.83,
+    "head": null,
+    "headSource": "hidden",
+    "support": 90,
+    "fitPx": 0.362,
+    "tipMatch": 0.954,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 369,
+    "pts": 12.3,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      162.33,
+      126.07
+    ],
+    "tipSource": "template",
+    "shaftX": 152.58,
+    "tilt": -3.12,
+    "head": null,
+    "headSource": "hidden",
+    "support": 80,
+    "fitPx": 0.323,
+    "tipMatch": 0.957,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 370,
+    "pts": 12.333,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.36,
+      136.57
+    ],
+    "tipSource": "template",
+    "shaftX": 152.07,
+    "tilt": -3.2,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.352,
+    "tipMatch": 0.96,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 371,
+    "pts": 12.367,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.02,
+      140.17
+    ],
+    "tipSource": "template",
+    "shaftX": 152.01,
+    "tilt": -3.35,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.403,
+    "tipMatch": 0.955,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 372,
+    "pts": 12.4,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      160.89,
+      141.23
+    ],
+    "tipSource": "template",
+    "shaftX": 151.94,
+    "tilt": -3.35,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.426,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 373,
+    "pts": 12.433,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.18,
+      140.72
+    ],
+    "tipSource": "template",
+    "shaftX": 151.81,
+    "tilt": -3.93,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.305,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 374,
+    "pts": 12.467,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.15,
+      140.48
+    ],
+    "tipSource": "template",
+    "shaftX": 151.71,
+    "tilt": -4.11,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.314,
+    "tipMatch": 0.966,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 375,
+    "pts": 12.5,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.36,
+      139.97
+    ],
+    "tipSource": "template",
+    "shaftX": 151.62,
+    "tilt": -4.25,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.335,
+    "tipMatch": 0.965,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.39,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 376,
+    "pts": 12.533,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.31,
+      139.74
+    ],
+    "tipSource": "template",
+    "shaftX": 151.4,
+    "tilt": -4.44,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.458,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 377,
+    "pts": 12.567,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.31,
+      139.74
+    ],
+    "tipSource": "template",
+    "shaftX": 151.4,
+    "tilt": -4.44,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.458,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 378,
+    "pts": 12.6,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.24,
+      139.07
+    ],
+    "tipSource": "template",
+    "shaftX": 151.4,
+    "tilt": -4.52,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.428,
+    "tipMatch": 0.965,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 379,
+    "pts": 12.633,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.41,
+      138.4
+    ],
+    "tipSource": "template",
+    "shaftX": 151.33,
+    "tilt": -4.75,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.415,
+    "tipMatch": 0.968,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 380,
+    "pts": 12.667,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.55,
+      137.79
+    ],
+    "tipSource": "template",
+    "shaftX": 151.24,
+    "tilt": -4.82,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.415,
+    "tipMatch": 0.969,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 381,
+    "pts": 12.7,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.94,
+      136.88
+    ],
+    "tipSource": "template",
+    "shaftX": 151.24,
+    "tilt": -5.55,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.291,
+    "tipMatch": 0.971,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 382,
+    "pts": 12.733,
+    "phase": 365,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      161.93,
+      136.62
+    ],
+    "tipSource": "template",
+    "shaftX": 151.24,
+    "tilt": -5.64,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 383,
+    "pts": 12.767,
+    "phase": 383,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      162.13,
+      136.13
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.66,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 384,
+    "pts": 12.8,
+    "phase": 383,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      162.13,
+      136.13
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.66,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.37,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 385,
+    "pts": 12.833,
+    "phase": 383,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      162.16,
+      136.13
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.7,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.317,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.49,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 386,
+    "pts": 12.867,
+    "phase": 383,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      162.16,
+      136.13
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.7,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.317,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.49,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 387,
+    "pts": 12.9,
+    "phase": 383,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      162.16,
+      136.13
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.7,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.317,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.49,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 388,
+    "pts": 12.933,
+    "phase": 383,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      162.16,
+      136.13
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.7,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.317,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.43,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 389,
+    "pts": 12.967,
+    "phase": 383,
+    "drift": [
+      0.39,
+      0.05
+    ],
+    "tip": [
+      162.16,
+      136.15
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.7,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.317,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 67.43,
+    "mugRG": 51.96
+  },
+  {
+    "frame": 390,
+    "pts": 13.0,
+    "phase": 383,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.16,
+      136.15
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.7,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.317,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 65.77,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 391,
+    "pts": 13.033,
+    "phase": 383,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.16,
+      136.15
+    ],
+    "tipSource": "template",
+    "shaftX": 151.2,
+    "tilt": -5.7,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.317,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 65.89,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 392,
+    "pts": 13.067,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 65.27,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 393,
+    "pts": 13.1,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 63.24,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 394,
+    "pts": 13.133,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 58.33,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 395,
+    "pts": 13.167,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 58.33,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 396,
+    "pts": 13.2,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 53.72,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 397,
+    "pts": 13.233,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 51.43,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 398,
+    "pts": 13.267,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 48.0,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 399,
+    "pts": 13.3,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 45.94,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 400,
+    "pts": 13.333,
+    "phase": 392,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.15,
+      136.11
+    ],
+    "tipSource": "template",
+    "shaftX": 151.23,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.326,
+    "tipMatch": 0.967,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 44.14,
+    "mugRG": 52.2
+  },
+  {
+    "frame": 401,
+    "pts": 13.367,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.2,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 151.21,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 40.8,
+    "mugRG": 49.44
+  },
+  {
+    "frame": 402,
+    "pts": 13.4,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.2,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 151.21,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 40.8,
+    "mugRG": 49.44
+  },
+  {
+    "frame": 403,
+    "pts": 13.433,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.2,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 151.21,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 38.72,
+    "mugRG": 48.99
+  },
+  {
+    "frame": 404,
+    "pts": 13.467,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.2,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 151.21,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 37.58,
+    "mugRG": 49.0
+  },
+  {
+    "frame": 405,
+    "pts": 13.5,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.2,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 151.21,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 35.89,
+    "mugRG": 49.0
+  },
+  {
+    "frame": 406,
+    "pts": 13.533,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.2,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 151.21,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 34.33,
+    "mugRG": 49.0
+  },
+  {
+    "frame": 407,
+    "pts": 13.567,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.06
+    ],
+    "tip": [
+      162.2,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 151.21,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 34.33,
+    "mugRG": 49.0
+  },
+  {
+    "frame": 408,
+    "pts": 13.6,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.2,
+      135.87
+    ],
+    "tipSource": "template",
+    "shaftX": 151.21,
+    "tilt": -5.67,
+    "head": null,
+    "headSource": "hidden",
+    "support": 75,
+    "fitPx": 0.299,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.86,
+    "mugRG": 49.0
+  },
+  {
+    "frame": 409,
+    "pts": 13.633,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.22,
+      135.84
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -5.71,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.295,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.58,
+    "mugRG": 40.89
+  },
+  {
+    "frame": 410,
+    "pts": 13.667,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.22,
+      135.84
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -5.71,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.295,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.59,
+    "mugRG": 40.89
+  },
+  {
+    "frame": 411,
+    "pts": 13.7,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.22,
+      135.84
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -5.71,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.295,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.59,
+    "mugRG": 40.89
+  },
+  {
+    "frame": 412,
+    "pts": 13.733,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.22,
+      135.84
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -5.71,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.295,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.59,
+    "mugRG": 40.89
+  },
+  {
+    "frame": 413,
+    "pts": 13.767,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.22,
+      135.84
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -5.71,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.295,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.61,
+    "mugRG": 40.89
+  },
+  {
+    "frame": 414,
+    "pts": 13.8,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.22,
+      135.84
+    ],
+    "tipSource": "template",
+    "shaftX": 151.22,
+    "tilt": -5.71,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.295,
+    "tipMatch": 0.976,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.61,
+    "mugRG": 40.89
+  },
+  {
+    "frame": 415,
+    "pts": 13.833,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.27,
+      135.77
+    ],
+    "tipSource": "template",
+    "shaftX": 151.26,
+    "tilt": -5.77,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.334,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.01,
+    "mugRG": 35.21
+  },
+  {
+    "frame": 416,
+    "pts": 13.867,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.27,
+      135.77
+    ],
+    "tipSource": "template",
+    "shaftX": 151.26,
+    "tilt": -5.77,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.334,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.01,
+    "mugRG": 35.21
+  },
+  {
+    "frame": 417,
+    "pts": 13.9,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.27,
+      135.77
+    ],
+    "tipSource": "template",
+    "shaftX": 151.26,
+    "tilt": -5.77,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.334,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.01,
+    "mugRG": 35.21
+  },
+  {
+    "frame": 418,
+    "pts": 13.933,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.27,
+      135.77
+    ],
+    "tipSource": "template",
+    "shaftX": 151.26,
+    "tilt": -5.77,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.334,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.01,
+    "mugRG": 35.21
+  },
+  {
+    "frame": 419,
+    "pts": 13.967,
+    "phase": 401,
+    "drift": [
+      0.4,
+      0.05
+    ],
+    "tip": [
+      162.27,
+      135.77
+    ],
+    "tipSource": "template",
+    "shaftX": 151.26,
+    "tilt": -5.77,
+    "head": null,
+    "headSource": "hidden",
+    "support": 76,
+    "fitPx": 0.334,
+    "tipMatch": 0.977,
+    "headMatch": null,
+    "stream": null,
+    "bowlRG": 31.01,
+    "mugRG": 35.21
+  }
+]

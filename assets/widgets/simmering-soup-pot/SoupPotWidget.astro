@@ -1,0 +1,410 @@
+---
+interface Props {
+    initialCount?: number;
+    maxCount?: number;
+    label?: string;
+    showCounter?: boolean;
+}
+
+const {
+    initialCount = 36,
+    maxCount = 135,
+    label = '热汤理智',
+    showCounter = true,
+} = Astro.props;
+---
+<div
+    class="soup-pot-widget"
+    data-soup-widget
+    data-count={initialCount}
+    data-max={maxCount}
+>
+    <div class="soup-pot-stage">
+        <svg
+            class="soup-pot-svg"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 360 330"
+            role="img"
+            aria-label="动态手绘炖汤锅与盛汤交互组件"
+        >
+            <defs>
+                <filter id="spw-white-sticker" x="-14%" y="-14%" width="128%" height="128%">
+                    <feMorphology in="SourceAlpha" operator="dilate" radius="4.5" result="thick" />
+                    <feFlood flood-color="#fffdf8" result="whiteFill" />
+                    <feComposite in="whiteFill" in2="thick" operator="in" result="whiteOutline" />
+                    <feDropShadow in="whiteOutline" dx="0" dy="4" stdDeviation="3.5" flood-color="#612822" flood-opacity="0.24" result="outlineShadow" />
+                    <feMerge>
+                        <feMergeNode in="outlineShadow" />
+                        <feMergeNode in="whiteOutline" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+                <linearGradient id="spw-pot-body" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#3c3f46" />
+                    <stop offset="32%" stop-color="#2e3036" />
+                    <stop offset="78%" stop-color="#26282d" />
+                    <stop offset="100%" stop-color="#3a3c42" />
+                </linearGradient>
+                <linearGradient id="spw-stew" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#d4834c" />
+                    <stop offset="55%" stop-color="#b55d38" />
+                    <stop offset="100%" stop-color="#8b3c25" />
+                </linearGradient>
+                <linearGradient id="spw-wood" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#b8764b" />
+                    <stop offset="45%" stop-color="#8c5032" />
+                    <stop offset="100%" stop-color="#63331e" />
+                </linearGradient>
+                <linearGradient id="spw-gold" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffe18c" />
+                    <stop offset="55%" stop-color="#f2be54" />
+                    <stop offset="100%" stop-color="#d49332" />
+                </linearGradient>
+                <linearGradient id="spw-ceramic" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#8b6959" />
+                    <stop offset="55%" stop-color="#6f5043" />
+                    <stop offset="100%" stop-color="#53392f" />
+                </linearGradient>
+                <linearGradient id="spw-steam" x1="0%" y1="100%" x2="0%" y2="0%">
+                    <stop offset="0%" stop-color="#d8c3ab" stop-opacity="0.72" />
+                    <stop offset="60%" stop-color="#e5d5c3" stop-opacity="0.42" />
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+                <clipPath id="spw-pot-inner">
+                    <ellipse cx="154" cy="156" rx="70" ry="15" />
+                </clipPath>
+                <clipPath id="spw-bowl-clip">
+                    <ellipse cx="208" cy="259" rx="28" ry="8.5" />
+                </clipPath>
+                <clipPath id="spw-mug-clip">
+                    <ellipse cx="238" cy="216" rx="18" ry="5.5" />
+                </clipPath>
+            </defs>
+
+            <ellipse cx="168" cy="296" rx="110" ry="15" fill="#4f2a22" opacity="0.14" />
+
+            <!-- Steam wisps -->
+            <g fill="none" stroke="url(#spw-steam)" stroke-linecap="round">
+                <path class="spw-steam spw-steam-1" d="M120 142 C112 122, 130 106, 122 84" stroke-width="6" />
+                <path class="spw-steam spw-steam-2" d="M152 138 C162 116, 144 100, 154 76" stroke-width="7.5" />
+                <path class="spw-steam spw-steam-3" d="M184 142 C192 124, 176 108, 184 88" stroke-width="5.5" />
+            </g>
+
+            <g filter="url(#spw-white-sticker)">
+                <g class="spw-pot-body">
+                    <!-- Side handles -->
+                    <path d="M82 164 C63 162, 62 142, 78 144 C83 145, 87 149, 88 154" fill="none" stroke="#25272c" stroke-width="6.5" stroke-linecap="round" />
+                    <path d="M81 162 C68 160, 67 146, 78 147" fill="none" stroke="#6c707a" stroke-width="1.8" stroke-linecap="round" />
+                    <path d="M226 164 C245 162, 246 142, 230 144 C225 145, 221 149, 220 154" fill="none" stroke="#25272c" stroke-width="6.5" stroke-linecap="round" />
+                    <path d="M227 162 C240 160, 241 146, 230 147" fill="none" stroke="#6c707a" stroke-width="1.8" stroke-linecap="round" />
+
+                    <ellipse cx="154" cy="156" rx="75" ry="18" fill="#23252a" stroke="#1b1c20" stroke-width="3" />
+
+                    <g clip-path="url(#spw-pot-inner)">
+                        <ellipse cx="154" cy="160" rx="71" ry="16" fill="url(#spw-stew)" />
+                        <path d="M98 161 Q126 153, 154 160 T210 159" fill="none" stroke="#e9a96d" stroke-width="2.2" opacity="0.65" />
+                        <circle class="spw-bubble spw-b1" cx="132" cy="156" r="4" fill="#f3c184" stroke="#8a3c24" stroke-width="1.2" />
+                        <circle class="spw-bubble spw-b2" cx="166" cy="159" r="3.4" fill="#f5c98e" stroke="#8a3c24" stroke-width="1.2" />
+                        <circle class="spw-bubble spw-b3" cx="148" cy="153" r="2.8" fill="#f7d6a5" />
+                    </g>
+
+                    <!-- Ladle -->
+                    <g class="spw-ladle">
+                        <g class="spw-stir-ticks" stroke="#6f4331" stroke-width="2.2" stroke-linecap="round" fill="none">
+                            <path d="M150 42 Q146 48, 149 54" />
+                            <path d="M143 45 Q140 50, 142 55" />
+                            <path d="M195 40 Q199 46, 196 52" />
+                        </g>
+                        <path d="M154 156 C153 175, 187 175, 187 156 C187 149, 154 149, 154 156 Z" fill="url(#spw-wood)" stroke="#3d1e13" stroke-width="2.6" stroke-linejoin="round" />
+                        <ellipse cx="170.5" cy="156" rx="13.5" ry="4.5" fill="#c96b3d" stroke="#5a2617" stroke-width="1.5" />
+                        <path d="M162 155 Q170 153, 179 155" fill="none" stroke="#f6c78d" stroke-width="1.6" stroke-linecap="round" />
+                        <path d="M176 154 L182 48 C183 39, 190 33, 193 35 C196 37, 193 44, 191 51 L185 154 Z" fill="url(#spw-wood)" stroke="#3d1e13" stroke-width="2.6" stroke-linejoin="round" />
+                        <path d="M180 146 L185 52" stroke="#d99a6c" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+                    </g>
+
+                    <!-- Pot front body -->
+                    <path d="M79 156 C79 167, 113 174, 154 174 C195 174, 229 167, 229 156 L222 256 C221 274, 192 284, 154 284 C116 284, 87 274, 86 256 Z"
+                          fill="url(#spw-pot-body)" stroke="#1b1c20" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M93 177 L96 248" stroke="#c8ced8" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+                    <path d="M101 180 L103 218" stroke="#c8ced8" stroke-width="1.5" stroke-linecap="round" opacity="0.32" />
+                    <path d="M91 167 Q122 175, 165 174" fill="none" stroke="#d9dfe8" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+                    <path d="M99 262 Q125 274, 162 274" fill="none" stroke="#8b929e" stroke-width="1.8" stroke-linecap="round" opacity="0.45" />
+                    <circle cx="86" cy="166" r="2.2" fill="#8b929e" />
+                    <circle cx="222" cy="166" r="2.2" fill="#8b929e" />
+
+                    <!-- Interactive '+' button -->
+                    <g class="spw-plus-btn" role="button" tabindex="0" aria-label="舀一勺热汤并补充数值" data-soup-scoop>
+                        <circle cx="122" cy="225" r="24" fill="#fffdf8" stroke="#3c2218" stroke-width="2.6" />
+                        <circle cx="122" cy="225" r="19.5" fill="url(#spw-gold)" stroke="#6b3e1d" stroke-width="2" />
+                        <circle cx="122" cy="225" r="15.5" fill="none" stroke="#fff4cc" stroke-width="1.3" stroke-dasharray="3 2.5" opacity="0.8" />
+                        <path d="M118 215 H126 V221 H132 V229 H126 V235 H118 V229 H112 V221 H118 Z"
+                              fill="#fffdf5" stroke="#5b3319" stroke-width="2.1" stroke-linejoin="round" />
+                    </g>
+                </g>
+
+                <!-- Pouring streams -->
+                <path class="spw-pour-bowl" d="M205 196 C209 215, 211 236, 208 258" fill="none" stroke="#cf713f" stroke-width="7" stroke-linecap="round" />
+                <path class="spw-pour-bowl" d="M205 196 C208 215, 210 236, 208 258" fill="none" stroke="#f6c687" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />
+                <path class="spw-pour-mug" d="M236 168 C239 183, 240 198, 238 215" fill="none" stroke="#cf713f" stroke-width="6.5" stroke-linecap="round" />
+                <path class="spw-pour-mug" d="M236 168 C238 183, 239 198, 238 215" fill="none" stroke="#f6c687" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+
+                <!-- Mug & Bowl (clickable to sip/reset) -->
+                <g class="spw-vessels" role="button" tabindex="0" aria-label="喝掉热汤并清空汤碗" data-soup-drink>
+                    <path d="M256 224 C268 223, 268 243, 255 243" fill="none" stroke="#3e261f" stroke-width="5.5" stroke-linecap="round" />
+                    <path d="M256 225 C265 225, 265 241, 255 241" fill="none" stroke="#8b6959" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M218 216 L220 254 C221 261, 255 261, 256 254 L258 216 Z" fill="url(#spw-ceramic)" stroke="#3b221c" stroke-width="2.5" stroke-linejoin="round" />
+                    <ellipse cx="238" cy="216" rx="20" ry="6.5" fill="#462e27" stroke="#3b221c" stroke-width="2.4" />
+                    <g clip-path="url(#spw-mug-clip)">
+                        <ellipse class="spw-mug-fill" cx="238" cy="217.5" rx="18" ry="5.5" fill="url(#spw-stew)" />
+                    </g>
+                    <path d="M224 227 L225 248" stroke="#c7a99b" stroke-width="1.8" stroke-linecap="round" opacity="0.45" />
+
+                    <ellipse cx="208" cy="281.5" rx="14" ry="4" fill="#4b332a" stroke="#3b221c" stroke-width="2" />
+                    <path d="M177 259 C178 287, 238 287, 239 259 Z" fill="url(#spw-ceramic)" stroke="#3b221c" stroke-width="2.6" stroke-linejoin="round" />
+                    <ellipse cx="208" cy="259" rx="31" ry="10" fill="#4d332a" stroke="#3b221c" stroke-width="2.5" />
+                    <g clip-path="url(#spw-bowl-clip)">
+                        <ellipse class="spw-bowl-fill" cx="208" cy="260.5" rx="28" ry="8.5" fill="url(#spw-stew)" />
+                        <path class="spw-bowl-fill" d="M191 260 Q208 256, 225 260" fill="none" stroke="#f5c98f" stroke-width="1.6" stroke-linecap="round" />
+                    </g>
+                    <path d="M187 268 C191 276, 202 280, 214 279" fill="none" stroke="#cbb0a1" stroke-width="1.8" stroke-linecap="round" opacity="0.48" />
+                </g>
+
+                <!-- Tasting spoon -->
+                <g>
+                    <path d="M137 278 L171 287" stroke="#472417" stroke-width="5.5" stroke-linecap="round" />
+                    <path d="M137 278 L171 287" stroke="#a66945" stroke-width="2.8" stroke-linecap="round" />
+                    <ellipse cx="177" cy="289" rx="10" ry="5" transform="rotate(14 177 289)" fill="#9a5e3c" stroke="#472417" stroke-width="2.2" />
+                    <ellipse cx="177" cy="288.5" rx="6.5" ry="2.6" transform="rotate(14 177 288.5)" fill="#c7875c" opacity="0.65" />
+                </g>
+            </g>
+        </svg>
+
+        <span class="spw-toast" data-soup-toast aria-live="polite"></span>
+    </div>
+
+    {showCounter && (
+        <div class="spw-panel">
+            <div class="spw-value-row">
+                <span class="spw-number" data-soup-value>{initialCount}</span>
+                <span class="spw-ribbon">{label}/{maxCount}</span>
+            </div>
+            <p class="spw-hint" data-soup-hint>点金色 + 舀热汤 · 点汤碗品尝</p>
+        </div>
+    )}
+</div>
+
+<style>
+    .soup-pot-widget {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        user-select: none;
+    }
+    .soup-pot-stage {
+        position: relative;
+        width: 240px;
+        max-width: 100%;
+    }
+    .soup-pot-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+    .spw-pot-body {
+        transform-origin: 154px 215px;
+        animation: spw-simmer 3.2s ease-in-out infinite;
+    }
+    @keyframes spw-simmer {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-1.5px); }
+    }
+    .spw-steam { animation: spw-steam-rise 3.4s ease-out infinite; }
+    .spw-steam-2 { animation-delay: 1.1s; }
+    .spw-steam-3 { animation-delay: 2.2s; }
+    @keyframes spw-steam-rise {
+        0% { transform: translateY(8px) scale(0.82); opacity: 0; }
+        25% { opacity: 0.8; }
+        75% { opacity: 0.35; }
+        100% { transform: translateY(-34px) translateX(6px) scale(1.16); opacity: 0; }
+    }
+    .spw-bubble { animation: spw-bubble 2.2s ease-in-out infinite; }
+    .spw-b1 { transform-origin: 132px 156px; }
+    .spw-b2 { transform-origin: 166px 159px; animation-delay: 0.7s; }
+    .spw-b3 { transform-origin: 148px 153px; animation-delay: 1.4s; }
+    @keyframes spw-bubble {
+        0%, 100% { transform: scale(0.35); opacity: 0; }
+        50% { transform: scale(1.1); opacity: 0.9; }
+        78% { transform: scale(1.3); opacity: 0.2; }
+    }
+
+    .spw-ladle { transform-origin: 174px 152px; transform: rotate(6deg); }
+    .spw-stir-ticks, .spw-pour-bowl, .spw-pour-mug { opacity: 0; }
+    .spw-bowl-fill, .spw-mug-fill { opacity: 0.14; transition: opacity 420ms ease; }
+    .soup-pot-widget[data-filled="true"] .spw-bowl-fill,
+    .soup-pot-widget[data-filled="true"] .spw-mug-fill { opacity: 1; }
+
+    .soup-pot-widget[data-pouring="true"] .spw-ladle {
+        animation: spw-ladle-scoop 4.2s cubic-bezier(0.45, 0.05, 0.45, 0.95) forwards;
+    }
+    .soup-pot-widget[data-pouring="true"] .spw-stir-ticks {
+        animation: spw-stir 4.2s linear forwards;
+    }
+    .soup-pot-widget[data-pouring="true"] .spw-pour-bowl {
+        transform-origin: 208px 198px;
+        animation: spw-pour-b 4.2s ease-in-out forwards;
+    }
+    .soup-pot-widget[data-pouring="true"] .spw-pour-mug {
+        transform-origin: 238px 168px;
+        animation: spw-pour-m 4.2s ease-in-out forwards;
+    }
+    @keyframes spw-ladle-scoop {
+        0%   { transform: translate(0px, 0px) rotate(6deg); }
+        12%  { transform: translate(-34px, 2px) rotate(-7deg); }
+        22%  { transform: translate(-6px, 2px) rotate(5deg); }
+        34%  { transform: translate(-8px, -64px) rotate(3deg); }
+        46%  { transform: translate(34px, -20px) rotate(-22deg); }
+        56%  { transform: translate(34px, -16px) rotate(-32deg); }
+        66%  { transform: translate(52px, -46px) rotate(-14deg); }
+        74%  { transform: translate(58px, -34px) rotate(-30deg); }
+        86%  { transform: translate(-4px, -60px) rotate(4deg); }
+        100% { transform: translate(0px, 0px) rotate(6deg); }
+    }
+    @keyframes spw-stir {
+        0%, 6%, 24%, 100% { opacity: 0; }
+        10%, 20% { opacity: 0.95; }
+    }
+    @keyframes spw-pour-b {
+        0%, 46%, 60%, 100% { opacity: 0; transform: scaleY(0.15); }
+        50%, 57% { opacity: 0.95; transform: scaleY(1); }
+    }
+    @keyframes spw-pour-m {
+        0%, 69%, 80%, 100% { opacity: 0; transform: scaleY(0.15); }
+        72%, 77% { opacity: 0.95; transform: scaleY(1); }
+    }
+
+    .spw-plus-btn {
+        transform-origin: 122px 225px;
+        cursor: pointer;
+        transition: transform 160ms ease, filter 160ms ease;
+    }
+    .spw-plus-btn:hover {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 8px rgba(242, 190, 84, 0.75));
+    }
+    .spw-plus-btn:active { transform: scale(0.95); }
+    .spw-vessels { cursor: pointer; }
+    .spw-vessels:hover { filter: brightness(1.06); }
+
+    .spw-toast {
+        position: absolute;
+        top: 12%;
+        left: 50%;
+        transform: translate(-50%, 6px);
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        background: #8a2c27;
+        color: #fff8ed;
+        font-size: 0.75rem;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .spw-toast[data-visible="true"] {
+        opacity: 1;
+        transform: translate(-50%, -6px);
+    }
+
+    .spw-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+    .spw-value-row {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+    }
+    .spw-number {
+        font-family: "Georgia", "Songti SC", serif;
+        font-size: 2.4rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+    }
+    .spw-ribbon {
+        display: inline-block;
+        padding: 0.18rem 0.75rem 0.18rem 0.55rem;
+        background: #8d2f2b;
+        color: #fff6e8;
+        font-size: 0.78rem;
+        font-weight: 700;
+        clip-path: polygon(0 0, 100% 0, 91% 50%, 100% 100%, 0 100%);
+    }
+    .spw-hint {
+        margin: 0;
+        font-size: 0.72rem;
+        opacity: 0.72;
+    }
+</style>
+
+<script is:inline>
+    for (const root of document.querySelectorAll('[data-soup-widget]')) {
+        if (root.dataset.bound === 'true') continue;
+        root.dataset.bound = 'true';
+
+        const scoopBtn = root.querySelector('[data-soup-scoop]');
+        const drinkBtn = root.querySelector('[data-soup-drink]');
+        const valueEl = root.querySelector('[data-soup-value]');
+        const toastEl = root.querySelector('[data-soup-toast]');
+
+        let count = Number(root.dataset.count || 36);
+        const max = Number(root.dataset.max || 135);
+        let timer = null;
+        let toastTimer = null;
+
+        const showToast = (msg) => {
+            if (!toastEl) return;
+            toastEl.textContent = msg;
+            toastEl.dataset.visible = 'true';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toastEl.dataset.visible = 'false'; }, 1800);
+        };
+
+        const runScoop = () => {
+            if (root.dataset.pouring === 'true') return;
+            root.dataset.pouring = 'true';
+            showToast('正在盛汤…');
+            setTimeout(() => { root.dataset.filled = 'true'; }, 2100);
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                root.dataset.pouring = 'false';
+                count = Math.min(max, count + 10);
+                if (valueEl) valueEl.textContent = String(count);
+                showToast('热汤出锅 +10');
+            }, 4200);
+        };
+
+        const runDrink = () => {
+            if (root.dataset.filled !== 'true') {
+                runScoop();
+                return;
+            }
+            root.dataset.filled = 'false';
+            showToast('干杯！碗空啦');
+        };
+
+        scoopBtn?.addEventListener('click', runScoop);
+        scoopBtn?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); runScoop(); }
+        });
+        drinkBtn?.addEventListener('click', runDrink);
+        drinkBtn?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); runDrink(); }
+        });
+    }
+</script>
