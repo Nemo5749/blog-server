@@ -25,7 +25,8 @@ if [[ ! -f $swap || -L $swap || $(stat -c %s "$swap") != 2147483648 || $(blkid -
     exit 1
 fi
 chmod 600 "$swap"
-if ! swapon --noheadings --raw --show=NAME | grep -Fxq "$swap"; then swapon "$swap"; fi
+active_swap=$(swapon --noheadings --raw --show=NAME)
+if ! grep -Fxq "$swap" <<< "$active_swap"; then swapon "$swap"; fi
 if ! awk '$1=="/swapfile" && $3=="swap" {found=1} END {exit !found}' /etc/fstab; then
     printf '%s\n' '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
@@ -46,7 +47,7 @@ Architectures: amd64
 Signed-By: /etc/apt/keyrings/docker.asc
 SOURCES
     apt-get update
-    apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    apt-get install -y --no-install-recommends docker-ce docker-ce-cli containerd.io docker-compose-plugin
 fi
 systemctl enable --now docker
 if [[ -n "$deploy_user" && "$deploy_user" != root ]]; then

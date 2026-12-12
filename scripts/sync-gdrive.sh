@@ -3,12 +3,10 @@
 set -euo pipefail
 usage() { echo "Usage: $0 {assets|backup} [--dry-run]" >&2; exit 2; }
 (( $# >= 1 && $# <= 2 )) || usage
-flags=()
-if (( $# == 2 )); then
-    [[ $2 == --dry-run ]] || usage
-    flags+=(--dry-run)
-fi
-case "$1" in
+mode=$1
+shift
+if (( $# )); then [[ $1 == --dry-run ]] || usage; fi
+case "$mode" in
     assets)
         src=${GDRIVE_ASSETS_REMOTE:?Set the Drive remote and source folder}
         dest=${LOCAL_ASSETS_DIR:?Set the local draft/media staging folder}
@@ -21,4 +19,4 @@ case "$1" in
     *) usage ;;
 esac
 # copy transfers changed files and preserves destination-only files.
-exec rclone copy --transfers 1 --checkers 2 ${flags[@]+"${flags[@]}"} -- "$src" "$dest"
+exec rclone copy --transfers 1 --checkers 2 "$@" -- "$src" "$dest"
