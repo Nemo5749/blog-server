@@ -1,0 +1,107 @@
+# 凭据、通知与同步配置清单
+
+本清单汇总生产流水线与离线同步所需的全部外部配置。所有密钥严禁写入代码仓库；环境变量名与说明同步维护在根目录 `.env.example` 中。
+
+## 1. GitHub Repository Variables & Secrets
+
+在 GitHub 仓库页面进入 **Settings → Secrets and variables → Actions**（或通过已登录的 `gh` CLI）配置以下项目：
+
+### Repository Variables（非敏感配置）
+
+| 名称 | 必填 | 示例值 | 说明 |
+| --- | --- | --- | --- |
+| `BLOG_DOMAIN` | 是 | `schnappi-one-mile.duckdns.org` | 博客公网域名，**纯小写主机名**，不带 `https://` 或尾部 `/` |
+| `GCP_SSH_PORT` | 否 | `22` | GCP 实例 SSH 端口，未设置时默认 `22` |
+
+### Repository Secrets（敏感凭据）
+
+| 名称 | 必填 | 说明 |
+| --- | --- | --- |
+| `GCP_SSH_HOST` | 是 | GCP 实例公网 IPv4 地址（如 `34.4.219.233`） |
+| `GCP_SSH_USER` | 是 | 专用非 root 部署账号（推荐使用 `deploy`，已加入 `docker` 组） |
+| `GCP_SSH_KEY` | 是 | 专供 GitHub Actions 使用的 SSH 私钥全文（勿复用个人电脑私钥） |
+| `GCP_SSH_KNOWN_HOSTS` | 是 | 已核验的服务器公钥指纹行（格式 `<ip> ssh-ed25519 AAAA...`，非 22 端口写 `[<ip>]:<port>`） |
+| `SLACK_WEBHOOK_URL` | 是 | Slack Incoming Webhook 地址（`https://hooks.slack.com/services/...`） |
+
+> 说明：流水线推拉 GHCR 镜像复用 GitHub Actions 内置短期 `GITHUB_TOKEN`（`build` 仅声明 `packages: write`，`deploy` 仅声明 `packages: read`），无需额外创建长期 PAT。
+
+### 专用部署密钥与 `known_hosts` 生成参考
+
+在可信终端中生成独立部署密钥并将私钥直接写入 GitHub Secrets（用完即删本地临时私钥）：
+
+```sh
+umask 077
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+ssh-keygen -t ed25519 -f "$tmp/deploy_key" -C "github-actions-blog-server" -N ""
+
+# 1. 将 "$tmp/deploy_key.pub" 追加到 GCP 服务器 /home/deploy/.ssh/authorized_keys（权限 700/600）
+# 2. 通过已认证 SSH 读取服务器真实主机公钥写入 "$tmp/known_hosts"：
+#    printf '%s %s\n' "<GCP_IP>" "$(ssh blog-server "awk '{print \$1\" \"\$2}' /etc/ssh/ssh_host_ed25519_key.pub")" > "$tmp/known_hosts"
+# 3. 写入 GitHub Secrets：
+gh secret set GCP_SSH_HOST --repo <owner>/<repo> --body '<GCP_IP>'
+gh secret set GCP_SSH_USER --repo <owner>/<repo> --body 'deploy'
+gh secret set GCP_SSH_KEY --repo <owner>/<repo> < "$tmp/deploy_key"
+gh secret set GCP_SSH_KNOWN_HOSTS --repo <owner>/<repo> < "$tmp/known_hosts"
+```
+
+## 2. Slack Incoming Webhook 配置与轮换
+
+1. 打开 `https://api.slack.com/apps` → **Create New App** → **From scratch** → 命名（如 `Blog Deploy Bot`）并选择团队工作区。
+2. 在 App 设置页进入 **Incoming Webhooks**，打开 **Activate Incoming Webhooks** 开关。
+3. 点击底部 **Add New Webhook to Workspace**，选择接收通知的频道（如 `#blog`）并点 **Allow**。
+4. 复制生成的 `https://hooks.slack.com/services/...` 地址，写入 GitHub Secret：
+   ```sh
+   gh secret set SLACK_WEBHOOK_URL --repo <owner>/<repo> --body 'https://hooks.slack.com/services/...'
+   ```
+5. **密钥轮换**：若 Webhook 链接不慎暴露，进入该 App 的 **Incoming Webhooks** 页面删除旧 Webhook、重新添加一个新的，再重新执行上面的 `gh secret set` 覆盖即可。
+
+## 3. Google Drive 离线同步（`rclone` 授权清单）
+
+Google Drive 仅用于离线草稿/素材同步与异地备份，严禁在网页前端实时调用。
+
+### 安装与首次授权
+
+```sh
+# macOS
+brew install rclone
+
+# Debian / Ubuntu（若在服务器执行异地备份）
+sudo apt-get update && sudo apt-get install -y rclone
+```
+
+以实际运行 `scripts/sync-gdrive.sh` 的系统用户身份执行交互式配置：
+
+```sh
+rclone config
+```
+
+按提示依次选择：
+1. `n`（New remote）→ 名称输入 `gdrive`
+2. Storage 选择 `Google Drive`（`drive`）
+3. `client_id` / `client_secret` 留空回车（或填入团队自建 Google Cloud OAuth 凭据）
+4. `scope` 选择 `1`（Full access）或按最小权限选 `3`（仅访问 rclone 创建的文件）
+5. 按浏览器提示完成 OAuth 授权（无浏览器环境可用 `rclone authorize "drive"` 在本地电脑获取 token 后粘贴）
+6. 验证连通：
+   ```sh
+   rclone lsd gdrive:
+   ```
+
+### 使用 `scripts/sync-gdrive.sh`
+
+参考 `.env.example` 导出路径变量后，**务必先加 `--dry-run` 预演**：
+
+```sh
+# 从 Drive 拉取草稿与素材到本地暂存目录（不删除本地已有文件）
+GDRIVE_ASSETS_REMOTE=gdrive:team-blog/assets \
+LOCAL_ASSETS_DIR=./drive-staging \
+./scripts/sync-gdrive.sh assets --dry-run
+
+# 将已打包好的本地备份推送到 Drive
+LOCAL_BACKUP_DIR=/var/backups/team-blog \
+GDRIVE_BACKUP_REMOTE=gdrive:team-blog/backups \
+./scripts/sync-gdrive.sh backup --dry-run
+```
+
+确认输出文件清单无误后，去掉 `--dry-run` 执行正式同步。脚本固定使用 `rclone copy --transfers 1 --checkers 2`，避免在 1 GB 内存实例上引发内存峰值，且不会误删目标端已有文件。

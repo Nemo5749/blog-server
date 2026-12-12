@@ -1,0 +1,99 @@
+# 本地开发与多端 Git 协同指南
+
+本文说明如何在本地用 Docker 完成单博客打包验证、撰写新文章，以及在多台电脑（本地电脑 / 云电脑）之间无缝切换开发。
+
+## 1. 首次克隆与环境准备
+
+在任意一台新电脑上，仅需安装 **Git**、**Docker（含 Compose 插件）** 和 **uv**（用于本地 `pre-commit` 检查；无需在宿主机安装 Node.js）。
+
+```sh
+git clone https://github.com/Nemo5749/blog-server.git
+cd blog-server
+uv sync --locked
+uv run --locked pre-commit install
+uv run --locked pre-commit run --all-files
+```
+
+> 说明：
+> - Python / `uv` 仅用于开发机的提交前检查（空白字符、文件结尾换行、YAML/JSON/TOML 校验、合并冲突标记、单文件 1 MiB 上限）。
+> - 若在 macOS 的 `zsh` 中习惯直接粘贴带 `#` 注释的命令，可执行 `echo 'setopt interactivecomments' >> ~/.zshrc && source ~/.zshrc`。
+
+## 2. 本地 Docker 单博客展示验证
+
+在仓库根目录运行：
+
+```sh
+./scripts/test-local.sh
+```
+
+脚本会使用多阶段 `Dockerfile`（`node:24-alpine` 编译静态站点 → `caddy:alpine` 提供服务）构建 `team-blog:local` 镜像，启动 `team-blog-local` 容器并等待健康检查通过。
+
+验收地址与常用命令：
+
+```sh
+curl -fsS -o /dev/null -w '首页 HTTP %{http_code}\n' http://localhost:8080/
+curl -fsS -o /dev/null -w 'RSS HTTP %{http_code}\n' http://localhost:8080/rss.xml
+docker stats --no-stream team-blog-local
+docker logs team-blog-local
+docker stop team-blog-local
+```
+
+修改文章或样式后，重新执行 `./scripts/test-local.sh` 即可重建并刷新 `http://localhost:8080/`。
+
+## 3. 新增文章与相对路径规范
+
+每篇文章放在独立的目录中：
+
+```text
+src/content/posts/<slug>/
+├── index.md
+└── diagram.png
+```
+
+- `<slug>` 使用小写英文、数字和连字符（例如 `ssh-tunnel-guide`），最终上线路径为 `/posts/<slug>/`。
+- Frontmatter 必填字段（定义见 `src/content.config.ts`）：
+
+```markdown
+---
+title: 文章标题
+description: 一句话摘要，会显示在首页列表与 RSS 描述中。
+published: 2026-12-12
+---
+```
+
+- **相对路径红线**：
+  - 配图放在同目录，正文用 `./diagram.png` 引用（不要使用 `https://...` 硬编码本站域名，也不要直接贴 Google Drive 链接）。
+  - 站内链接使用相对路径（如返回首页用 `../../`）。
+- 首页与 `/rss.xml` 会按 `published` 字段倒序自动排列。
+
+## 4. 从 Google Drive 拉取草稿/素材（可选）
+
+如果非技术成员将草稿或原图上传到了 Google Drive，按 `docs/SETUP_CHECKLIST.md` 完成 `rclone config` 后，用脚本先做 `--dry-run` 预演再同步：
+
+```sh
+set -a
+GDRIVE_ASSETS_REMOTE=gdrive:team-blog/assets
+LOCAL_ASSETS_DIR=./drive-staging
+set +a
+
+./scripts/sync-gdrive.sh assets --dry-run
+./scripts/sync-gdrive.sh assets
+```
+
+`drive-staging/` 已被 `.gitignore` 忽略。筛选并压缩后的正式图片再手动拷入对应 `src/content/posts/<slug>/` 目录并提交（单文件须小于 `1 MiB`）。
+
+## 5. 多端切换与提交纪律
+
+1. **开工前先同步最新代码**：
+   ```sh
+   git pull --ff-only
+   ```
+2. **按独立模块验证后再提交**，提交信息遵循 Conventional Commits（`feat:`、`fix:`、`docs:`、`chore:`、`ci:`）：
+   ```sh
+   git status --short --branch
+   git add <修改的文件>
+   git commit -m "feat: add post on ..."
+   git push origin main
+   ```
+3. **推送即触发生产发布**：推送或合并到 `main` 后，GitHub Actions 会自动编译 `linux/amd64` 镜像、部署到 GCP 并在 Slack 发送结果与新文章链接。
+4. **离开当前电脑前确认工作区干净**：执行 `git status --short --branch`，确认没有遗留未推送的提交。

@@ -40,6 +40,32 @@ uv run --locked pre-commit run --all-files
 - GCP 实例为 1 GB 内存、30 GB 磁盘，计划配置 2 GB Swap。线上仅运行 Caddy，证书保存在 Docker 卷中。容器内存上限为 256 MB，常驻内存目标为 50 MB 以内，部署后实测。
 - Google Drive 保存草稿、原始媒体与异地备份，使用 rclone 离线同步。Slack 接收部署结果和新文章通知。
 
+## 云端构建与运维
+
+推送到博客仓库的 `main` 会触发 `.github/workflows/deploy.yml`。先按 `.env.example` 的注释在 GitHub 设置 Variables 和 Secrets。SSH 主机密钥须通过可信渠道核对。构建和拉取 GHCR 镜像分别使用 Actions 自带的短期 token，仓库需要对该包有对应权限。
+
+在 Debian/Ubuntu amd64 实例上以 `sudo ./scripts/init-gcp.sh 部署用户名` 初始化 2 GiB Swap 和 Docker，重新登录使组权限生效。部署用户需要可通过 SSH 登录，并有 Docker 管理权限。流水线将运行配置写入该用户的 `~/team-blog/current`，每次按镜像摘要更新同一个 Compose 项目。Slack 播报构建和部署结果；发布成功时附上相对上次上线新增的文章链接，首次发布以空站点为基准。
+
+运行同步的机器须安装 rclone；用执行同步的账号运行 `rclone config` 授权 Drive，再导出模板中的四个路径变量。下面两条命令预览变更，正式复制时移除 `--dry-run`。备份源目录由运维人员准备，目标端独有文件会保留。
+
+```sh
+./scripts/sync-gdrive.sh assets --dry-run
+./scripts/sync-gdrive.sh backup --dry-run
+```
+
+## 工程与运维文档
+
+- [系统架构与跨平台边界](docs/ARCHITECTURE.md)：数据流图、构建/运行分离与四大平台职责边界。
+- [本地开发与多端协作](docs/LOCAL_DEV.md)：本地 Docker 验收、写作规范与多端 Git 切换流程。
+- [域名绑定、部署与迁移](docs/DOMAIN_AND_DEPLOY.md)：DuckDNS 申请、GCP 防火墙、公网 HTTPS 验收与迁移 `.com` 清单。
+- [凭据与同步配置清单](docs/SETUP_CHECKLIST.md)：GitHub Secrets/Variables、Slack Webhook 与 `rclone` 授权步骤。
+
+公网域名与 HTTPS 验收：
+
+```sh
+./scripts/verify-domain.sh <你的域名> [GCP公网IP]
+```
+
 ## 交付顺序
 
 | 阶段 | 验收内容 |
