@@ -13,6 +13,7 @@
 !assets/design/soup-pot/motion.js
 !assets/design/soup-pot/playback.json
 !assets/design/soup-pot/source.svg
+!assets/design/soup-pot/simmer.css
 **/.env
 **/.env.*
 **/*.key

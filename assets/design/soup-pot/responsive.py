@@ -32,6 +32,7 @@ def main():
     template = template.replace("{{avatar}}", image_uri(ROOT / "public/avatar.jpg"))
     for asset in ("day.webp", "night.webp", "twig.png", "branch.png"):
         template = template.replace("{{" + asset + "}}", image_uri(HERE / "scene" / asset))
+    template = template.replace("/*SIMMER*/", (HERE / "simmer.css").read_text())
     template = template.replace("<!--SVG-->", (HERE / "source.svg").read_text())
     template = template.replace(
         "/*GSAP*/", (ROOT / "node_modules/gsap/dist/gsap.min.js").read_text()

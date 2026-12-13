@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>汤锅手记 · 盛汤动画</title>
 <style>
+/*SIMMER*/
 *{box-sizing:border-box}
 :root{--ink:#273e33;--muted:#68695d;--rule:#d5d4c3;--pine:#315942;--paper:#fcfaf3}
 body{margin:0;background:#f5f2e9;color:var(--ink);font:15px/1.5 system-ui,"PingFang SC",sans-serif}
@@ -119,7 +120,7 @@ nav button{font-size:13px;padding:6px 10px}
 <button id="action">从搅拌看起</button>
 </div>
 <nav aria-label="关键动作"></nav>
-<p class="note hint">← / → 逐帧　·　空格播放或暂停　·　30 FPS　·　14 秒<br>循环时额外用 0.4 秒让杯中余色淡出，木勺回到起点。</p>
+<p class="note hint">← / → 逐帧　·　空格播放或暂停　·　原片 30 FPS　·　14 秒<br>循环时额外用 0.4 秒让杯中余色淡出，木勺回到起点。</p>
 </main>
 <script>/*GSAP*/</script>
 <script type="module">
@@ -202,8 +203,16 @@ function update(i, bridge) {
     });
     document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===stops[j][0]));
 }
-function sync() { $('play').textContent = motion.playing ? '暂停' : '播放'; }
-function jump(i) { motion.seek(i); sync(); }
+function sync() {
+    $('art').classList.toggle('simmering', motion.playing);
+    $('play').textContent = motion.playing ? '暂停' : '播放';
+}
+function heat() { return $('art').getAnimations({subtree: true}); }
+function jump(i) {
+    motion.seek(i);
+    sync();
+    for (const animation of heat()) animation.currentTime = motion.frame * 1000 / data.fps;
+}
 function toggle() { if (motion.playing) motion.pause(); else motion.play(); sync(); }
 function playFrom(i) { jump(i); toggle(); }
 motion.onFrame = update;
@@ -214,7 +223,11 @@ $('play').onclick = toggle;
 $('action').onclick = () => playFrom(152);
 $('restart').onclick = () => playFrom(0);
 $('seek').oninput = event => jump(+event.target.value);
-$('speed').onchange = event => motion.speed(+event.target.value);
+$('speed').onchange = event => {
+    const rate = Number(event.target.value);
+    motion.speed(rate);
+    for (const animation of heat()) animation.updatePlaybackRate(rate);
+};
 $('loop').checked = !comparison;
 $('loop').onchange = () => motion.setLoop($('loop').checked);
 $('loop').onchange();

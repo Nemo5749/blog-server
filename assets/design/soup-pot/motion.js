@@ -40,15 +40,35 @@ export function createSoupMotion(svg, data, gsap) {
             hy: hy ?? ty + 25 * Math.sin(rad) + 172 * Math.cos(rad),
         };
     }
-    const pose = values(keys[0]);
-    const track = gsap.timeline({paused: true, defaults: {ease: 'none', lazy: false}});
-    for (let i = 1; i < keys.length; i++) {
-        const start = times[keys[i - 1][0]];
-        const end = times[keys[i][0]];
-        track.to(pose, {...values(keys[i]), duration: end - start}, start);
+    // Expand sparse measurements once. Keep the original frame numbers for
+    // pouring and occlusion, but evaluate the pose at fractional frame times.
+    const anchors = keys.map(values);
+    let k = 0;
+    const poses = times.map((_, i) => {
+        while (keys[k + 1][0] < i) k++;
+        const t = (i - keys[k][0]) / (keys[k + 1][0] - keys[k][0]);
+        const a = anchors[k], b = anchors[k + 1];
+        return {
+            tx: a.tx + (b.tx - a.tx) * t, ty: a.ty + (b.ty - a.ty) * t,
+            hx: a.hx + (b.hx - a.hx) * t, hy: a.hy + (b.hy - a.hy) * t,
+            tilt: a.tilt + (b.tilt - a.tilt) * t,
+        };
+    });
+    // A symmetric Gaussian (sigma = one source frame) damps tracking noise
+    // without delaying either pour. Reuse the resting pose across the loop seam.
+    function samplePose(time) {
+        const center = Math.round(time);
+        let sum = 0, tx = 0, ty = 0, hx = 0, hy = 0, tilt = 0;
+        for (let i = center - 4; i <= center + 4; i++) {
+            const p = i < 152 || i >= 383 ? poses[151] : poses[i];
+            const w = Math.exp(-0.5 * (i - time) ** 2);
+            sum += w;
+            tx += w * p.tx; ty += w * p.ty;
+            hx += w * p.hx; hy += w * p.hy;
+            tilt += w * p.tilt;
+        }
+        return {tx: tx / sum, ty: ty / sum, hx: hx / sum, hy: hy / sum, tilt: tilt / sum};
     }
-    // Only the playback loop adds a short bridge beyond the recorded 14 s.
-    track.to(pose, {...values(keys[0]), duration: reset, ease: 'sine.inOut'}, duration);
     const flow = new Map(streams.map(([i, ...sample]) => [i, sample]));
     const [right, left, drip] = accents;
     const ramp = (i, start, end) => Math.min(1, Math.max(0, (i - start) / (end - start)));
@@ -77,8 +97,7 @@ export function createSoupMotion(svg, data, gsap) {
     }
 
     function render(i, bridge = 0) {
-        track.time(bridge ? duration + bridge * reset : times[i], true);
-        const {tx, ty, tilt, hx, hy} = pose;
+        const {tx, ty, tilt, hx, hy} = samplePose(i);
         const rad = tilt * Math.PI / 180;
         const a = Math.cos(rad), b = -Math.sin(rad);
         // Register both anchors of the approved master, (7,0) and (-18,172).
@@ -108,14 +127,18 @@ export function createSoupMotion(svg, data, gsap) {
         level(mug, 184, 300, second, (1 - ramp(i, 401, 419) * 0.72) * (1 - bridge));
 
         const x = -41 * a + 166 * c + e, y = -41 * b + 166 * d + f;
-        const sample = flow.get(i);
+        const sample = flow.get(Math.floor(i));
         visible(pour, !!sample);
         visible(jet, sample?.[0] === 'bowl');
         visible(cupJet, sample?.[0] === 'mug');
         if (sample?.[0] !== 'bowl') jet.setAttribute('d', 'M0 0');
         if (sample?.[0] !== 'mug') cupJet.setAttribute('d', 'M0 0');
         if (sample) {
-            const [target, bx, by, pixels] = sample;
+            const [target, x0, y0, p0] = sample;
+            const [, x1, y1, p1] = flow.get(Math.floor(i) + 1) ?? sample;
+            const t = i % 1;
+            const bx = x0 + (x1 - x0) * t, by = y0 + (y1 - y0) * t;
+            const pixels = p0 + (p1 - p0) * t;
             const toBowl = target === 'bowl';
             stroke(toBowl ? jet : cupJet, x, y, bx, by,
                 toBowl ? 335 - first * 3 : 299 - second * 2, Math.max(1.3, pixels / 23));
@@ -136,12 +159,14 @@ export function createSoupMotion(svg, data, gsap) {
     let frame = -1, loop = false;
     const clock = {seconds: 0};
     function paint(force = false) {
-        const i = Math.min(last, Math.floor(clock.seconds * fps + 0.0001));
+        const time = clock.seconds * fps;
+        // GSAP rounds the clock to microseconds. Snap only within that tolerance.
+        const i = Math.min(last, Math.abs(time - Math.round(time)) < 0.0001 ? Math.round(time) : time);
         const bridge = ramp(clock.seconds, duration, duration + reset);
-        if (!force && i === frame && !bridge) return;
-        frame = i;
+        const changed = Math.floor(i) !== frame;
+        frame = Math.floor(i);
         render(i, bridge);
-        api.onFrame?.(frame, bridge);
+        if (changed || force || bridge) api.onFrame?.(frame, bridge);
     }
     const player = gsap.to(clock, {
         paused: true, seconds: duration + reset, duration: duration + reset,
@@ -177,7 +202,7 @@ export function createSoupMotion(svg, data, gsap) {
             player.play();
         },
         pause() { player.pause(); },
-        destroy() { player.kill(); track.kill(); },
+        destroy() { player.kill(); },
     };
     api.seek(0);
     return api;

@@ -65,6 +65,7 @@ def main():
     )
     gsap = HERE.parents[2] / "node_modules/gsap/dist/gsap.min.js"
     template = (HERE / "animation.template.html").read_text()
+    template = template.replace("/*SIMMER*/", (HERE / "simmer.css").read_text())
     template = template.replace("<!--SVG-->", (HERE / "source.svg").read_text())
     template = template.replace("/*GSAP*/", gsap.read_text()).replace(
         "/*MOTION*/", (HERE / "motion.js").read_text()

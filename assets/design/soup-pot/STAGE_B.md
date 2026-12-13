@@ -26,7 +26,7 @@ F383 早于原片中的汤色淡出。六幅图固定在各自的参考时刻，
 | `ladle`、`wood-handle`、`scoop`、`ladle-liquid` | 木勺整体、木纹、勺头和汤面 |
 | `stir-marks` | 搅拌短线 |
 | `pot-front`、`soup-front` | 前沿、右把手、锅身及遮挡勺柄的近侧汤面 |
-| `plus-badge` | 金色加号徽章 |
+| `simmer`、`steam` | 阶段 F 后增加的气泡和蒸汽。原有加号及徽章已从母版移除 |
 | `mug`、`bowl`、`small-spoon` | 马克杯、前碗和小木勺 |
 | `bowl-liquid`、`mug-liquid` | 两个容器的盛汤状态 |
 | `pour-stream` | 前碗和后杯各自的汤流路径 |

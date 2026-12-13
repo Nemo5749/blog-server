@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>汤锅手记 · 阶段 D 版式预览</title>
 <style>
+/*SIMMER*/
 * { box-sizing: border-box }
 body { margin: 0; background: #d7dcd7; font: 16px/1.65 "PingFang SC", "Microsoft YaHei", sans-serif }
 button, select { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0 }
@@ -228,6 +229,7 @@ motion.setLoop(true);
 function sync() {
     if (autoplay && inView && !document.hidden) motion.play();
     else motion.pause();
+    pot.classList.toggle('simmering', motion.playing);
     byId('play').textContent = autoplay ? '暂停' : '播放';
 }
 new IntersectionObserver(([entry]) => {

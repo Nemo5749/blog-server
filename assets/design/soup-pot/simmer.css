@@ -1,0 +1,33 @@
+/* Rise from the liquid, hold for a moment, then collapse into a ripple. */
+@keyframes soup-bubble {
+    0%, 38%, 100% { transform: scale(.12, 0); opacity: 0 }
+    49% { transform: scale(.54, .46); opacity: .9 }
+    69% { transform: scale(.94, 1); opacity: 1 }
+    81% { transform: scale(1, .95); opacity: 1 }
+    86% { transform: scale(1.18, .16); opacity: .85 }
+    96% { transform: scale(1.44, .06); opacity: 0 }
+}
+
+@keyframes soup-steam {
+    0% { transform: translateY(2px) scale(.6, .25); opacity: 0 }
+    24% { transform: translate(-3px, -7px) scale(.9, .78); opacity: .52 }
+    53% { transform: translate(5px, -23px) scale(1.1, .98); opacity: .6 }
+    100% { transform: translate(-6px, -72px) scale(1.35, 1.16); opacity: 0 }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #simmer, #steam { opacity: 1 }
+    .night #steam, [data-theme="dark"] #steam { fill: #ffe6cc }
+    #simmer path, #steam path {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: soup-bubble 1.6s ease-in-out infinite paused;
+    }
+    #simmer path:nth-child(2) { animation-duration: 2.1s; animation-delay: -1.5s }
+    #simmer path:nth-child(3) { animation-duration: 1.3s; animation-delay: -.64s }
+    #simmer path:nth-child(4) { animation-duration: 1.85s; animation-delay: -1s }
+    #steam path { animation-name: soup-steam; animation-duration: 2.8s; animation-delay: -1.2s }
+    #steam path:nth-child(2) { animation-duration: 3.4s; animation-delay: -2.75s }
+    #steam path:nth-child(3) { animation-duration: 3s; animation-delay: -.72s }
+    .simmering :is(#simmer, #steam) path { animation-play-state: running }
+}
