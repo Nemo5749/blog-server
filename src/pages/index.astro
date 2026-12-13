@@ -1,23 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostRow from '../components/PostRow.astro';
+import SoupPot from '../components/SoupPot.astro';
 import { getSortedPosts } from '../lib/posts';
 import { siteProfile } from '../lib/site';
 
 const allPosts = await getSortedPosts();
-const recentPosts = allPosts.slice(0, 8);
+const [latest, ...others] = allPosts.slice(0, 8);
 ---
-<BaseLayout description={siteProfile.tagline} showSidebar={true}>
+<BaseLayout description={siteProfile.tagline} showSidebar>
     <section>
-        <div class="mb-5 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--border)] pb-4">
-            <div>
-                <p class="meta-subtle text-xs uppercase tracking-widest">// LATEST ENTRIES</p>
-                <h1 class="page-title page-title-compact">最新文章</h1>
-            </div>
-            <a class="meta-subtle text-xs" href="/posts/">查看全部归档（{allPosts.length}）→</a>
+        <div class="section-heading">
+            <h1 class="page-title">最新文章</h1>
+            <a href="/posts/"><span class="hidden sm:inline">查看</span>全部归档 ({allPosts.length}) →</a>
         </div>
-        <ul class="divide-y divide-[var(--border)] border-b border-[var(--border)]">
-            {recentPosts.map((post) => <PostRow post={post} />)}
+        <ul>
+            {latest && <PostRow post={latest}><SoupPot /></PostRow>}
+            {others.map(post => <PostRow {post} />)}
         </ul>
     </section>
 </BaseLayout>

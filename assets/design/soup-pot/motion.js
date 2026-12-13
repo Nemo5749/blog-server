@@ -1,6 +1,6 @@
 // The SVG and the measurements share a 270 × 420 coordinate system.
 // The pose timeline is sampled at source timestamps, including when seeking backwards.
-function createSoupMotion(svg, data, gsap) {
+export function createSoupMotion(svg, data, gsap) {
     const { keys, times, streams, accents, duration, reset, fps } = data;
     const get = id => svg.querySelector('#' + id);
     const ladle = get('ladle');
@@ -47,7 +47,7 @@ function createSoupMotion(svg, data, gsap) {
         const end = times[keys[i][0]];
         track.to(pose, {...values(keys[i]), duration: end - start}, start);
     }
-    // Only the preview loop adds a short bridge beyond the recorded 14 s.
+    // Only the playback loop adds a short bridge beyond the recorded 14 s.
     track.to(pose, {...values(keys[0]), duration: reset, ease: 'sine.inOut'}, duration);
     const flow = new Map(streams.map(([i, ...sample]) => [i, sample]));
     const [right, left, drip] = accents;

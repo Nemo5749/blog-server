@@ -3,49 +3,15 @@ import { siteProfile } from '../lib/site';
 
 interface Props {
     size?: 'sm' | 'card' | 'hero';
-    showStatus?: boolean;
 }
 
-const { size = 'hero', showStatus = false } = Astro.props;
-
-const sizeClass = {
-    sm: 'avatar-slot avatar-slot-sm',
-    card: 'avatar-slot avatar-slot-card',
-    hero: 'avatar-slot avatar-slot-hero',
-}[size];
+const { size = 'hero' } = Astro.props;
 ---
-<div class={sizeClass} data-avatar-slot={size}>
-    {size === 'hero' && (
-        <>
-            <span class="hud-corner hud-tl" aria-hidden="true"></span>
-            <span class="hud-corner hud-tr" aria-hidden="true"></span>
-            <span class="hud-corner hud-bl" aria-hidden="true"></span>
-            <span class="hud-corner hud-br" aria-hidden="true"></span>
-        </>
-    )}
-    {siteProfile.avatarSrc ? (
-        <img
-            src={siteProfile.avatarSrc}
-            alt={siteProfile.avatarAlt}
-            class={siteProfile.avatarPixelated ? 'avatar-img avatar-img-pixelated' : 'avatar-img'}
-            loading={size === 'hero' ? 'eager' : 'lazy'}
-        />
-    ) : (
-        <div class="avatar-placeholder" role="img" aria-label={`${siteProfile.avatarAlt}占位框`}>
-            {size === 'sm' ? (
-                <span class="avatar-placeholder-mini">AV</span>
-            ) : (
-                <>
-                    <span class="avatar-placeholder-label">AVATAR SLOT</span>
-                    <span class="avatar-placeholder-hint">1:1 像素头像预留位</span>
-                </>
-            )}
-        </div>
-    )}
-    {showStatus && (
-        <span class="avatar-status-slot" aria-label="状态槽位">
-            <span class="status-pixel-dot" aria-hidden="true"></span>
-            <span>{siteProfile.statusLabel}</span>
-        </span>
-    )}
-</div>
+<img
+    class={`portrait portrait-${size}`}
+    src={siteProfile.avatarSrc}
+    alt={size === 'sm' ? '' : siteProfile.avatarAlt}
+    width="166"
+    height="166"
+    loading={size === 'card' ? 'lazy' : 'eager'}
+/>

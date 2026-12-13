@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SoupPot from '../../components/SoupPot.astro';
 import AuthorCard from '../../components/AuthorCard.astro';
 import { formatDate, getSortedPosts, tagSlug, type EnrichedPost } from '../../lib/posts';
 
@@ -28,95 +29,74 @@ const { title, description, published, updated, author, tags } = post.data;
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 <BaseLayout {title} {description}>
-    <div class="py-10">
-        <div class="mb-6">
-            <a class="text-sm" href="/posts/">← 返回文章归档</a>
-        </div>
-
-        <div class={tocHeadings.length > 0 ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-12' : ''}>
-            <article class="min-w-0 max-w-3xl">
-                <header class="border-b border-[var(--border)] pb-7">
-                    <div class="meta-subtle flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                        <time datetime={published.toISOString()}>PUBLISHED {formatDate(published)}</time>
-                        {updated && (
-                            <time datetime={updated.toISOString()}>UPDATED {formatDate(updated)}</time>
-                        )}
-                        <span>BY {author}</span>
-                        <span>~ {post.readingMinutes} MIN READ</span>
+    <article class="post">
+        <header class="post-header">
+            <a href="/posts/">← 返回文章列表</a>
+            <h1>{title}</h1>
+            <div class="byline">
+                <time datetime={published.toISOString()}>{formatDate(published)}</time>
+                {updated && <time datetime={updated.toISOString()}>更新于 {formatDate(updated)}</time>}
+                <span>· 约 {post.readingMinutes} 分钟</span>
+                <span>· {author}</span>
+                {tags.length > 0 && (
+                    <div class="post-tags">
+                        {tags.map(tag => <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>)}
                     </div>
-                    <h1 class="page-title">{title}</h1>
-                    <p class="text-base leading-7" style="color: var(--ink-soft);">{description}</p>
-                    {tags.length > 0 && (
-                        <div class="mt-4 flex flex-wrap gap-2 text-xs">
-                            {tags.map((tag) => (
-                                <a class="tag-chip" href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>
-                            ))}
-                        </div>
-                    )}
-                </header>
+                )}
+            </div>
+            <SoupPot />
+        </header>
 
-                {tocHeadings.length > 0 && (
-                    <details class="mt-6 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-4 lg:hidden">
-                        <summary class="cursor-pointer font-mono text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">// 文章目录（{tocHeadings.length}）</summary>
-                        <ul class="toc-list mt-3">
-                            {tocHeadings.map((h) => (
+        <div class="reading-layout">
+            {tocHeadings.length > 0 && (
+                <aside class="toc" aria-label="文章目录">
+                    <details open>
+                        <summary>本篇目录</summary>
+                        <ul class="toc-list">
+                            {tocHeadings.map(h => (
                                 <li class={h.depth === 3 ? 'toc-depth-3' : ''}>
                                     <a href={`#${h.slug}`}>{h.text}</a>
                                 </li>
                             ))}
                         </ul>
                     </details>
-                )}
-
-                <div class="article-body mt-8">
-                    <Content />
-                </div>
-
-                <AuthorCard />
-
-                <nav aria-label="文章翻页" class="mt-8 grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
-                    <div>
-                        {newerPost && (
-                            <a class="block rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-4 no-underline shadow-[3px_3px_0_var(--shadow-hard)] hover:border-[var(--accent)]" href={`/posts/${newerPost.id}/`}>
-                                <span class="meta-subtle block text-xs">← 上一篇（较新）</span>
-                                <span class="mt-1 block font-bold">{newerPost.data.title}</span>
-                            </a>
-                        )}
-                    </div>
-                    <div class="sm:text-right">
-                        {olderPost && (
-                            <a class="block rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-4 no-underline shadow-[3px_3px_0_var(--shadow-hard)] hover:border-[var(--accent)]" href={`/posts/${olderPost.id}/`}>
-                                <span class="meta-subtle block text-xs">下一篇（较早）→</span>
-                                <span class="mt-1 block font-bold">{olderPost.data.title}</span>
-                            </a>
-                        )}
-                    </div>
-                </nav>
-
-                <div class="mt-6 flex flex-wrap gap-3 text-xs">
-                    <a class="btn-link" href="/posts/">全部文章</a>
-                    <a class="btn-link" href="/tags/">按标签浏览</a>
-                </div>
-            </article>
-
-            {tocHeadings.length > 0 && (
-                <aside class="hidden lg:block" aria-label="文章目录">
-                    <div class="sticky top-8 border-l-2 border-[var(--border)] pl-5">
-                        <p class="mb-3 font-mono text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">// TOC</p>
-                        <ul class="toc-list">
-                            {tocHeadings.map((h) => (
-                                <li class={h.depth === 3 ? 'toc-depth-3' : ''}>
-                                    <a href={`#${h.slug}`}>{h.text}</a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
                 </aside>
             )}
+            <div class="reading-column">
+                <div class="article-body"><Content /></div>
+                <AuthorCard />
+                {(newerPost || olderPost) && (
+                    <nav aria-label="文章翻页" class="mt-8 flex justify-between gap-6 text-sm">
+                        {newerPost && <a href={`/posts/${newerPost.id}/`}>← 上一篇　{newerPost.data.title}</a>}
+                        {olderPost && <a class="ml-auto" href={`/posts/${olderPost.id}/`}>下一篇　{olderPost.data.title} →</a>}
+                    </nav>
+                )}
+            </div>
         </div>
-    </div>
+    </article>
 
     <script is:inline>
+        const toc = document.querySelector('.toc details');
+        if (toc) {
+            const narrow = matchMedia('(max-width: 930px)');
+            toc.open = !narrow.matches;
+            narrow.addEventListener('change', () => { toc.open = !narrow.matches; });
+            const links = [...toc.querySelectorAll('a')];
+            const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+            let active = -1;
+            function markSection() {
+                if (!toc.open) return;
+                const current = headings.findLastIndex(h => h && h.getBoundingClientRect().top <= 100);
+                if (current === active) return;
+                links[active]?.removeAttribute('aria-current');
+                links[current]?.setAttribute('aria-current', 'location');
+                active = current;
+            }
+            toc.addEventListener('toggle', markSection);
+            markSection();
+            document.addEventListener('scroll', markSection, { passive: true });
+        }
+
         for (const pre of document.querySelectorAll('.article-body pre')) {
             const wrapper = document.createElement('div');
             wrapper.className = 'code-block';

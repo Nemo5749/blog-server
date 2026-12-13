@@ -3,82 +3,28 @@ import AvatarSlot from './AvatarSlot.astro';
 import { getAllTags, getSortedPosts } from '../lib/posts';
 import { siteProfile } from '../lib/site';
 
-interface Props {
-    currentPath?: string;
-}
-
-const allPosts = await getSortedPosts();
-const tags = getAllTags(allPosts);
+const posts = await getSortedPosts();
+const tags = getAllTags(posts);
 ---
-<aside aria-label="个人信息侧边栏" class="profile-sidebar">
-    <div class="profile-sidebar-card">
-        <div class="sidebar-card-bar" aria-hidden="true">
-            <span>// ID_CARD</span>
-            <span class="sidebar-bar-dots">■ ■ □</span>
-        </div>
-
-        <div class="profile-sidebar-identity">
-            <a class="profile-sidebar-avatar profile-about-link" href="/about/" title={`关于 ${siteProfile.authorName}`}>
-                <AvatarSlot size="hero" showStatus={true} />
-            </a>
-            <div class="profile-sidebar-meta">
-                <p class="profile-sidebar-name">
-                    <a class="profile-about-link" href="/about/" title={`关于 ${siteProfile.authorName}`}>
-                        {siteProfile.authorName}
-                    </a>
-                </p>
-                <p class="meta-subtle mt-1 text-xs">{siteProfile.handle} · {siteProfile.role}</p>
-                <p class="mt-2.5 text-sm leading-6 opacity-90">{siteProfile.tagline}</p>
-            </div>
-        </div>
-
-        <p class="mt-4 hidden text-xs leading-6 opacity-80 lg:block">{siteProfile.bio}</p>
-
-        <dl class="profile-stats mt-4">
-            <div class="profile-stat-cell">
-                <dt class="meta-subtle text-[11px] uppercase tracking-wider">POSTS</dt>
-                <dd class="mt-0.5 text-lg font-bold">
-                    <a href="/posts/">{allPosts.length}</a>
-                </dd>
-            </div>
-            <div class="profile-stat-cell">
-                <dt class="meta-subtle text-[11px] uppercase tracking-wider">TAGS</dt>
-                <dd class="mt-0.5 text-lg font-bold">
-                    <a href="/tags/">{tags.length}</a>
-                </dd>
-            </div>
-        </dl>
-
-        {siteProfile.links.length > 0 && (
-            <div class="mt-4 flex flex-wrap items-center gap-2">
-                {siteProfile.links.map(({ label, href, external }) => (
-                    <a
-                        class="btn-link text-xs"
-                        href={href}
-                        target={external ? '_blank' : undefined}
-                        rel={external ? 'noreferrer' : undefined}
-                    >
-                        {label}{external ? ' ↗' : ''}
-                    </a>
-                ))}
-            </div>
-        )}
-
-        {tags.length > 0 && (
-            <div class="mt-5 hidden border-t border-[var(--border)] pt-4 lg:block">
-                <div class="mb-2.5 flex items-baseline justify-between">
-                    <span class="meta-subtle text-[11px] uppercase tracking-wider">// TOPICS</span>
-                    <a class="text-xs" href="/tags/">ALL →</a>
-                </div>
-                <div class="flex flex-wrap gap-1.5 text-xs">
-                    {tags.slice(0, 12).map(({ name, slug, count }) => (
-                        <a class="tag-chip" href={`/tags/${slug}/`}>
-                            <span>#{name}</span>
-                            <span class="tag-count">{count}</span>
-                        </a>
-                    ))}
-                </div>
-            </div>
-        )}
+<aside class="profile" aria-label="作者资料">
+    <a class="profile-photo" href="/about/"><AvatarSlot /></a>
+    <div class="identity">
+        <a href="/about/">{siteProfile.authorName}</a>
+        <small>{siteProfile.handle}<span>　·　{siteProfile.role}</span></small>
     </div>
+    <p>{siteProfile.tagline}</p>
+    <div class="profile-links">
+        <div class="counts">
+            <a href="/posts/">文章 {posts.length}</a>
+            <a href="/tags/">标签 {tags.length}</a>
+        </div>
+        <a href="/about/">个人档案</a>
+        {siteProfile.links.map(({ label, href, external }) => (
+            <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>
+                {label}{external && ' ↗'}
+            </a>
+        ))}
+        <a href="/rss.xml">RSS</a>
+    </div>
+    <div class="branch" aria-hidden="true"></div>
 </aside>

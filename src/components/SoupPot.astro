@@ -1,0 +1,80 @@
+---
+import artwork from '../../assets/design/soup-pot/source.svg?raw';
+---
+<!-- The SVG owns local IDs. Render one pot per page, even with several posts. -->
+<button type="button" class="soup-pot" disabled aria-label="铸铁汤锅与长柄木勺" set:html={artwork}></button>
+
+<script>
+    function setupPot(pot: HTMLButtonElement) {
+        const svg = pot.querySelector('svg')!;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        let paused = false;
+        try { paused = sessionStorage.getItem('soup-paused') === 'true'; } catch {}
+        let enabled = !reduced.matches && !paused;
+        let visible = false;
+        let loading = false;
+        let player: ReturnType<typeof import('../lib/soup-motion').startMotion> | undefined;
+
+        async function sync() {
+            if (pot.disabled) return;
+            const label = enabled ? '暂停汤锅动画' : '播放汤锅动画';
+            pot.setAttribute('aria-label', label);
+            pot.title = label;
+            // A manual pause keeps the saved pose across pages. Reduced motion
+            // needs no player download until the reader explicitly presses play.
+            if (!visible || document.hidden || (!enabled && reduced.matches)) {
+                player?.pause();
+            } else if (player) {
+                if (enabled) player.play();
+                else player.pause();
+            } else if (!loading) {
+                loading = true;
+                try {
+                    const { startMotion } = await import('../lib/soup-motion');
+                    player = startMotion(svg);
+                    sync();
+                } catch {
+                    pot.disabled = true;
+                    pot.title = '';
+                    pot.setAttribute('aria-label', '铸铁汤锅与长柄木勺');
+                }
+            }
+        }
+
+        pot.disabled = false;
+        pot.addEventListener('click', () => {
+            enabled = !enabled;
+            paused = !enabled;
+            try { sessionStorage.setItem('soup-paused', String(paused)); } catch {}
+            sync();
+        });
+        reduced.addEventListener('change', () => {
+            enabled = !reduced.matches && !paused;
+            sync();
+        });
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            sync();
+        }).observe(pot);
+        document.addEventListener('visibilitychange', sync);
+        window.addEventListener('pagehide', () => {
+            player?.pause();
+            try {
+                if (player) sessionStorage.setItem('soup-frame', String(player.frame));
+            } catch {}
+        });
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) {
+                try {
+                    paused = sessionStorage.getItem('soup-paused') === 'true';
+                    enabled = !reduced.matches && !paused;
+                    player?.seek(Number(sessionStorage.getItem('soup-frame')) || 0);
+                } catch {}
+            }
+            sync();
+        });
+    }
+
+    const pot = document.querySelector<HTMLButtonElement>('.soup-pot');
+    if (pot) setupPot(pot);
+</script>

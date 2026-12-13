@@ -11,16 +11,17 @@ interface Props {
 }
 
 const { title, description, showSidebar = false } = Astro.props;
-const currentPath = Astro.url.pathname;
-
+const path = Astro.url.pathname;
 const navItems = [
-    { href: '/', label: '首页', isActive: (p: string) => p === '/' },
-    { href: '/posts/', label: '文章', isActive: (p: string) => p.startsWith('/posts') },
-    { href: '/tags/', label: '标签', isActive: (p: string) => p.startsWith('/tags') },
+    ['/', '首页'],
+    ['/posts/', '文章'],
+    ['/tags/', '标签'],
+    ['/about/', '关于'],
+    ['/rss.xml', 'RSS ↗'],
 ];
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,93 +30,78 @@ const navItems = [
         <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
         <link rel="alternate" type="application/rss+xml" title={siteProfile.siteName} href="/rss.xml" />
         <script is:inline>
-            (() => {
+            document.documentElement.classList.add('js');
+            function restoreTheme() {
                 try {
                     const saved = localStorage.getItem('blog-theme');
-                    if (saved === 'light' || saved === 'dark') {
-                        document.documentElement.dataset.theme = saved;
-                    }
+                    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
                 } catch {}
-            })();
+            }
+            restoreTheme();
         </script>
     </head>
-    <body class="cyber-body">
-        <div class="cyber-top-rail" aria-hidden="true"></div>
-        <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-5 sm:px-10">
-            <header class="cyber-header flex flex-wrap items-center justify-between gap-4 py-5">
-                <a class="brand-anchor" href="/">
-                    <AvatarSlot size="sm" />
-                    <span class="brand-stack">
-                        <span class="brand">{siteProfile.siteName}</span>
-                        <span class="brand-sub">{siteProfile.handle} // LOG</span>
-                    </span>
-                </a>
-                <nav aria-label="主导航" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                    {navItems.map(({ href, label, isActive }) => {
-                        const active = isActive(currentPath);
-                        return (
-                            <a
-                                href={href}
-                                class={active ? 'nav-link nav-link-active' : 'nav-link'}
-                                aria-current={active ? 'page' : undefined}
-                            >
-                                {label}
-                            </a>
-                        );
-                    })}
-                    <button
-                        type="button"
-                        id="theme-toggle"
-                        class="theme-toggle-btn"
-                        aria-label="切换明暗主题"
-                    >
-                        <span data-theme-label>DAY</span>
-                    </button>
-                </nav>
-            </header>
+    <body>
+        <header class="masthead wrap">
+            <a class="brand" href="/"><AvatarSlot size="sm" />{siteProfile.siteName}</a>
+            <button type="button" id="theme-toggle" aria-label="切换明暗主题">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <path class="moon" d="M15 3a9 9 0 1 0 0 18A10 10 0 0 1 15 3Z" />
+                    <g class="sun"><circle cx="12" cy="12" r="5" /><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" /></g>
+                </svg>
+            </button>
+            <button type="button" id="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="主导航">
+                <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M1 4h22M1 12h22M1 20h22" />
+                </svg>
+            </button>
+            <nav aria-label="主导航" id="navigation">
+                {navItems.map(([href, label]) => (
+                    <a href={href} aria-current={path === href ? 'page' : href !== '/' && path.startsWith(href) ? 'location' : undefined}>
+                        {label}
+                    </a>
+                ))}
+            </nav>
+        </header>
+        {path === '/' && <div class="village" aria-hidden="true"></div>}
 
-            <main class="flex-1">
-                {showSidebar ? (
-                    <div class="sidebar-shell py-8 sm:py-10">
-                        <ProfileSidebar currentPath={currentPath} />
-                        <div class="min-w-0">
-                            <slot />
-                        </div>
-                    </div>
-                ) : (
-                    <slot />
-                )}
-            </main>
-
-            <footer class="cyber-footer mt-16 py-8 text-xs">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="meta-subtle">
-                        <span class="accent-cyan">&gt;_</span> {siteProfile.siteName} · <a href="/about/">{siteProfile.authorName} ({siteProfile.handle})</a>
-                    </p>
-                    <div class="flex flex-wrap gap-x-5 gap-y-1">
-                        <a href="/posts/">全部文章</a>
-                        <a href="/tags/">标签索引</a>
-                    </div>
-                </div>
-            </footer>
-        </div>
+        <main class:list={['wrap', { 'sidebar-shell': showSidebar }]}>
+            {showSidebar && <ProfileSidebar />}
+            <div class="min-w-0"><slot /></div>
+        </main>
+        <footer class="wrap site-footer">
+            <div class="branch" aria-hidden="true"></div>
+            <a href="/about/">{siteProfile.siteName} · {siteProfile.authorName}</a>
+            <a href="/posts/">全部文章</a>
+            <a href="/tags/">标签索引</a>
+            <a href="/rss.xml">RSS</a>
+        </footer>
 
         <script is:inline>
-            (() => {
-                const btn = document.getElementById('theme-toggle');
-                const label = btn?.querySelector('[data-theme-label]');
-                const sync = () => {
-                    const isDark = document.documentElement.dataset.theme !== 'light';
-                    if (label) label.textContent = isDark ? '☀ DAY' : '☾ NIGHT';
-                };
-                sync();
-                btn?.addEventListener('click', () => {
-                    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-                    document.documentElement.dataset.theme = next;
-                    try { localStorage.setItem('blog-theme', next); } catch {}
-                    sync();
-                });
-            })();
+            const theme = document.getElementById('theme-toggle');
+            const menu = document.getElementById('menu-toggle');
+            const root = document.documentElement;
+            function labelTheme() {
+                theme.setAttribute('aria-label', root.dataset.theme === 'dark' ? '切换到日间' : '切换到夜间');
+            }
+            window.addEventListener('pageshow', event => {
+                if (event.persisted) restoreTheme();
+                menu.setAttribute('aria-expanded', 'false');
+                labelTheme();
+            });
+            theme.addEventListener('click', () => {
+                root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem('blog-theme', root.dataset.theme); } catch {}
+                labelTheme();
+            });
+            menu.addEventListener('click', () => {
+                menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+                    menu.setAttribute('aria-expanded', 'false');
+                    menu.focus();
+                }
+            });
         </script>
     </body>
 </html>

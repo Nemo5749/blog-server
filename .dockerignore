@@ -9,6 +9,10 @@
 !public/**
 !src/
 !src/**
+!assets/design/soup-pot/scene/*
+!assets/design/soup-pot/motion.js
+!assets/design/soup-pot/playback.json
+!assets/design/soup-pot/source.svg
 **/.env
 **/.env.*
 **/*.key

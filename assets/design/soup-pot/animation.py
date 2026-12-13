@@ -58,6 +58,11 @@ def main():
     rows = json.loads((HERE / "motion.json").read_text())
     meta = json.loads((HERE / "timeline.json").read_text())
     data = motion_data(meta, rows)
+    # Astro only needs the compact playback track, without analysis or review data.
+    track = {key: value for key, value in data.items() if key != "phases"}
+    (HERE / "playback.json").write_text(
+        json.dumps(track, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
+    )
     gsap = HERE.parents[2] / "node_modules/gsap/dist/gsap.min.js"
     template = (HERE / "animation.template.html").read_text()
     template = template.replace("<!--SVG-->", (HERE / "source.svg").read_text())
