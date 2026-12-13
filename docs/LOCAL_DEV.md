@@ -103,6 +103,16 @@ uv run --locked --no-sync playwright install chromium
 ./scripts/blog assets optimize --input <源> --output <输出目录>  # 生成 WebP 交付副本，保留原图/透明通道/动画
 ```
 
+### 文章与音乐资源管理
+
+```sh
+./scripts/blog post new <slug> --title "标题" --description "摘要"  # 创建 src/content/posts/<slug>/index.md（加 --with-images 可建配图目录）
+./scripts/blog post check                                          # 校验 Frontmatter、图片、相对路径、锚点与 RSS 收录
+./scripts/blog post preview first-post                             # 复用 Docker 预览并校验返回文章地址
+./scripts/blog music check                                         # 核查音频/封面/时长/体积/歌词时间轴与首曲显示
+./scripts/blog music add --edition hills --title "曲名" --audio <文件>  # 默认仅预览拟改内容，确认授权后加 --apply --license-confirmed 写入
+```
+
 ## 3. 新增文章与相对路径规范
 
 每篇文章放在独立的目录中：

@@ -34,7 +34,7 @@ from .status import collect_status, format_status_text
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="blog",
-        description="小组博客本地开发与运维 CLI（T1–T4：状态、预览、截图/交互、存档/对比、提交前检查与素材管理）",
+        description="小组博客本地开发与运维 CLI（T1–T5：状态、预览、截图/交互、存档/对比、检查/素材、文章与音乐）",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     add_output_flags(parser)
@@ -350,6 +350,91 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     a_opt.add_argument("--lossless", action="store_true", help="使用无损 WebP 编码")
 
+    # post
+    post_parser = subparsers.add_parser(
+        "post",
+        help="Markdown 文章新建、Frontmatter/链接/锚点/RSS 校验与单篇预览",
+    )
+    add_output_flags(post_parser)
+    post_sub = post_parser.add_subparsers(dest="post_action", metavar="<action>")
+
+    post_new = post_sub.add_parser("new", help="创建新文章目录 src/content/posts/<slug>/index.md")
+    add_output_flags(post_new)
+    post_new.add_argument("slug", help="文章 slug（仅小写英文、数字与连字符）")
+    post_new.add_argument("--title", default=None, help="文章标题")
+    post_new.add_argument("--description", default=None, help="一句话摘要")
+    post_new.add_argument("--published", default=None, help="发布日期 YYYY-MM-DD（默认今天）")
+    post_new.add_argument("--updated", default=None, help="更新日期 YYYY-MM-DD（可选）")
+    post_new.add_argument("--author", default=None, help="作者名（可选）")
+    post_new.add_argument(
+        "--tags", action="append", default=None, help="标签（可逗号分隔或重复传入）"
+    )
+    post_new.add_argument("--featured", action="store_true", help="标记为精选文章")
+    post_new.add_argument("--with-images", action="store_true", help="同时创建配图子目录 images/")
+
+    post_check = post_sub.add_parser(
+        "check", help="检查文章 Frontmatter、图片、相对路径、锚点与 RSS 收录"
+    )
+    add_output_flags(post_check)
+    post_check.add_argument(
+        "--base-url", default=DEFAULT_PREVIEW_URL, help="在线 URL/RSS 校验预览地址"
+    )
+    post_check.add_argument("--site-url", default=DEFAULT_EXPECTED_SITE_URL, help="预期站点地址")
+    post_check.add_argument(
+        "--own-domain", action="append", default=None, help="额外视为本站硬编码域名的主机名"
+    )
+    post_check.add_argument(
+        "--offline", action="store_true", help="仅做静态校验，跳过在线 URL/RSS 校验"
+    )
+    post_check.add_argument(
+        "--require-live", action="store_true", help="强制要求本地预览可达并校验 URL/RSS"
+    )
+
+    post_prev = post_sub.add_parser("preview", help="复用 Docker 预览并返回指定文章地址")
+    add_output_flags(post_prev)
+    post_prev.add_argument("slug", help="文章 slug")
+    post_prev.add_argument("--base-url", default=DEFAULT_PREVIEW_URL, help="本地预览地址")
+    post_prev.add_argument(
+        "--site-url", default=DEFAULT_EXPECTED_SITE_URL, help="预期 RSS 站点地址"
+    )
+    post_prev.add_argument("--no-build", action="store_true", help="复用已运行容器，不重新构建")
+
+    # music
+    music_parser = subparsers.add_parser(
+        "music",
+        help="核查山间/湖畔歌单音频、封面、时长与歌词时间轴，或安全添加有授权曲目",
+    )
+    add_output_flags(music_parser)
+    music_sub = music_parser.add_subparsers(dest="music_action", metavar="<action>")
+
+    m_check = music_sub.add_parser(
+        "check", help="核查音频、封面、时长、体积、歌词时间轴与首曲显示一致性"
+    )
+    add_output_flags(m_check)
+
+    m_add = music_sub.add_parser(
+        "add", help="协助添加有发布授权的曲目（默认仅预览，--apply --license-confirmed 写入）"
+    )
+    add_output_flags(m_add)
+    m_add.add_argument(
+        "--edition", required=True, choices=["hills", "lake"], help="目标歌单：hills 或 lake"
+    )
+    m_add.add_argument("--title", required=True, help="曲目显示标题")
+    m_add.add_argument("--audio", required=True, help="本地网页音频文件路径（须 <= 1 MiB）")
+    m_add.add_argument("--cover", default=None, help="可选封面图片文件路径（须 <= 1 MiB）")
+    m_add.add_argument("--artist", default=None, help="可选艺术家名称")
+    m_add.add_argument("--original-title", default=None, help="可选原曲名")
+    m_add.add_argument(
+        "--duration", type=float, default=None, help="曲目时长（秒；省略时自动用 ffprobe 探测）"
+    )
+    m_add.add_argument("--lyrics", default=None, help="可选同步歌词 JSON 文件路径")
+    m_add.add_argument(
+        "--license-confirmed", action="store_true", help="明确确认音频/封面/歌词具备公开发布授权"
+    )
+    m_add.add_argument(
+        "--apply", action="store_true", help="实际复制文件并写入 src/data/music/index.ts"
+    )
+
     return parser
 
 
@@ -598,6 +683,80 @@ def main(argv: Sequence[str] | None = None, *, repo_root: Path | None = None) ->
             result,
             as_json=as_json,
             render_text=lambda: format_assets_text(result, action=action, verbose=verbose),
+        )
+
+    if args.command == "post":
+        from .post import check_posts, create_post, format_post_text, preview_post
+
+        action = args.post_action
+        if action == "new":
+            result = create_post(
+                root,
+                args.slug,
+                title=args.title,
+                description=args.description,
+                published=args.published,
+                updated=args.updated,
+                author=args.author,
+                tags=args.tags,
+                featured=bool(args.featured),
+                with_images_dir=bool(args.with_images),
+            )
+        elif action == "check":
+            result = check_posts(
+                root,
+                base_url=args.base_url,
+                expected_site_url=args.site_url,
+                own_domains=args.own_domain,
+                offline=bool(args.offline),
+                require_live=bool(args.require_live),
+            )
+        elif action == "preview":
+            result = preview_post(
+                root,
+                args.slug,
+                base_url=args.base_url,
+                expected_site_url=args.site_url,
+                rebuild=not bool(args.no_build),
+            )
+        else:
+            parser.parse_args(["post", "--help"])
+            return EXIT_OK
+
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_post_text(result, action=action, verbose=verbose),
+        )
+
+    if args.command == "music":
+        from .music import add_music_track, check_music, format_music_text
+
+        action = args.music_action
+        if action == "check":
+            result = check_music(root)
+        elif action == "add":
+            result = add_music_track(
+                root,
+                edition=args.edition,
+                title=args.title,
+                audio_source=Path(args.audio),
+                cover_source=Path(args.cover) if args.cover else None,
+                artist=args.artist,
+                original_title=args.original_title,
+                duration=args.duration,
+                lyrics_file=Path(args.lyrics) if args.lyrics else None,
+                license_confirmed=bool(args.license_confirmed),
+                apply=bool(args.apply),
+            )
+        else:
+            parser.parse_args(["music", "--help"])
+            return EXIT_OK
+
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_music_text(result, action=action, verbose=verbose),
         )
 
     parser.print_help()
