@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from './PostRow.astro';
+import { getAllTags, getSortedPosts } from '../lib/posts';
+import { playlists, clock } from '../data/music';
+import { siteProfile } from '../lib/site';
+
+const { name: playlistName, tracks: songs } = playlists.hills;
+const posts = await getSortedPosts();
+const tags = getAllTags(posts);
+const metrics = [
+    ['recent', posts.length, '篇文章','M5 20h14M5 16l1-4L16 2l4 4L10 16l-5 1zm9-12 4 4'],
+    ['topics', tags.length, '个标签','M3 4h9l9 9-8 8L3 11zM8 8h.1'],
+    ['tracks', songs.length, '首小曲','M8 17V5l12-3v14M8 9l12-3M8 17a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0M20 16a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0']
+] as const;
+---
+<BaseLayout showSidebar title="山间模板" description={siteProfile.tagline}>
+    <section class="hello">
+        <div class="eyebrow">NEMO’S JOURNAL</div>
+        <h1>Hello,<br/>I’m <a href="/about/">{siteProfile.authorName}</a><span>.</span></h1>
+        <a class="journey" href="#recent">向下阅读 <span>↓</span></a>
+    </section>
+    <div class="metrics">
+        {metrics.map(([href, value, label, d]) =>
+            <a href={'#' + href}><strong>{value}</strong>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d={d}/></svg>
+                <span>{label}</span>
+            </a>
+        )}
+    </div>
+    <section id="recent" class="chapter">
+        <h2><a href="/posts/">最新文章</a><i></i><b>01</b></h2>
+        <ul>{posts.slice(0, 8).map(post => <PostRow {post} />)}</ul>
+    </section>
+    <section class="chapter" id="tracks">
+        <h2>{playlistName}<i></i><b>02</b></h2>
+        <div class="records">
+            {songs.map((s, i) =>
+                <button type="button" data-track={i} aria-label={`播放${s.title}`}>
+                    {s.cover && <img src={s.cover} width="160" height="160" alt="" loading="lazy" />}
+                    <span>{s.title}<small>{s.originalTitle}</small><small>{s.artist}　{clock(s.duration)}</small></span>
+                    <svg width="42" height="42" viewBox="0 0 42 42" fill="currentColor" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#0003" stroke="currentColor"/><path class="start" d="M17 13L29 21L17 29Z"/><path class="stop" d="M16 14h3v14h-3zM23 14h3v14h-3z"/></svg>
+                </button>
+            )}
+        </div>
+    </section>
+    <section class="chapter" id="topics">
+        <h2><a href="/tags/">文章标签</a><i></i><b>03</b></h2>
+        <div>
+            {tags.map(t => <a href={`/tags/${t.slug}/`}><span>{t.name}</span><small>{t.count} 篇　↗</small></a>)}
+        </div>
+    </section>
+    <a href="#top" class="to-top">返回顶部　↑</a>
+</BaseLayout>

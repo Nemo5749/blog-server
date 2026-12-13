@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlowChart from '../../components/FlowChart.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { repository } from '../../lib/site';
+const history = [
+    ['12.13','完善主题和音乐播放','加入跨页播放与多尺寸预览测试。'],
+    ['12.12','接入域名与 HTTPS','补充公网验收流程，加入文章目录。'],
+    ['12.11','打通构建与发布','用 Astro 生成静态页面，由 Caddy 提供服务。'],
+];
+const files = [['系统架构','ARCHITECTURE.md'], ['本地开发','LOCAL_DEV.md'], ['域名与部署','DOMAIN_AND_DEPLOY.md'], ['音乐播放器','MUSIC_PLAYER.md']];
+---
+<BaseLayout title="Blog Server" description="轻量静态博客的系统架构、自动化发布流程与开发记录。">
+    <a class="lake-back" href="/projects/"><Icon name="back"/> 全部项目</a>
+    <ProjectCard mode="detail" />
+    <nav class="pane sections" aria-label="项目目录">
+        <a href="#system">系统架构</a><a href="#release">发布流程</a><a href="#history">开发记录</a>
+    </nav>
+    <FlowChart />
+    <FlowChart release />
+    <div id="history">
+        <section class="pane">
+            <h2>开发记录<small>2026</small></h2>
+            <ol>{history.map(([date, title, desc]) => <li><time>{date}</time><strong>{title}</strong><p>{desc}</p></li>)}</ol>
+        </section>
+        <section class="pane">
+            <h2>工程文档<Icon name="github" size={22}/></h2>
+            {files.map(([name, file]) => <a href={repository+'/blob/main/docs/'+file} target="_blank" rel="noreferrer">
+                <Icon name="book"/>{name}<small>{file}</small><Icon name="out"/>
+            </a>)}
+        </section>
+    </div>
+</BaseLayout>

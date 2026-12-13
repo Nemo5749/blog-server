@@ -1,0 +1,450 @@
+@import './projects.css';
+
+.lake {
+    --ink: #302d26;
+    --muted: #494337;
+    --accent: #683617;
+    --solid: #874a2c;
+    --hover: #66331c;
+    --pine: #204b40;
+    --frost: rgba(255, 250, 236, .54);
+    --edge: rgba(255, 255, 255, .64);
+    --rule: #34261636;
+    --wash: #204b4017;
+    --paper: #fff9ea;
+    --glass-reader: rgba(255, 250, 238, .86);
+    --glass-search: rgba(24, 36, 32, .44);
+    --glass-search-focus: rgba(20, 32, 28, .66);
+    --glass-highlight: rgba(255, 255, 255, .42);
+    --shore: #23454d;
+    --sky: #948372;
+    --mist: linear-gradient(#1f3029a8, transparent 50%);
+    --feet: 690px;
+    --art: clamp(1190px, 110vw, 1672px);
+    --nav: 64px;
+    --cream: #fff7e7;
+    --amber: #ffd29c;
+    --screen: calc(var(--feet) + var(--art) * .185);
+    isolation: isolate;
+    background: linear-gradient(var(--sky) var(--feet), var(--shore) var(--screen), #456d70 65%, #11363d);
+    color: var(--cream);
+    min-height: max(100svh, calc(var(--feet) + 260px));
+}
+.lake-home { --feet: 545px; --mist: linear-gradient(rgba(24, 37, 28, .44), rgba(24, 37, 28, .12) 22%, transparent 38%) }
+[data-theme=dark] .lake {
+    --ink: #fff5e4;
+    --muted: #d5d6cf;
+    --accent: #ffca8b;
+    --solid: #f9c186;
+    --hover: #ffd59b;
+    --pine: #bce5d1;
+    --frost: rgba(24, 32, 46, .56);
+    --edge: rgba(255, 245, 220, .24);
+    --rule: #fcefd63d;
+    --wash: #bce5d11c;
+    --paper: #182734;
+    --glass-reader: rgba(16, 32, 46, .86);
+    --glass-search: rgba(8, 18, 30, .54);
+    --glass-search-focus: rgba(8, 18, 30, .76);
+    --glass-highlight: rgba(255, 255, 255, .14);
+    --shore: #152c3c;
+    --sky: #1a293f;
+    --mist: linear-gradient(rgba(6, 22, 37, .64), rgba(16, 33, 56, .18) 38%, rgba(16, 28, 54, .22) 70%, transparent);
+    background: linear-gradient(var(--sky) var(--feet), var(--shore) var(--screen), #203d50 65%, #091926);
+}
+.landscape {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    height: 100lvh;
+}
+.landscape::before, .landscape::after {
+    position: absolute; inset: 0 0 auto; pointer-events: none; content: '';
+}
+/* Keep the original lake's shoreline (581/1672) and central silhouettes in the gap. */
+.landscape::before {
+    height: calc(var(--art) * .5628);
+    width: max(100%,var(--art));
+    left: 50%; transform: translate3d(-50%, var(--lake-parallax, 0px), 0) scale(var(--lake-scale, 1));
+    top: calc(var(--feet) - var(--art) * .3475);
+    border-style: solid; border-width: 0 max(calc(var(--art) * .19976), calc(50vw - 502px));
+    border-image: url('/lake-wide.webp') 0 19.976% fill stretch;
+    mask-image: linear-gradient(transparent, black 12%, black 78%, transparent 95%);
+    will-change: transform;
+}
+.landscape::after { bottom: 0; background: var(--mist) }
+[data-theme=dark] .landscape::before { filter: saturate(.86) brightness(.90) }
+.lake .wrap { width: min(1088px, 100% - 64px) }
+.lake:not(.lake-home) .landscape::after {
+    background: linear-gradient(#152a2399, #16252288 38%, transparent 68%),var(--mist);
+}
+[data-theme=dark] .lake:not(.lake-home) .landscape::after { background: var(--mist) }
+.lake .intro .contact a,.project-card .project-actions a:not(.project-button) { color: var(--accent) }
+.lake main { padding: 16px 0 0; min-width: 0 }
+.lake .masthead {
+    background: transparent;
+    border-bottom: 0;
+    box-shadow: none;
+    padding: 10px 0 0;
+    pointer-events: none;
+}
+.lake .masthead-inner {
+    position: relative;
+    min-height: calc(var(--nav) - 10px);
+    gap: 14px;
+    width: calc(min(1088px, 100% - 64px) - var(--nav-p, 0) * min(188px, 14vw));
+    padding-inline: calc(4px + var(--nav-p, 0) * 18px);
+    border-radius: 999px;
+    text-shadow: 0 1px 10px rgba(15, 22, 18, calc(.55 * (1 - var(--nav-p, 0))));
+    pointer-events: auto;
+}
+.lake .masthead-inner > * { position: relative; z-index: 1 }
+.lake .masthead-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 245, 224, .10), transparent 55%), rgba(24, 36, 32, .60);
+    -webkit-backdrop-filter: blur(32px) saturate(1.3);
+    backdrop-filter: blur(32px) saturate(1.3);
+    border: 1px solid rgba(255, 226, 184, .34);
+    box-shadow: 0 12px 32px rgba(10, 18, 16, .26), inset 0 1px 1px rgba(255, 245, 224, .24);
+    opacity: var(--nav-p, 0);
+    transform: translate3d(0, calc((1 - var(--nav-p, 0)) * -4px), 0) scale(calc(.985 + var(--nav-p, 0) * .015));
+    will-change: opacity, transform;
+}
+[data-theme=dark] .lake .masthead-inner::before {
+    background: linear-gradient(180deg, rgba(255, 245, 224, .08), transparent 55%), rgba(8, 18, 30, .66);
+    border-color: rgba(255, 210, 156, .24);
+}
+.lake .brand { font-size: 21px; gap: 11px; height: calc(var(--nav) - 10px); letter-spacing: .04em }
+.lake-home .brand .portrait-sm { display: none }
+.lake .portrait-sm { width: 32px; border-radius: 9px; border-width: 1px; border-color: rgba(255, 245, 224, .38) }
+.lake #navigation { font-size: 15px; gap: 6px }
+.lake #navigation a, .lake #theme-toggle, .lake #menu-toggle {
+    color: inherit; background: transparent; border: 0; min-width: 44px; padding: 0 14px;
+    height: 36px; border-radius: 999px; position: relative;
+    transition: color .2s ease, background-color .2s ease;
+}
+.lake #theme-toggle, .lake #menu-toggle { padding: 0 10px }
+.lake #theme-toggle:hover, .lake #navigation a:hover { color: var(--amber); background: rgba(255, 245, 224, .10) }
+.lake #navigation a[aria-current] {
+    color: var(--amber);
+    background: rgba(255, 210, 156, .16);
+    box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .28);
+}
+.lake #theme-toggle { color: var(--amber) }
+.quiet-toggle { display: none }
+.lake a { text-underline-offset: .25em }
+.lake svg { flex: none }
+.lake :where(.pane) {
+    background: linear-gradient(135deg, var(--glass-highlight), transparent 58%), var(--frost);
+    -webkit-backdrop-filter: blur(40px) saturate(1.32);
+    backdrop-filter: blur(40px) saturate(1.32);
+    color: var(--ink);
+    border: 1px solid var(--edge);
+    border-radius: 20px;
+    box-shadow: 0 6px 24px #1c182018, inset 0 1px 1px var(--glass-highlight);
+}
+.lake :where(.pane) a { color: inherit }
+.lake-home main {
+    display: grid; grid-template-columns: minmax(0, 688fr) minmax(334px, 384fr);
+    gap: 0 16px; align-content: start; padding-top: 0;
+}
+.motto, .lake-home .page-body { grid-column: 1 / -1 }
+.motto {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    min-height: 56px; padding-block: 10px; text-align: center; letter-spacing: .06em;
+    font: bold 15px/1.6 var(--serif); text-shadow: 0 2px 6px #23130699;
+}
+.motto::before,.motto::after { content: ''; width: clamp(18px, 4vw, 36px); flex: none; border-top: 1px solid var(--amber) }
+.intro {
+    display: grid; align-items: center; grid-template-columns: 76px 1fr 154px; gap: 2px 20px;
+    padding: 14px 22px; min-height: 136px;
+}
+.intro .portrait { grid-row: 1/4; width: 76px }
+.intro h1 { font-size: 28px; line-height: 1.3; text-align: left }
+.intro h1 small { font: 500 14px system-ui; margin-left: 22px }
+.intro p,.intro > span { font-size: 15px; font-weight: 500 }
+.intro > span { display: none }
+.contact,.contact a,.widget-title,.widget-title a,.lake-heading,.lake-heading a,.lake-heading button,
+.lake-back,.lake-title,.lake-foot,.song-tail button { display: flex; align-items: center; gap: 8px }
+.contact { gap: 30px; font-size: 14px; font-weight: 500 }
+.intro.pane .contact a { gap: 6px; color: var(--accent); min-height: 32px }
+.local-clock {
+    grid-area: 1/3/4/4; border-left: 1px solid var(--rule); padding-left: 22px;
+    text-align: center; font: 400 32px/1.55 system-ui; font-variant-numeric: tabular-nums;
+}
+.local-clock small { display: block; font: 500 13px/2 system-ui }
+.lake-player { display: grid; align-items: center; min-width: 0 }
+.lake-player .deck { padding: 18px 22px 7px }
+.lake-player .transport { grid-template-columns: 56px 1fr auto; gap: 0 16px }
+.lake-player .transport::before { content: '湖畔歌单'; grid-area: 1/2; font: 500 12px system-ui; color: var(--muted) }
+.lake-player .song-title { grid-area: 2/2; font-size: 18px }
+.lake-player .deck .keys { grid-area: 1/3/3/4; gap: 16px; margin: 0 }
+.lake-player .deck :is(.verse,[data-action="previous"],[data-action="next"]) { display: none }
+.lake-player .seek { font-size: 12px; gap: 16px; margin-top: 11px }
+.lake .keys [data-action=play] { background: var(--solid) }
+.lake:not(.lake-home) main { position: relative }
+.lake .floating-player .deck {
+    position: absolute; right: 0; bottom: -118px;
+    display: flex; align-items: center; padding: 7px 10px; width: 240px;
+    background: var(--frost);
+}
+.lake .floating-player .deck .transport { width: 100% }
+.lake .floating-player .deck .song-title { display: block; font-size: 15px; margin-right: auto }
+.lake .floating-player .deck .record { width: 38px }
+.lake .drawer { background: var(--glass-reader) }
+.lake .drawer .playlist [aria-current=true] { background: var(--wash) }
+.find { position: relative; width: min(624px,100%); margin: 45px auto 0; z-index: 4 }
+.find label.pane {
+    display: flex; padding: 0 22px; align-items: center; gap: 15px; height: 58px;
+    background: linear-gradient(180deg, rgba(255, 245, 224, .10), transparent 55%), var(--glass-search);
+    -webkit-backdrop-filter: blur(30px) saturate(1.32);
+    backdrop-filter: blur(30px) saturate(1.32);
+    color: var(--cream); border-radius: 999px; border: 1px solid rgba(255, 226, 184, .44);
+    box-shadow: 0 10px 28px rgba(15, 22, 18, .22), inset 0 1px 1px rgba(255, 245, 224, .26);
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1), background-color .22s ease, border-color .22s ease, box-shadow .24s ease;
+}
+.find label.pane:hover {
+    border-color: rgba(255, 210, 156, .68);
+    box-shadow: 0 12px 32px rgba(15, 22, 18, .26), inset 0 1px 1px rgba(255, 245, 224, .32);
+}
+.find label svg { color: var(--amber) }
+.find label:focus-within {
+    transform: translateY(-1px);
+    border-color: var(--amber);
+    background: linear-gradient(180deg, rgba(255, 245, 224, .08), transparent 55%), var(--glass-search-focus);
+    box-shadow: 0 14px 36px rgba(15, 22, 18, .30), 0 0 0 3px rgba(255, 210, 156, .20), inset 0 1px 1px rgba(255, 245, 224, .30);
+}
+.find input { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; color: var(--cream); caret-color: var(--amber); outline: 0 }
+.find input::placeholder { color: rgba(255, 247, 231, .76) }
+.find kbd {
+    border: 1px solid rgba(255, 210, 156, .38); border-radius: 999px; padding: 2px 11px;
+    background: rgba(255, 255, 255, .10); color: var(--amber); font-size: 13px;
+}
+#results {
+    position: absolute; top: calc(100% + 8px); width: 100%; padding: 10px;
+    max-height: min(48svh,390px); overflow-y: auto; background: var(--glass-reader);
+}
+#results a:not([hidden]) { display: flex; justify-content: space-between; gap: 16px; align-items: center }
+#results a,#results p { padding: 11px; border-radius: 12px }
+#results a:hover,#results a:focus-visible { background: var(--wash); text-decoration: none }
+#results small { white-space: nowrap }
+.journal { margin-top: 295px; display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 20px }
+.lake-heading { font-size: 22px; line-height: 44px; gap: 22px; margin-bottom: 12px }
+.lake-heading i { flex: 1; border-top: 1px solid #fff6 }
+.lake-heading a,.lake-heading button { font: 500 14px system-ui; color: inherit; min-height: 44px }
+.lake-posts,.widgets { display: grid; gap: 16px; align-content: start }
+.lake-posts .post-row { padding: 18px 25px; margin: 0; min-height: 156px }
+.lake-posts .post-row::after {
+    content: '→'; color: var(--pine); position: absolute; right: 24px; top: 51px;
+    font: 22px system-ui; pointer-events: none;
+}
+.lake-posts .post-row h2 { font-size: 22px; margin: 12px 25px 19px 0 }
+.lake-posts .post-row a:hover { text-decoration: none }
+.lake-posts .post-row:hover,.tag-tiles a:hover,.activity:hover,.recent-project .project-card:hover {
+    border-color: var(--pine);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(14, 24, 24, .18), inset 0 1px 1px var(--glass-highlight);
+    text-decoration: none;
+}
+.lake .post-tags a {
+    background: var(--wash); color: var(--pine); border-color: var(--rule);
+    border-radius: 9px; padding: 0 10px; min-height: 28px;
+}
+.lake .post-tags a:is(:hover,[aria-current]) { color: var(--paper); background: var(--pine) }
+.widgets { margin-top: 56px; position: sticky; top: 82px; align-self: start }
+.widgets .pane { padding: 16px 21px }
+.widget-title { grid-column: 1/-1; font: 600 16px/24px system-ui }
+.widget-title small,.widget-title a { margin-left: auto; font-size: 13px; font-weight: 500 }
+.widget-title svg,.widget-title a { color: var(--pine) }
+.activity { min-height: 196px; display: grid; grid-template-columns: 1fr 192px; row-gap: 11px; font-size: 13px }
+.activity strong { font: 400 36px/1.4 system-ui; color: var(--pine); display: block }
+.activity span { display: block; color: var(--muted); margin-top: 12px }
+.heatmap { display: grid; grid-template-rows: repeat(7,1fr); gap: 3px; grid-auto-flow: column; height: 109px }
+.heatmap i { border-radius: 3px; background: color-mix(in srgb, var(--pine) 14%, transparent) }
+.heatmap .contributed { background: var(--pine) }
+.heatmap i:hover { outline: 2px solid var(--accent) }
+.tag-panel .post-tags { gap: 9px; margin-top: 17px }
+.tag-panel .post-tags a { font-size: 13px; min-height: 34px }
+.tag-panel { min-height: 116px }
+.recent-project { margin-top: clamp(170px, 23svh, 220px) }
+.song-tail { text-align: center; margin: 46px auto 30px; color: var(--cream) }
+.song-tail > div:last-child { display: flex; justify-content: center }
+.song-tail button { padding: 0 8px; min-height: 44px; font-size: 14px }
+.song-tail.playing path:first-child:not(:only-child),.song-tail:not(.playing) path:last-child:not(:only-child) { display: none }
+.stanza { display: grid; justify-items: center; line-height: 42px; font-size: 14px }
+.stanza span { opacity: .77; min-height: 42px }
+.stanza strong { font: bold 20px/42px var(--serif) }
+[data-theme=dark] .stanza strong { color: var(--amber) }
+.song-tail progress { appearance: none; width: 210px; height: 3px; margin: 20px 0 12px }
+.song-tail progress::-webkit-progress-bar { background: #fff4 }
+.song-tail progress::-webkit-progress-value { background: var(--amber) }
+.lake-foot { min-height: 70px; border-top: 1px solid #fff4; justify-content: space-between; font-size: 13px }
+.lake-foot a,.lake-back { color: inherit }
+.lake:not(.lake-home) .lake-foot { min-height: 104px; margin-top: 38px }
+.lake-back { width: fit-content; min-height: 44px; font-size: 14px }
+.lake-title { gap: 22px; margin: 6px 0 34px; min-height: 54px }
+.lake-title h1 { font-size: 36px }
+.lake-title span { font-size: 14px; margin-top: 12px }
+.archive .find { width: 321px; margin: 0 0 0 auto }
+.archive .find label { height: 48px; padding: 0 15px; gap: 12px }
+.archive .find input { font-size: 14px }
+.archive .find kbd { padding: 2px 8px }
+.tag-tiles { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px }
+.tag-tiles a { display: grid; grid-template-columns: 48px 1fr auto; gap: 3px 18px; align-items: center; padding: 20px 22px }
+.tag-tiles i { grid-row: 1/3; display: grid; place-items: center; height: 48px; color: var(--pine); background: var(--wash); border-radius: 14px }
+.tag-tiles strong { font-size: 18px }
+.tag-tiles small { grid-column: 2 }
+.tag-tiles a > svg { grid-area: 1/3/3/4; color: var(--pine) }
+.tag-tiles a[aria-current] { background: var(--pine); color: var(--paper) }
+.tag-tiles a[aria-current] :is(i,small,svg) { color: inherit }
+.archive .lake-posts { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.archive .post-row:only-child { grid-column: 1/-1 }
+.ascending svg { transform: rotate(180deg) }
+.lake .lake-heading,.lake-back,.lake-title { text-shadow: 0 1px 6px #0b1d2280 }
+@media (max-width: 1672px) {
+    .landscape::before { border: 0; background: center / 100% 100% url('/lake-wide.webp') }
+}
+@media (max-width: 1100px) {
+    .lake .wrap { width: calc(100% - 40px) }
+    .intro { grid-template-columns: 66px 1fr 110px; gap: 2px 14px; padding: 12px 16px }
+    .intro .portrait { width: 66px }
+    .intro p { font-size: 13px }
+    .intro h1 { font-size: 24px }
+    .local-clock { padding-left: 12px; font-size: 26px }
+    .journal { grid-template-columns: minmax(0,1fr) 352px }
+}
+@media (max-width: 860px) {
+    .lake { --art: clamp(945px, 130vw, 1080px); --feet: 631px; min-height: max(100svh, calc(var(--feet) + 144px)) }
+    .lake-home { --feet: 468px }
+    .project-page { --feet: 599px }
+    .archive { --feet: 685px }
+    .lake .wrap { width: min(640px, 100% - 32px) }
+    .lake-home main,.journal { grid-template-columns: 100%; gap: 0 }
+    .motto { min-height: 44px; padding-block: 8px; gap: 12px; font-size: 13px }
+    .intro { min-height: 116px; grid-template-columns: 50px 1fr 86px; padding: 12px 14px 7px; column-gap: 12px }
+    .intro h1 small,.intro p { display: none }
+    .intro .portrait { grid-row: 1/3; width: 50px }
+    .intro > span { display: block; font-size: 13px }
+    .local-clock { grid-row: 1/3; border: none; font-size: 22px; padding: 0 }
+    .local-clock small { font-size: 12px; white-space: nowrap }
+    .contact { grid-column: 1/-1; margin-top: 6px; gap: 24px }
+    .lake-player { margin-top: 12px; min-height: 80px }
+    .lake-player .deck { padding: 9px 14px 0 }
+    .lake-player .transport { grid-template-columns: 44px 1fr auto; gap: 0 12px }
+    .lake-player .song-title { line-height: 24px; font-size: 17px }
+    .lake-player .deck .keys { gap: 4px }
+    .lake-player .seek { margin: 0 }
+    .lake-player .seek span,.find kbd { display: none }
+    .find { margin-top: 21px }
+    .find label.pane { height: 52px; padding: 0 16px; gap: 12px }
+    .find input { font-size: 16px }
+    .journal { margin-top: 175px }
+    .lake-heading { font-size: 18px; gap: 14px; margin-bottom: 8px }
+    .lake-posts .post-row { min-height: 130px; padding: 14px 17px }
+    .lake-posts .post-row::after { top: 10px; right: 17px }
+    .lake-posts .post-row h2 { font-size: 18px; margin: 8px 0 12px }
+    .widgets { position: static; margin-top: 20px }
+    .widgets .pane { padding: 14px 17px }
+    .activity { grid-template-columns: 1fr min(60%, 192px); min-height: 180px }
+    .heatmap { height: auto; aspect-ratio: 12/7; align-self: center }
+    .tag-panel .post-tags { gap: 6px; margin-top: 14px }
+    .tag-panel .post-tags a { padding: 0 8px }
+    .recent-project { margin-top: clamp(110px, 16svh, 145px) }
+    .song-tail { margin-block: 30px 20px }
+    .lake:not(.lake-home) main { padding-top: 6px }
+    .lake-title { margin: 0 0 12px; min-height: 44px; gap: 14px }
+    .lake-title h1 { font-size: 26px }
+    .lake-title span { font-size: 12px; margin-top: 5px }
+    .lake-back { font-size: 13px }
+    .tag-tiles { gap: 8px; margin-bottom: 12px }
+    .tag-tiles a { padding: 11px; display: flex; align-items: start; flex-direction: column; position: relative }
+    .tag-tiles i { width: 20px; height: 20px; background: none; margin-bottom: 2px }
+    .tag-tiles i svg { width: 20px; height: 20px }
+    .tag-tiles strong { font-size: 15px }
+    .tag-tiles a > svg { position: absolute; right: 9px; top: 12px }
+    .tag-tiles a:not([aria-current]) > svg { display: none }
+    .tag-tiles small { font-size: 12px }
+    .archive .lake-posts { grid-template-columns: 1fr }
+    .archive .find { width: 44px; position: absolute; top: 8px; right: 0 }
+    .archive .find label { height: 44px; padding: 0 10px; gap: 0 }
+    .archive .find input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer }
+    .archive .find:focus-within { width: min(640px,100% - 32px) }
+    .archive .find:focus-within input { position: static; padding-left: 10px; opacity: 1; cursor: auto; font-size: 16px }
+    .lake .floating-player .deck { right: calc(50% - 120px); bottom: -104px }
+    .lake:not(.lake-home) .lake-foot { min-height: 88px; border: none }
+    .lake:not(.lake-home) .lake-foot a { display: none }
+    .lake:not(.lake-home) .lake-foot { pointer-events: none }
+    .lake:has(.floating-player) #back-to-top { right: 5px; bottom: 24px }
+    .quiet-toggle { display: block; height: 44px }
+    .lake-player .deck .keys button { position: relative }
+    .lake-player .deck .keys button::after { content: ""; position: absolute; inset: -4px -2px }
+}
+@media (max-width: 680px) {
+    .lake { --nav: 56px }
+    .lake .masthead { padding-top: 8px }
+    .lake .masthead-inner { gap: 0; width: calc(100% - 24px); padding-inline: 12px }
+    .lake .brand { font-size: 19px; gap: 9px }
+    .lake .portrait-sm { width: 28px }
+    .lake #navigation {
+        position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-wrap: wrap;
+        padding: 8px 12px; gap: 6px; border-radius: 18px;
+        -webkit-backdrop-filter: blur(28px) saturate(1.25);
+        backdrop-filter: blur(28px) saturate(1.25);
+        background: rgba(24, 36, 32, .84);
+        border: 1px solid rgba(255, 226, 184, .28);
+        box-shadow: 0 12px 28px rgba(10, 18, 16, .28);
+        text-shadow: none;
+    }
+    [data-theme=dark] .lake #navigation { background: rgba(8, 18, 30, .88); border-color: rgba(255, 210, 156, .20) }
+    .lake #navigation a,.quiet-toggle { font-size: 14px; padding: 0 10px }
+}
+@media (max-width: 374px) {
+    .archive { --feet: 667px; min-height: max(100svh, 780px) }
+    .intro { padding-inline: 10px; column-gap: 8px; grid-template-columns: 46px 1fr 77px }
+    .intro .portrait { width: 46px }
+    .intro > span { font-size: 12px }
+    .contact { gap: 14px; font-size: 13px }
+    .lake .post-tags a { padding: 0 6px; font-size: 12px }
+    .tag-tiles a { padding: 9px }
+    .tag-tiles strong { font-size: 14px }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.lake) { scroll-behavior: smooth }
+    .lake-posts .post-row,.activity,.tag-tiles a,.recent-project .project-card,.lake .post-tags a,.mountain span {
+        transition: transform .28s cubic-bezier(.22, 1, .36, 1), border-color .22s ease, background-color .22s ease, box-shadow .28s ease, opacity .22s ease;
+    }
+    .reveal .post-tags a { animation: tag-in .35s var(--delay) both }
+    @keyframes tag-in { from { transform: translateY(6px); opacity: .05 } }
+    .lake-home :is(.masthead,.motto,.intro,.lake-player,.journal,.recent-project,.lake-foot) { transition: opacity .45s, visibility .45s }
+    .lake .page-body {
+        animation: page-enter .32s cubic-bezier(.22, 1, .36, 1);
+    }
+    @keyframes page-enter {
+        from { opacity: 0; translate: 0 12px }
+        to { opacity: 1; translate: 0 0 }
+    }
+    .lake .card-pending {
+        opacity: 0;
+        translate: 0 22px;
+        scale: .988;
+    }
+    .lake .card-revealed {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+        transition: opacity .56s cubic-bezier(.22, 1, .36, 1), translate .56s cubic-bezier(.22, 1, .36, 1), scale .56s cubic-bezier(.22, 1, .36, 1), transform .28s cubic-bezier(.22, 1, .36, 1), border-color .22s ease, background-color .22s ease, box-shadow .28s ease;
+    }
+}
+.quiet :is(.masthead,.motto,.intro,.lake-player,.journal,.recent-project,.lake-foot) { opacity: 0; visibility: hidden }
+.quiet .song-tail {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    width: min(530px,92%); background: var(--glass-reader); color: var(--ink);
+    border: 1px solid var(--edge); border-radius: 32px; margin: 0; padding: 4px 16px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 6;
+}
+.quiet .song-tail :is(progress,.stanza span) { display: none }
+.quiet .stanza strong { font-size: 15px; line-height: 1.4 }
+.quiet .song-tail > div:last-child { flex: none }

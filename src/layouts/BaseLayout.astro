@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/homes.css';
+import '../styles/lake.css';
 import { ClientRouter } from 'astro:transitions';
 import SoupPot from '../components/SoupPot.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
@@ -17,17 +18,19 @@ interface Props {
 
 const { title, description, showSidebar = false } = Astro.props;
 const path = Astro.url.pathname;
-const isLake = path === '/lake/';
-const isHome = path === '/' || isLake;
-const home = isLake ? '/lake/' : '/';
+const hills = path === '/projects/hills/';
+const isHome = path === '/' || path === '/lake/';
+const archive = path.startsWith('/tags/') || path === '/posts/';
+const projects = path.startsWith('/projects/') && !hills;
+const lake = isHome || archive || projects;
 const navItems = [
-    [home, '首页'],
-    ['/posts/', '文章'],
-    ['/tags/', '标签'],
-];
+    ['/', '首页', isHome],
+    ['/tags/', '文章', archive || path.startsWith('/posts/')],
+    ['/projects/', '项目', projects || hills],
+] as const;
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme={path === '/' ? 'dark' : 'light'} transition:animate="none">
+<html lang="zh-CN" data-theme="light" transition:animate="none">
     <head>
         <ClientRouter fallback="swap" />
         <meta charset="utf-8" />
@@ -52,21 +55,16 @@ const navItems = [
             restoreTheme();
             document.addEventListener('astro:before-swap', event => {
                 const next = event.newDocument.documentElement;
-                const onHome = event.to.pathname === '/' || event.to.pathname === '/lake/';
-                next.dataset.theme = preferredTheme(onHome ? next.dataset.theme : document.documentElement.dataset.theme);
+
+                next.dataset.theme = preferredTheme(document.documentElement.dataset.theme);
                 next.classList.add('js');
             });
         </script>
     </head>
-    <body id="top" class:list={{ hills: path === '/', lake: isLake }}>
+    <body id="top" class:list={{ hills, lake, 'lake-home': isHome, archive, projects, 'project-page': path === '/projects/blog-server/' }}>
         <header class="masthead">
             <div class="wrap masthead-inner">
-                <a class="brand" href={home}><AvatarSlot size="sm" />{siteProfile.siteName}</a>
-                {isHome && (
-                    <a class="alternate" href={isLake ? '/' : '/lake/'}>
-                        {isLake ? '山间版' : '湖畔版'} <span aria-hidden="true">↗</span>
-                    </a>
-                )}
+                <a class="brand" href="/"><AvatarSlot size="sm" />{siteProfile.siteName}</a>
                 <button type="button" id="theme-toggle" aria-label="切换明暗主题">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                         <path class="moon" d="M15 3a9 9 0 1 0 0 18A10 10 0 0 1 15 3Z" />
@@ -79,31 +77,39 @@ const navItems = [
                     </svg>
                 </button>
                 <nav aria-label="主导航" id="navigation">
-                    {navItems.map(([href, label]) => (
-                        <a href={href} aria-current={path === href ? 'page' : href !== '/' && path.startsWith(href) ? 'location' : undefined}>
+                    {navItems.map(([href, label, current]) => (
+                        <a href={href} aria-current={current ? 'page' : undefined}>
                             {label}
                         </a>
                     ))}
+                    {isHome && <button class="quiet-toggle" type="button">静景模式</button>}
                 </nav>
             </div>
         </header>
-        {path === '/' && <div class="village" aria-hidden="true"></div>}
+        {hills && <div class="village" aria-hidden="true"></div>}
 
+        {lake && <div class="landscape" aria-hidden="true"></div>}
         <main class:list={['wrap', { 'sidebar-shell': showSidebar }]}>
-            <div class={showSidebar ? 'profile-stack' : 'floating-player'}>
+            {isHome && <slot name="profile" />}
+            <div class={isHome ? 'lake-player pane' : showSidebar ? 'profile-stack' : 'floating-player'}>
                 {showSidebar && <ProfileSidebar />}
                 <div class="player-shell">
                     <MusicPlayer />
-                    {path === '/' && <SoupPot />}
+                    {hills && <SoupPot />}
                 </div>
             </div>
             <div class="page-body min-w-0"><slot /></div>
         </main>
-        <footer class="wrap site-footer">
+        {lake ? (
+            <footer class="wrap lake-foot">
+                <a href="/about/">2026　Nemo</a>
+                {isHome && <a href="#top">返回顶部　↑</a>}
+            </footer>
+        ) : <footer class="wrap site-footer">
             <span>{siteProfile.siteName} · <AuthorName /></span>
             <a href="/posts/">全部文章</a>
             <a href="/tags/">标签索引</a>
-        </footer>
+        </footer>}
         {!isHome && (
             <button type="button" id="back-to-top" aria-label="回到顶部" title="回到顶部" hidden>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -113,18 +119,6 @@ const navItems = [
         )}
 
         <script is:inline>
-            function syncHomeLinks() {
-                // Remember the entry page only within this tab, including across article navigation.
-                try {
-                    if (document.body.matches('.lake, .hills')) {
-                        sessionStorage.setItem('blog-home', location.pathname);
-                    } else if (sessionStorage.getItem('blog-home') === '/lake/') {
-                        document.querySelectorAll('.brand, #navigation a:first-child, .back-link[href="/"]').forEach(link => {
-                            link.href = '/lake/';
-                        });
-                    }
-                } catch {}
-            }
             function labelTheme() {
                 document.getElementById('theme-toggle')?.setAttribute('aria-label',
                     document.documentElement.dataset.theme === 'dark' ? '切换到日间' : '切换到夜间');
@@ -134,16 +128,97 @@ const navItems = [
                 if (!btn) return;
                 btn.hidden = window.scrollY < 280;
             }
+            let lakeLagCurrent = 0;
+            let navPCurrent = 0;
+            let lakeMotionRaf = 0;
+            function applyLakeMotion(immediate) {
+                const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const layer = document.querySelector('.lake .landscape');
+                const header = document.querySelector('.lake .masthead');
+                if (!layer && !header) return;
+                const y = window.scrollY;
+                const navTarget = Math.min(1, Math.max(0, (y - 8) / 172));
+                const smoothNav = navTarget * navTarget * (3 - 2 * navTarget);
+                const maxShift = window.innerWidth <= 860 ? 90 : 140;
+                const lakeTarget = reduce ? 0 : -Math.min(1, Math.max(0, y / 1400)) * maxShift;
+                if (immediate || reduce) {
+                    navPCurrent = smoothNav;
+                    lakeLagCurrent = lakeTarget;
+                } else {
+                    navPCurrent += (smoothNav - navPCurrent) * 0.16;
+                    lakeLagCurrent += (lakeTarget - lakeLagCurrent) * 0.12;
+                    if (Math.abs(smoothNav - navPCurrent) < 0.002) navPCurrent = smoothNav;
+                    if (Math.abs(lakeTarget - lakeLagCurrent) < 0.2) lakeLagCurrent = lakeTarget;
+                }
+                if (header) header.style.setProperty('--nav-p', navPCurrent.toFixed(4));
+                if (layer) {
+                    layer.style.setProperty('--lake-parallax', lakeLagCurrent.toFixed(2) + 'px');
+                    const scale = 1 + (Math.abs(lakeLagCurrent) / maxShift) * (window.innerWidth <= 860 ? 0.02 : 0.025);
+                    layer.style.setProperty('--lake-scale', scale.toFixed(4));
+                }
+                if (!immediate && !reduce && (navPCurrent !== smoothNav || lakeLagCurrent !== lakeTarget)) {
+                    lakeMotionRaf = requestAnimationFrame(() => {
+                        lakeMotionRaf = 0;
+                        applyLakeMotion(false);
+                    });
+                }
+            }
+            function syncLakeMotion(immediate) {
+                if (!document.querySelector('.lake')) return;
+                if (immediate) {
+                    cancelAnimationFrame(lakeMotionRaf);
+                    lakeMotionRaf = 0;
+                    applyLakeMotion(true);
+                    return;
+                }
+                if (!lakeMotionRaf) {
+                    lakeMotionRaf = requestAnimationFrame(() => {
+                        lakeMotionRaf = 0;
+                        applyLakeMotion(false);
+                    });
+                }
+            }
+            let cardObserver;
+            function setupCardReveal() {
+                cardObserver?.disconnect();
+                if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                const cards = document.querySelectorAll('.lake :is(.lake-heading, .lake-posts > li, .widgets > .pane, .recent-project .project-card, .tag-tiles > a)');
+                if (!cards.length) return;
+                const vh = window.innerHeight;
+                const below = [];
+                cards.forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top > vh * 0.94) {
+                        el.classList.add('card-pending');
+                        below.push(el);
+                    }
+                });
+                if (!below.length) return;
+                cardObserver = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.remove('card-pending');
+                        entry.target.classList.add('card-revealed');
+                        cardObserver.unobserve(entry.target);
+                    });
+                }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+                below.forEach(el => cardObserver.observe(el));
+            }
             document.addEventListener('astro:page-load', () => {
-                syncHomeLinks();
                 labelTheme();
                 syncBackToTop();
+                syncLakeMotion(true);
+                setupCardReveal();
             });
-            window.addEventListener('scroll', syncBackToTop, { passive: true });
+            window.addEventListener('scroll', () => {
+                syncBackToTop();
+                syncLakeMotion(false);
+            }, { passive: true });
             window.addEventListener('pageshow', event => {
                 if (event.persisted) restoreTheme();
                 labelTheme();
                 syncBackToTop();
+                syncLakeMotion(true);
             });
             document.addEventListener('click', event => {
                 if (event.target.closest('#theme-toggle')) {
@@ -157,6 +232,7 @@ const navItems = [
                     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
                 }
                 const menu = event.target.closest('#menu-toggle');
+                if (!menu) document.getElementById('menu-toggle')?.setAttribute('aria-expanded', 'false');
                 if (menu) menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
             });
             document.addEventListener('keydown', event => {

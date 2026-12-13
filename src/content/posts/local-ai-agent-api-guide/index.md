@@ -1,5 +1,6 @@
 ---
 title: 小白入门：从网页 AI 到本地 AI Agent，搞懂 API Key、Base URL、CC Switch 与 Magpie
+shortTitle: 从网页 AI 到本地 Agent
 description: 想让 AI 直接在自己电脑里读写项目文件，但不想买官方订阅？从零讲清网页 AI 与本地 Agent 的区别、为什么需要 API Key 和 Base URL、CC Switch 与 Magpie 的工作原理，以及为什么请求格式决定了网关能不能收下你的请求。
 published: 2026-12-13
 author: Nemo

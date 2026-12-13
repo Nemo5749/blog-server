@@ -1,0 +1,147 @@
+.project-card {
+    display: grid; grid-template-columns: 1fr 50%; padding: 20px;
+    align-items: center; column-gap: 16px; min-height: 342px;
+}
+.project-copy { padding: 10px 20px; font-size: 17px }
+.project-copy :is(h1,h2) { font: bold 40px/1.35 var(--serif); margin: 10px 0 12px }
+.project-status { display: flex; gap: 10px; align-items: center; color: var(--pine); font-size: 13px }
+.project-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor }
+.project-status time { color: var(--muted); border-left: 1px solid var(--rule); padding-left: 12px; margin-left: 4px }
+.project-copy ul { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; color: var(--pine); font: 500 13px system-ui }
+.project-copy li { padding: 4px 10px; border-radius: 8px; background: var(--wash); border: 1px solid var(--rule) }
+.project-actions,.project-actions a,.sections,.dialog-head,.dialog-head a,.dialog-head button,
+.outcomes strong,#history a,#history h2,.mountain span { display: flex; align-items: center; gap: 8px }
+.project-actions { margin-top: 36px; gap: 24px; font: 500 15px system-ui }
+.project-actions a { min-height: 44px }
+.project-card .project-button { color: var(--on-solid); background: var(--solid); gap: 14px; border-radius: 13px; padding: 0 18px }
+.project-card .project-button:hover { background: var(--hover); text-decoration: none }
+.mountain { position: relative; border-radius: 14px; overflow: hidden; width: 100%; height: 302px }
+.mountain img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+[data-theme=dark] :is(.mountain,.template-images) img:first-child,
+[data-theme=light] :is(.mountain,.template-images) img:nth-child(2) { display: none }
+.mountain span {
+    position: absolute; inset: auto 0 0; padding: 32px 16px 12px; font-size: 13px;
+    justify-content: space-between; background: linear-gradient(transparent,#11251feb); color: var(--cream);
+}
+.project-home { grid-template-columns: 1fr 45%; padding: 22px 25px; min-height: 270px }
+.project-home .project-copy { padding: 5px 8px; font-size: 16px }
+.project-home h2 { font-size: 32px; margin: 6px 0 }
+.project-home .mountain { height: 222px }
+.project-home .mountain:not(:hover,:focus-visible) span { opacity: 0 }
+.project-home ul { gap: 14px; margin-top: 14px; color: var(--muted); font-size: 14px }
+.project-home li { padding: 0; background: none; border: none }
+.project-home li + li::before { content: '/'; margin-right: 14px }
+.project-home .project-actions { margin-top: 27px }
+.project-home .project-button { background: var(--pine); color: var(--paper) }
+.project-page .lake-back { margin-bottom: 20px }
+.project-detail { grid-template-columns: 1fr 46%; padding: 17px; min-height: 286px }
+.project-detail .mountain { height: 250px }
+.project-detail .project-copy { position: relative; font-size: 16px }
+.project-detail .project-actions { position: absolute; top: 4px; right: 24px; margin: 0 }
+.sections.pane {
+    max-width: 516px; margin: 22px auto 320px; border-radius: 40px;
+    justify-content: space-around; padding: 6px; gap: 0;
+}
+.sections.pane a { flex: 1; text-align: center; color: var(--pine); font-weight: 600; padding: 9px 0 }
+.sections a + a { border-left: 1px solid var(--rule) }
+.sections a:hover { background: var(--wash); border-radius: 28px; text-decoration: none }
+.lake .lake-dialog {
+    margin: auto; position: fixed; max-height: 92dvh; width: min(1190px,100% - 24px);
+    max-width: none; background: var(--glass-reader); overscroll-behavior: contain;
+}
+.lake-dialog::backdrop { background: #04152085; backdrop-filter: blur(8px) }
+html:has(.lake-dialog[open]) { overflow: hidden }
+.lake #template { width: min(615px,100% - 24px); padding: 0 12px 12px }
+.template-images { overflow: hidden; border-radius: 12px }
+#template .dialog-head { padding: 8px 2px 8px 9px; position: sticky; top: 0; background: var(--paper) }
+#template h2 { font-size: 20px }
+.dialog-head h2 { margin-right: auto }
+.dialog-head a { font-size: 14px; font-weight: 500; color: var(--pine) }
+.dialog-head button { justify-content: center; border-radius: 50%; width: 44px; height: 44px; color: var(--pine); background: var(--wash) }
+.dialog-head button:hover { background: var(--pine); color: var(--paper) }
+.flowchart,#history { scroll-margin-top: 84px }
+.flowchart.pane,#history .pane { padding: 24px 32px 30px; border-radius: 24px }
+.flowchart + .flowchart,#history { margin-top: 20px }
+.flowchart h2,#history h2 { font-size: 26px }
+.flowchart p { margin: 5px 0 24px; color: var(--muted) }
+.flowchart ol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 44px }
+.flowchart li,.outcomes > div {
+    padding: 18px; background: color-mix(in srgb, var(--paper) 52%,transparent);
+    border: 1px solid var(--rule); border-radius: 14px; position: relative;
+}
+.flowchart li i { display: inline-grid; place-items: center; width: 36px; height: 36px; vertical-align: middle; border-radius: 11px; color: var(--pine); background: var(--wash); margin-right: 10px }
+.flowchart li:not(:last-child)::after {
+    content: '→'; font: 24px system-ui; color: var(--pine);
+    position: absolute; right: -45px; width: 44px; text-align: center; top: calc(50% - 17px);
+}
+.flowchart span { display: block; margin: 9px 0 5px; font-size: 15px; color: var(--muted) }
+.flowchart small { display: block; font-size: 13px; color: var(--pine) }
+.flowchart footer { padding-top: 16px; color: var(--muted); border-top: 1px solid var(--rule); margin-top: 24px; font-size: 15px }
+.outcomes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 44px; position: relative }
+.outcomes::before,.outcomes::after { content: ''; position: absolute; color: var(--pine); opacity: .65 }
+.outcomes::before { top: 18px; left: calc(25% - 6px); right: calc((100% - 88px) / 6); border-top: 2px solid }
+.outcomes::after { top: 0; right: calc((100% - 88px) / 6); height: 20px; border-left: 2px solid }
+.outcomes > div { background: var(--wash); color: var(--pine); padding: 13px 20px }
+.outcomes > div::before { content: '↓'; position: absolute; top: -32px; left: calc(50% - 9px); font: 22px/30px system-ui; color: var(--pine) }
+.outcomes > div + div { background: #d578391b; color: var(--accent) }
+.outcomes span { margin: 4px 0 0 26px }
+#history { display: grid; gap: 20px; grid-template-columns: 1fr 1fr }
+#history h2 { justify-content: space-between; margin-bottom: 16px }
+#history small { font: 400 13px system-ui }
+#history li { position: relative; padding: 0 0 22px 18px; margin-left: 5px }
+#history li:not(:last-child)::before { content: ''; position: absolute; left: 0; top: 12px; height: 100%; border-left: 2px solid var(--rule) }
+#history li::after { content: ''; position: absolute; left: -4px; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--pine) }
+#history time { color: var(--pine); font: 600 14px system-ui; margin-right: 20px }
+#history p { color: var(--muted); font-size: 15px; margin-top: 4px }
+#history a { gap: 14px; min-height: 62px }
+#history a + a { border-top: 1px solid var(--rule) }
+#history a svg { color: var(--pine) }
+#history a svg:last-child { margin-left: auto }
+@media (max-width: 1050px) {
+    .flowchart ol { gap: 24px }
+    .flowchart li:not(:last-child)::after { width: 24px; right: -25px }
+    .flowchart li { padding: 12px }
+    .flowchart li strong { font-size: 14px }
+    .flowchart li i { width: 29px; height: 29px; margin-right: 5px }
+    .project-copy { padding: 8px 0 }
+    #history a small { display: none }
+}
+@media (max-width: 860px) {
+    .project-card, .project-home, .project-detail { display: flex; flex-direction: column; align-items: stretch; padding: 12px; min-height: 0; gap: 14px }
+    .project-copy,.project-home .project-copy { padding: 0 6px 6px; font-size: 15px }
+    .project-copy :is(h1,h2) { font-size: 28px; margin: 4px 0 6px }
+    .project-copy ul { margin-top: 14px; gap: 6px; font-size: 12px }
+    .project-copy li { padding: 4px 7px }
+    .project-home li { padding: 0 }
+    .project-home li + li::before { margin-right: 6px }
+    .project-actions,.project-home .project-actions { margin-top: 16px; font-size: 14px; gap: 16px }
+    .project-actions .project-button { padding: 0 14px }
+    .mountain,.project-home .mountain { order: -1; height: clamp(144px,43vw,270px) }
+    .project-page .lake-back { margin-bottom: 6px }
+    .project-detail { position: relative; padding: 20px 12px 10px }
+    .project-detail .project-actions { position: static; margin-top: 24px }
+    .project-detail .mountain { position: absolute; right: 16px; bottom: 16px; width: 116px; height: 44px }
+    .project-detail .mountain img { display: none }
+    .project-detail .mountain span { background: none; color: var(--pine); padding: 9px; font-weight: 500; font-size: 15px }
+    .sections.pane { margin: 14px auto 224px; font-size: 14px }
+    .flowchart.pane,#history .pane { padding: 14px 16px 18px; border-radius: 20px }
+    .flowchart h2,#history h2 { font-size: 21px }
+    .flowchart p { font-size: 14px; margin: 8px 0 16px }
+    .flowchart ol { grid-auto-flow: row; gap: 24px }
+    .flowchart li { display: grid; grid-template-columns: 38px 1fr; gap: 0 10px; align-items: center; padding: 10px 12px }
+    .flowchart li i { grid-row: 1/4; width: 36px; height: 36px }
+    .flowchart li strong { font-size: 15px }
+    .flowchart span,.flowchart footer { margin: 0; font-size: 13px }
+    .flowchart li:not(:last-child)::after { content: '↓'; top: 100%; right: calc(50% - 12px); font: 18px/24px system-ui }
+    section.flowchart small,dialog.flowchart p { display: none }
+    .flowchart footer { padding-top: 12px; margin-top: 16px }
+    .outcomes { gap: 10px; padding-top: 36px }
+    .outcomes::before { top: 12px; left: calc(25% - 3px); right: calc(25% - 3px) }
+    .outcomes::after { height: 14px; right: 50% }
+    .outcomes > div { padding: 10px; font-size: 14px }
+    .outcomes span { margin: 6px 0 0 }
+    .dialog-head a { font-size: 13px; gap: 3px }
+    #history { grid-template-columns: 1fr; font-size: 15px }
+    #history a { min-height: 55px }
+    #history p { font-size: 13px }
+}

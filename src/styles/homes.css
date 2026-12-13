@@ -1,23 +1,21 @@
 /* Shared home navigation */
-:is(.hills,.lake) .post-date { padding-right:22px }
-:is(.hills,.lake) {
+.hills .post-date { padding-right:22px }
+.hills {
     --nav: 68px; --night: url('../../assets/design/soup-pot/scene/night.webp');
     --day: url('../../assets/design/soup-pot/scene/day.webp');
 }
-:is(.hills,.lake) .masthead { position: sticky; top: 0; z-index: 10 }
-:is(.hills,.lake) .masthead-inner { min-height: var(--nav); gap: 12px }
-:is(.hills,.lake) .brand { font-size: 23px; gap: 12px }
-:is(.hills,.lake) .portrait-sm { width: 38px; border-radius: 11px }
-:is(.hills,.lake) #navigation { font-size: 15px; gap: 5px }
-:is(.hills,.lake) #navigation a { min-width: 64px; padding-inline: 13px; background: transparent; border: 0; position: relative }
-:is(.hills,.lake) #navigation a[aria-current]::after {
+.hills .masthead { position: sticky; top: 0; z-index: 10 }
+.hills .masthead-inner { min-height: var(--nav); gap: 12px }
+.hills .brand { font-size: 23px; gap: 12px }
+.hills .portrait-sm { width: 38px; border-radius: 11px }
+.hills #navigation { font-size: 15px; gap: 5px }
+.hills #navigation a { min-width: 64px; padding-inline: 13px; background: transparent; border: 0; position: relative }
+.hills #navigation a[aria-current]::after {
     content: ""; position: absolute; bottom: 0; width: 26px; height: 2px; background: currentColor;
 }
-:is(.hills,.lake) #navigation a:hover { color: var(--accent) }
-:is(.hills,.lake) #theme-toggle, :is(.hills,.lake) #menu-toggle { background: transparent; border-color: transparent; width: 38px }
-.alternate { order: 1; border-left: 1px solid var(--rule); padding-inline: 22px 6px; font-size: 14px; font-weight: 500 }
-.alternate span { padding-left: 3px }
-:is(.hills,.lake) .chapter { scroll-margin-top: calc(var(--nav) + 24px) }
+.hills #navigation a:hover { color: var(--accent) }
+.hills #theme-toggle, .hills #menu-toggle { background: transparent; border-color: transparent; width: 38px }
+.hills .chapter { scroll-margin-top: calc(var(--nav) + 24px) }
 .chapter > h2 { display: flex; align-items: center; gap: 18px; font-size: 21px; margin: 37px 0 18px }
 .chapter > h2 a { color: inherit }
 .chapter i { flex: 1; border-top: 1px dashed var(--edge); opacity: .7 }
@@ -26,15 +24,15 @@
 #topics > div > a { overflow-wrap:anywhere; display: flex; flex-direction: column; gap: 14px; padding: 19px 22px; font-weight: 600; font-size: 18px }
 #topics small { font-size: 13px; font-weight: 400 }
 .to-top { display: block; width: fit-content; margin: 44px auto 0; font-size: 14px; padding: 8px 16px }
-:is(.hills,.lake) .profile-links a { gap: 4px }
-:is(.hills,.lake) .post-row { margin: 0; padding: 23px 26px }
-:is(.hills,.lake) .post-row + .post-row { margin-top: 14px }
-:is(.hills,.lake) .post-row h2 { margin: 9px 0 14px }
-:is(.hills,.lake) .post-row::after { content: '↗'; color: var(--accent); position: absolute; right: 25px; top: 19px; font: 24px/1.2 system-ui; pointer-events: none }
-:is(.hills,.lake) .post-row:hover { border-color: var(--accent) }
-:is(.hills,.lake) footer { padding-block: 32px }
+.hills .profile-links a { gap: 4px }
+.hills .post-row { margin: 0; padding: 23px 26px }
+.hills .post-row + .post-row { margin-top: 14px }
+.hills .post-row h2 { margin: 9px 0 14px }
+.hills .post-row::after { content: '↗'; color: var(--accent); position: absolute; right: 25px; top: 19px; font: 24px/1.2 system-ui; pointer-events: none }
+.hills .post-row:hover { border-color: var(--accent) }
+.hills footer { padding-block: 32px }
 .hills .soup-pot { order: initial; margin: 0 }
-:is(.hills,.lake) .profile p { text-wrap: balance }
+.hills .profile p { text-wrap: balance }
 
 /* Hills — scroll the village away while keeping the left column in place */
 .hills {
@@ -113,105 +111,9 @@
     .hills .profile p { margin-block:8px }
     .hills .profile-stack { top: max(-100px, calc(100svh - 594px)) }
 }
-/* Keep the lakeside figures and reflection between the lyric and article list. */
-.lake {
-    --w: min(88%, 1040px);
-    --ink:#272821; --accent:#744722; --muted:#4f4c44; --edge:#fff9;
-    --glass:rgba(255,250,236,.58); --rule:#422a2230; --solid:#7c4527;
-    --deckline: #372e28dd; --paper:#fffaf2;
-    /* 1672 × 941. The path crosses y=581 and the reflections end near y=703. */
-    --ground: min(1672px, max(100vw, 177.68svh));
-    --feet: max(calc(448px + var(--ground) * .062), 62.5svh);
-    --offset: calc(var(--feet) - var(--ground) * .3475);
-    --art-height: calc(var(--ground) * .5628);
-    --lake-tint: linear-gradient(#111a1b36,transparent 50%,#1213151a);
-    isolation: isolate; background:#a68f81;
-}
-[data-theme="dark"] .lake {
-    --ink:#fff6e5; --muted:#e1d7c7; --accent:#ffd5a1; --edge:#fff3; --glass:#242630ab;
-    --deckline:#131e28e0; --rule:#ffffff40; --paper:#202930; --solid:#ffd3a8;
-    --lake-tint: linear-gradient(#10192755,#10192755);
-}
-.lake {
-    background:linear-gradient(#a68f81 var(--feet), #386f79 calc(var(--offset) + var(--art-height))) fixed;
-}
-.lake::before {
-    content:""; position:fixed; z-index:-2; pointer-events:none;
-    width:max(100%, var(--ground)); height:var(--art-height); top:var(--offset); left:50%; transform:translateX(-50%);
-    /* Stretch only the banks on wide screens, preserving the middle 1004 pixels. */
-    border-style: solid; border-width: 0 max(calc(var(--ground) * .19976), calc(50vw - 502px));
-    border-image: url('/lake-wide.webp') 0 334 fill stretch;
-    mask-image: linear-gradient(transparent, black 56px, black calc(100% - 44px), transparent);
-}
-.lake::after {
-    content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; background:var(--lake-tint);
-}
-.lake .wrap { width:var(--w) }
-.lake .masthead { border-color:#ffffff36; background:#1d241ec2; backdrop-filter:blur(22px); color: #fff8ed; --accent:#ffd8a7; --rule:#fff5 }
-.lake main {
-    display: grid; grid-template-columns:minmax(0,1fr) minmax(0,.93fr) minmax(310px,1fr);
-    gap:16px; grid-template-areas:"search search search" "profile profile player" "strip strip strip" "air air air" "post post post" "tags tags tags" "top top top";
-    grid-template-rows: 48px 189px 54px max(60px,calc(100svh - 610px),calc(var(--feet) + var(--ground) * .076 - 434px)) auto auto auto;
-    padding-top:24px; padding-bottom:0; align-items: stretch;
-}
-.lake .profile-stack,.lake .profile-stack .player-shell,.lake .profile-stack .radio,.lake .deck,.lake .page-body { display: contents }
-.lake :is(.find label,.profile,.deck .music-panel,.verse,.post-row,:where(#topics) > div > a,.to-top) {
-    border: 1px solid var(--edge); border-radius: 20px; color:var(--ink);
-    background:var(--glass); backdrop-filter:blur(22px) saturate(1.15); box-shadow: 0 6px 24px #1c182015,inset 0 1px 1px #fff2;
-}
-.find { grid-area:search; width:min(100%,542px); justify-self:center; position:relative; z-index:4 }
-.find label { display:flex; align-items:center; gap:12px; padding: 0 19px; height:100% }
-.find input { flex:1; min-width:0; outline:0; color:inherit; font-size:15px }
-.find input::placeholder { color:var(--muted) }
-.find kbd { display:grid; place-items:center; width:21px; height:23px; border-radius:4px; font-size:13px; border:1px solid var(--rule) }
-.find label:focus-within { outline:2px solid #fff9 }
-#results { max-height:min(56dvh, 420px); overflow:auto; position:absolute; width:100%; top:calc(100% + 8px); padding:9px; border-radius:16px; background:var(--paper); box-shadow:0 14px 40px #3422162e }
-#results a:not([hidden]) { display:flex; justify-content:space-between; padding:10px; gap:10px; border-radius:9px }
-#results small { flex:none }
-#results a:hover { background:var(--rule) }
-#results p { padding:12px; font-size:14px }
-.lake .profile {
-    grid-area:profile; margin:0; padding:23px 28px; display:grid; text-align:left;
-    grid-template-columns:84px 1fr; grid-template-rows:auto auto 1fr; gap:0 21px; align-items:center;
-}
-.lake .portrait-hero { grid-row:1/3; width:84px }
-.lake .identity { display:flex; align-items:baseline; gap:15px }
-.lake .identity a { margin:0; color:var(--ink); font-size:32px; line-height:44px }
-.lake .identity small { margin:0 }
-.lake .profile p { max-width:none; margin:0; font-size:15px; align-self:start }
-.lake .profile-links { grid-column:1/-1; align-self:end; gap:16px; margin:0; padding:0; border:0 }
-.lake .profile-links a { flex:none; background:transparent; border:none; padding:0; display:flex; gap:9px; color:var(--muted); font-size:14px }
-.lake .profile-links a:first-child { padding-right:18px; border-right:1px solid var(--rule); border-radius:0 }
-.lake .profile-links b { order:-1; font: bold 26px Georgia,serif; color:var(--accent) }
-.lake .profile-links a:last-child { margin-left:auto; padding:3px 13px; border-radius:12px; border:1px solid var(--edge); color:var(--ink); background:#fff2 }
-.lake .profile-links a:hover { text-decoration:underline }
-.lake .deck .music-panel { grid-area:player; padding:18px 23px }
-.lake .deck .transport { grid-template-columns: 65px 1fr; grid-template-rows: 32px 30px 1fr; row-gap:1px }
-.lake .deck .transport::before { content:'湖 畔 歌 单'; grid-area:1/2; font: 600 12px/1.5 system-ui; color:var(--muted); align-self:end }
-.lake .deck .song-title { font-size:21px; align-self:start }
-.lake .deck .record { grid-area:1/1/3/2 }
-.lake .deck .keys { grid-column: 1/-1; margin:46px 0 0; justify-content:space-between; gap:5px }
-.lake .deck .keys button { width:40px; height:40px }
-.lake .deck .keys button:last-child { margin:0 }
-.lake .deck .seek { margin:-76px 0 0 }
-.lake .radio .deck .verse { grid-area: strip; padding-inline:36px; background: var(--deckline); border-color:#fff4; color:#fff6e7; font:500 16px/1.5 var(--serif); letter-spacing:.08em; border-radius:16px }
-.lake .verse::before,.lake .verse::after { content:""; width:28px; background:#f8d5ae88; height:1px; margin:0 7px }
-.lake .meter i { background:#ffe7b0 }
-.lake #recent { grid-area:post }
-.lake #recent > h2,.lake #topics > h2 { display:none }
-.lake #topics { grid-area:tags }
-.lake #topics > div > a { gap:5px }
-.lake .to-top { grid-area:top; font-size:13px; margin-top:10px }
-.lake .site-footer { background: #15211cb0; color:#fff3e2; width:100%; margin-top:32px; backdrop-filter:blur(12px) }
-.lake .site-footer a { color:#fff3e2 }
-.lake .post-tags a { background: #fdf9e4c4; color:#4e462c }
-[data-theme=dark] .lake .post-tags a { color:#f7e3c9; background:#23232070 }
 @media (max-width:1100px) {
     .hills { --w:92% }
     .hills main { column-gap:26px }
-    .lake { --w:92% }
-    .lake .identity small span { display:none }
-    .lake .profile { padding:20px }
 }
 @media (max-width:930px) {
     .hills main { display:flex; padding-top:0 }
@@ -227,38 +129,12 @@
     .hills #tracks { order:4 }
     .hills #topics { order:5 }
     .hills .to-top { order:6 }
-    .lake .profile { grid-template-columns:66px 1fr; gap:0 14px }
-    .lake .portrait-hero { width:66px }
-    .lake .profile p { font-size:14px; line-height:1.5 }
-    .lake main { grid-template-columns:minmax(0,1fr) 90px 280px; gap:13px }
-}
-@media (max-width:760px) {
-    .lake { --ground:max(100vw, min(1672px, 245vw, 116svh)); --feet:max(calc(502px + var(--ground) * .062), 70svh); --w:calc(100% - 34px) }
-    .lake main {
-        grid-template-areas: "search" "profile" "player" "strip" "air" "post" "tags" "top";
-        grid-template-columns:minmax(0,1fr); gap:12px; padding-top:18px;
-        grid-template-rows:44px 145px 121px 46px max(85px,calc(84svh - 497px),calc(var(--feet) + var(--ground) * .076 - 472px)) auto auto auto;
-    }
-    .lake .profile { padding:15px 18px }
-    .lake .profile p { font-size:13px }
-    .lake .identity a {font-size:24px; line-height:34px}
-    .lake .profile .profile-links a { min-height:34px; font-size:13px }
-    .lake .profile-links b { font-size:21px }
-    .lake .deck .music-panel { padding:13px 17px }
-    .lake .deck .transport { grid-template-columns:54px auto 1fr; gap:0 12px; grid-template-rows:26px 28px }
-    .lake .deck .keys { grid-area: 1/3/3/4; gap:0; margin:0; justify-content:flex-end }
-    .lake .deck .keys button { width:34px; height:36px }
-    .lake .deck .song-title { font-size:17px }
-    .lake .deck .seek { margin:11px 0 0 }
-    .lake .radio .deck .verse { font-size:14px; letter-spacing:0; gap:6px }
-    .lake .verse::before,.lake .verse::after { width:14px }
 }
 @media (max-width:680px) {
-    :is(.lake,.hills) { --nav:62px }
-    :is(.lake,.hills) .masthead-inner { gap:3px }
-    :is(.lake,.hills) .brand { font-size:19px; gap:8px; height:62px }
-    :is(.lake,.hills) .portrait-sm { width:32px }
-    .alternate { border:0; padding:8px; order:0; font-size:13px }
+    .hills { --nav:62px }
+    .hills .masthead-inner { gap:3px }
+    .hills .brand { font-size:19px; gap:8px; height:62px }
+    .hills .portrait-sm { width:32px }
     .hills { --hero:338px; --overlap:48px }
     .hills .hello { padding:10px 12px 17px }
     .hello h1 { font-size:48px }
@@ -267,8 +143,8 @@
     .metrics strong { font-size:28px }
     .metrics svg { width:18px }
     .metrics span { font-size:13px; padding-top:5px }
-    :is(.hills,.lake) .post-row { padding:16px }
-    :is(.hills,.lake) .post-row::after { top:12px; right:16px; font-size:18px }
+    .hills .post-row { padding:16px }
+    .hills .post-row::after { top:12px; right:16px; font-size:18px }
     .chapter > h2 { margin:25px 0 12px; font-size:18px }
     .records { gap:11px }
     .records button { height:158px; padding:12px; position:relative }
@@ -280,28 +156,8 @@
     #topics > div { gap:8px }
     #topics > div > a { padding:12px; gap:6px; font-size:14px;border-radius:13px }
     .hills .profile-stack .player-shell { margin-top:14px }
-    :is(.hills,.lake) .site-footer { padding-block:20px; font-size:12px }
-    .lake .site-footer { gap:9px }
+    .hills .site-footer { padding-block:20px; font-size:12px }
 }
 @media(max-width:380px) {
-    .alternate span,.lake .deck [data-action=previous] { display:none }
-    .lake .profile { padding:12px; gap:0 10px }
-    .lake .profile-links { gap:11px }
-    .lake .deck .transport { column-gap:8px }
-    .lake .deck .music-panel { padding-inline:12px }
-    .lake .profile-links a:last-child { padding-inline:8px }
-    .lake .verse::after,.lake .verse::before { display:none }
     .hills .profile-links a { font-size:12px }
-}
-
-.lake .down-cue {
-    grid-area: strip; position:relative; align-self:center; justify-self:end; width:36px; height:36px;
-    margin-right:9px; color:#ffe8c7; border:1px solid #ffffff50; border-radius:50%; display:grid; place-items:center;
-}
-.lake .down-cue:hover { background:#ffffff1c; text-decoration:none }
-.lake .down-cue svg { width:17px; height:17px }
-@media (max-width:480px) {
-    .lake .radio .deck .verse { padding-inline:7px 40px; letter-spacing:0; font-size:13px }
-    .lake .verse::before,.lake .verse::after { display:none }
-    .lake .down-cue { margin-right:7px; width:32px; height:32px }
 }

@@ -1,5 +1,6 @@
 ---
 title: 本机运行 LiteLLM（可选 SSH 反向隧道）：统一管理模型密钥、MCP 与跨机器代发
+shortTitle: 用 LiteLLM 统一管理模型调用
 description: 用 LiteLLM 在本机统一保管各家 API Key、自定义模型路由与 MCP 入口；如需让远端服务器上的 Agent 借道本地网络代发，再按需叠加 SSH 反向隧道。
 published: 2026-12-11
 author: Nemo

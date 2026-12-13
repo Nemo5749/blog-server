@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import { getAllTags, type EnrichedPost } from '../lib/posts';
+import { projectPath, stack } from '../lib/site';
+
+interface Props { posts: EnrichedPost[]; projects?: boolean }
+const { posts, projects = false } = Astro.props;
+const placeholder = projects ? '搜索文章、项目、标签…' : '搜索文章、标签…';
+---
+<div class="find" role="search">
+    <label class="pane">
+        <Icon name="search" size={22} />
+        <input type="search" autocomplete="off" placeholder={placeholder} aria-label={placeholder} aria-controls="results" />
+        <kbd>/</kbd>
+    </label>
+    <div id="results" class="pane" hidden>
+        {posts.map(({ id, data }) => <a href={`/posts/${id}/`} data-terms={[data.title, data.shortTitle, ...data.tags].join(' ')}>{data.shortTitle || data.title}<small>文章</small></a>)}
+        {projects && <a href={projectPath} data-terms={['Blog Server', '静态博客 山间模板 自动部署', ...stack].join(' ')}>Blog Server<small>项目</small></a>}
+        {getAllTags(posts).map(t => <a href={`/tags/${t.slug}/`} data-terms={t.name}>{t.name}<small>标签</small></a>)}
+        <p role="status" hidden>没有匹配的结果，换个关键词试试。</p>
+    </div>
+</div>
+<script>
+    import { setupSearch } from '../lib/search';
+    document.addEventListener('astro:page-load', () => {
+        const find = document.querySelector<HTMLElement>('.find');
+        if (find) setupSearch(find);
+    });
+</script>

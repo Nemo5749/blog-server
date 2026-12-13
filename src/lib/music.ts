@@ -1,13 +1,7 @@
 import { clock, playlists, type Edition } from '../data/music';
 
 function pageEdition(): Edition {
-    if (document.body.classList.contains('lake')) return 'lake';
-    if (document.body.classList.contains('hills')) return 'hills';
-    try {
-        return sessionStorage.getItem('blog-home') === '/lake/' ? 'lake' : 'hills';
-    } catch {
-        return 'hills';
-    }
+    return document.body.classList.contains('hills') ? 'hills' : 'lake';
 }
 
 export function setupMusic(root: HTMLElement) {
@@ -53,6 +47,8 @@ export function setupMusic(root: HTMLElement) {
             slider.previousElementSibling!.textContent = clock(t);
             slider.nextElementSibling!.textContent = clock(duration);
         }
+        const progress = document.querySelector<HTMLProgressElement>('.song-tail progress');
+        if (progress) progress.value = t / duration;
         const next = Math.max(0, song.lines.findLastIndex(([at]) => t >= at));
         if (next === active) return;
         lyrics.children[active]?.removeAttribute('aria-current');
@@ -61,6 +57,17 @@ export function setupMusic(root: HTMLElement) {
         row.setAttribute('aria-current', 'true');
         const [, original, translation] = song.lines[next];
         line.textContent = audio.paused ? quote : translation || original;
+        const tail = document.querySelector<HTMLElement>('.song-tail');
+        if (tail) {
+            tail.classList.toggle('playing', !audio.paused);
+            tail.querySelector('[data-toggle-song]')!.setAttribute('aria-label', audio.paused ? '播放' : '暂停播放');
+            tail.querySelector('.tail-title')!.textContent = song.title;
+            tail.querySelectorAll('.stanza > *').forEach((node, i) => {
+                node.textContent = song.lines[next + i - 1]?.[1] || '';
+            });
+            if (!audio.paused && !reduced.matches) tail.querySelector('.stanza')!.animate(
+                [{transform: 'translateY(15px)', opacity: .6}, {transform: 'none', opacity: 1}], 360);
+        }
         if (!audio.paused && !reduced.matches) {
             line.animate([{transform: 'translateY(70%)', opacity: 0}, {transform: 'none', opacity: 1}], 350);
         }
@@ -78,6 +85,11 @@ export function setupMusic(root: HTMLElement) {
         });
     }
     document.addEventListener('click', e => {
+        if ((e.target as Element).closest('[data-toggle-song]')) {
+            if (audio.paused) play();
+            else audio.pause();
+            return;
+        }
         const card = (e.target as Element).closest<HTMLButtonElement>('[data-track]');
         if (!card) return;
         const n = Number(card.dataset.track);
@@ -93,10 +105,12 @@ export function setupMusic(root: HTMLElement) {
             edition = next;
             loadPlaylist();
         }
-        updateCards();
+        sync();
     });
     function sync() {
         updateCards();
+        const motto = document.querySelector('.motto');
+        if (motto) motto.textContent = quote;
         root.classList.toggle('playing', !audio.paused);
         root.querySelectorAll('[data-action="play"]').forEach(button =>
             button.setAttribute('aria-label', audio.paused ? '播放' : '暂停播放'));

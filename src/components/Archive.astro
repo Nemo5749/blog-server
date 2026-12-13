@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from './PostRow.astro';
+import Search from './Search.astro';
+import Icon from './Icon.astro';
+import { getAllTags, getSortedPosts, type TagSummary } from '../lib/posts';
+
+interface Props { tag?: TagSummary }
+const { tag } = Astro.props;
+const posts = await getSortedPosts();
+const tags = getAllTags(posts);
+const visible = tag?.posts || posts;
+const title = tag ? '# ' + tag.name : '文章标签';
+---
+<BaseLayout title={title} description="按主题和时间浏览全部手记。">
+    <a class="lake-back" href={tag ? '/tags/' : '/'}><Icon name="back" /> {tag ? '全部标签' : '返回首页'}</a>
+    <div class="lake-title">
+        <h1>{title}</h1>
+        <span>{!tag && `${tags.length} 个标签 · `}{visible.length} 篇文章</span>
+        <Search posts={posts} />
+    </div>
+    <div class="tag-tiles">
+        {tags.map(t => {
+            const selected = t.slug === tag?.slug;
+            return <a class="pane" href={selected ? '/tags/' : `/tags/${t.slug}/`} aria-current={selected ? 'page' : undefined}
+                title={selected ? '取消筛选' : t.name}>
+                <i><Icon name={t.slug === 'ssh' ? 'terminal' : t.slug === 'litellm' ? 'cube' : 'book'} size={24} /></i>
+                <strong>{t.name}</strong>
+                <small>{t.count} 篇文章</small>
+                <Icon name={selected ? 'tick' : 'right'} />
+            </a>;
+        })}
+    </div>
+    <section>
+        <h2 class="lake-heading">{tag ? '标签下的文章' : '全部文章'}<i></i>
+            <button type="button" id="sort-posts"><span>最新发布</span><Icon name="down" /></button>
+        </h2>
+        <ul class="lake-posts">{visible.map(post => <PostRow {post} compact />)}</ul>
+    </section>
+</BaseLayout>
+<script>
+    document.addEventListener('astro:page-load', () => {
+        const sort = document.querySelector<HTMLButtonElement>('#sort-posts');
+        if (!sort) return;
+        const list = document.querySelector('.lake-posts')!;
+        sort.onclick = () => {
+            const ascending = sort.classList.toggle('ascending');
+            sort.querySelector('span')!.textContent = ascending ? '最早发布' : '最新发布';
+            list.replaceChildren(...Array.from(list.children).reverse());
+        };
+    });
+</script>

@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+import { repository, projectPath, stack } from '../lib/site';
+interface Props { mode: 'home' | 'index' | 'detail' }
+const { mode } = Astro.props;
+const detail = mode === 'detail';
+---
+<article class:list={['project-card', 'pane', 'project-' + mode]}>
+    <div class="project-copy">
+        <div class="project-status">持续开发 {mode !== 'home' && <time datetime="2026-12-13">2026.12.13 更新</time>}</div>
+        {detail ? <h1>Blog Server</h1> : <h2><a href={projectPath}>Blog Server</a></h2>}
+        <p>{detail ? '推送 Markdown 后，GitHub Actions 负责构建镜像。1 GB 云主机只运行 Caddy，提供静态文件和 HTTPS。' :
+            mode === 'home' ? '双主题静态博客与自动化部署' : '在 1 GB 云主机上运行的静态博客'}</p>
+        <ul>{stack.map(s => <li>{s}</li>)}</ul>
+        <div class="project-actions">
+            {!detail && <a class="project-button" href={projectPath}>项目详情 <Icon name="go" /></a>}
+            <a href={repository} target="_blank" rel="noreferrer"><Icon name="github" size={20} /> GitHub <Icon name="out" size={15} /></a>
+        </div>
+    </div>
+    <button type="button" class="mountain" aria-label="预览山间模板" aria-haspopup="dialog" data-dialog="template">
+        <img src="/hills-light.webp" alt="" loading={mode === 'home' ? 'lazy' : 'eager'} width="1440" height="1850" />
+        <img src="/hills-dark.webp" alt="" loading="lazy" width="1440" height="1850" />
+        <span>山间模板 <Icon name="zoom" /></span>
+    </button>
+</article>
+<dialog id="template" aria-labelledby="template-title" class="pane lake-dialog">
+    <div class="dialog-head">
+        <h2 id="template-title">山间模板</h2>
+        <a href="/projects/hills/">体验模板 <Icon name="go" /></a>
+        <button type="button" aria-label="关闭"><Icon name="close" size={21}/></button>
+    </div>
+    <div class="template-images">
+        <img src="/hills-light.webp" alt="山间日间模板" loading="lazy" width="1440" height="1850" />
+        <img src="/hills-dark.webp" alt="山间夜间模板" loading="lazy" width="1440" height="1850" />
+    </div>
+</dialog>
+<script>
+    document.addEventListener('click', event => {
+        const target = event.target as HTMLElement;
+        const id = target.closest<HTMLElement>('[data-dialog]')?.dataset.dialog;
+        const modal = id && document.getElementById(id);
+        if (modal instanceof HTMLDialogElement) modal.showModal();
+        const dialog = target.closest<HTMLDialogElement>('dialog.lake-dialog');
+        if (!dialog) return;
+        const box = dialog.getBoundingClientRect();
+        if (target.closest('button') || event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+</script>

@@ -10,13 +10,17 @@
 ./scripts/test-local.sh
 ```
 
-打开 `http://localhost:8080/`，进入《在 Windows 上运行 LiteLLM，让远端程序通过 SSH 调用》，检查端口转发示意图、代码块和文末返回链接。访问 `http://localhost:8080/rss.xml` 可检查订阅条目的文章地址。生产站点地址由构建时的 `SITE_URL` 注入。
+打开 [湖畔首页](http://localhost:8080/)，进入《用 LiteLLM 统一管理模型调用》，检查端口转发示意图、代码块和文末返回链接。访问 `http://localhost:8080/rss.xml` 可检查订阅条目的文章地址。生产站点地址由构建时的 `SITE_URL` 注入。
+
+按 `/` 搜索文章、项目和标签。可从 [标签索引](http://localhost:8080/tags/) 筛选文章，在 [项目详情](http://localhost:8080/projects/blog-server/) 展开架构图和发布流程。点击山间预览中的「体验模板」可进入独立歌单和热汤演示。桌面首页顶部将鼠标停在未输入内容的搜索框上 60 秒可进入静景，手机从菜单手动进入。
+
+GitHub 动态在静态构建时读取公开贡献日历。无法获取完整数据时，页面会标注备用快照日期。浏览器无需访问 GitHub API。
 
 查看日志用 `docker logs team-blog-local`，停止预览用 `docker stop team-blog-local`。
 
 生产 Compose 使用 `BLOG_IMAGE` 指定 GHCR 中的 `owner/repository:tag`（也可使用摘要），`BLOG_DOMAIN` 填写公网主机名。构建镜像时传入 `--build-arg SITE_URL=https://你的域名`，让 RSS 地址与 Caddy 提供服务的域名一致。
 
-新增文章时创建 `src/content/posts/<slug>/index.md`（slug 使用小写英文、数字和连字符），填写 `title`、`description`、`published`，配图放在同一目录。首页与 RSS 按发布日期倒序排列。
+新增文章时创建 `src/content/posts/<slug>/index.md`（slug 使用小写英文、数字和连字符），填写 `title`、`description`、`published`，配图放在同一目录。可选字段 `shortTitle` 用于卡片和搜索结果，正文与 RSS 仍使用 `title`。首页与 RSS 按发布日期倒序排列。
 
 ## 在另一台电脑上接手
 

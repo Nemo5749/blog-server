@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Icon from '../../components/Icon.astro';
+---
+<BaseLayout title="项目" description="Nemo 的开发项目与开源实践。">
+    <a class="lake-back" href="/"><Icon name="back" /> 返回首页</a>
+    <div class="lake-title"><h1>项目</h1><span>1 个项目</span></div>
+    <ProjectCard mode="index" />
+</BaseLayout>

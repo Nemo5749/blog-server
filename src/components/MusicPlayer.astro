@@ -1,6 +1,6 @@
 ---
 import { clock, playlists } from '../data/music';
-const edition = Astro.url.pathname === '/lake/' ? 'lake' : 'hills';
+const edition = Astro.url.pathname === '/projects/hills/' ? 'hills' : 'lake';
 const { name, tracks } = playlists[edition];
 const first = tracks[0];
 import '../styles/player.css';

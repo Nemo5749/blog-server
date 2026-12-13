@@ -110,7 +110,7 @@ _OVERFLOW_JS = """
 
     // Check masthead controls do not overlap each other.
     if (header) {
-        const items = [...header.querySelectorAll('.brand, .alternate, #theme-toggle, #menu-toggle, #navigation a')]
+        const items = [...header.querySelectorAll('.brand, #theme-toggle, #menu-toggle, #navigation a')]
             .filter(el => {
                 const st = getComputedStyle(el);
                 const r = el.getBoundingClientRect();
@@ -206,7 +206,15 @@ def _run_responsive_suite(
     if explicit_pages:
         pages = [resolve_page_target(repo_root, p, slug=slug) for p in explicit_pages]
     else:
-        raw_pages = ["home", "article", "about", "tags"]
+        raw_pages = [
+            "home",
+            "article",
+            "about",
+            "tags",
+            "/projects/",
+            "/projects/blog-server/",
+            "/projects/hills/",
+        ]
         if url_path_exists(base_url, "/lake/"):
             raw_pages.insert(1, "lake")
         pages = []
@@ -438,7 +446,7 @@ def _run_core_suite(
                 )
 
         # Navigation: home -> article -> back to home
-        article_link = page.locator('a[href^="/posts/"]:not([href="/posts/"])').first
+        article_link = page.locator('a[href^="/posts/"]:not([href="/posts/"]):visible').first
         if article_link.count() == 0:
             checks.append(
                 {
@@ -612,50 +620,39 @@ def _run_core_suite(
                     }
                 )
 
-        # Optional Lake homepage & search keyboard shortcut check
-        alt_link = page.locator(".alternate")
-        if alt_link.count() > 0:
-            alt_link.click()
-            page.wait_for_function("() => location.pathname === '/lake/'", timeout=10000)
-            page.wait_for_timeout(150)
-            search_input = page.locator(".find input")
-            if search_input.count() > 0:
-                page.keyboard.press("/")
-                focused = page.evaluate(
-                    "() => document.activeElement === document.querySelector('.find input')"
-                )
-                search_input.fill("SSH")
-                matches_count = page.locator("#results a:not([hidden])").count()
-                page.keyboard.press("Escape")
-                hidden_after_esc = page.locator("#results").is_hidden()
-                lake_ok = focused and matches_count > 0 and hidden_after_esc
-                checks.append(
-                    {
-                        "name": "core:lake_search_keyboard",
-                        "status": "passed" if lake_ok else "failed",
-                        "slash_focused": focused,
-                        "matches_for_ssh": matches_count,
-                        "escape_dismissed": hidden_after_esc,
-                    }
-                )
-                if not lake_ok:
-                    errors.append(
-                        {
-                            "check": "core:lake_search_keyboard",
-                            "message": f"湖畔页搜索键盘交互失败（focused={focused}, matches={matches_count}, esc={hidden_after_esc}）",
-                        }
-                    )
-        else:
+        # Lake is now the primary homepage.
+        page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+        wait_for_page_ready(page, deterministic=False)
+        search_input = page.locator(".find input")
+        if search_input.count() > 0:
+            page.keyboard.press("/")
+            focused = page.evaluate(
+                "() => document.activeElement === document.querySelector('.find input')"
+            )
+            search_input.fill("SSH")
+            matches_count = page.locator("#results a:not([hidden])").count()
+            page.keyboard.press("Escape")
+            hidden_after_esc = page.locator("#results").is_hidden()
+            lake_ok = focused and matches_count > 0 and hidden_after_esc
             checks.append(
                 {
                     "name": "core:lake_search_keyboard",
-                    "status": "skipped",
-                    "missing_kind": "expected_missing",
-                    "reason": "当前首页未包含湖畔切换入口（.alternate）",
+                    "status": "passed" if lake_ok else "failed",
+                    "slash_focused": focused,
+                    "matches_for_ssh": matches_count,
+                    "escape_dismissed": hidden_after_esc,
                 }
             )
+            if not lake_ok:
+                errors.append(
+                    {
+                        "check": "core:lake_search_keyboard",
+                        "message": f"湖畔页搜索键盘交互失败（focused={focused}, matches={matches_count}, esc={hidden_after_esc}）",
+                    }
+                )
+        else:
+            errors.append({"check": "core:lake_search_keyboard", "message": "湖畔首页缺少搜索框"})
 
-        # Keyboard Tab focus sanity
         page.goto(f"{base_url}/", wait_until="load", timeout=20000)
         page.keyboard.press("Tab")
         active_tag = page.evaluate(
@@ -755,14 +752,10 @@ def _run_core_suite(
         masthead_top = m_page.evaluate(
             "() => Math.round(document.querySelector('.masthead')?.getBoundingClientRect().top ?? -999)"
         )
-        # Touch tap on an interactive link (alternate or nav link)
+        # Tap the visible article list, excluding hidden search suggestions.
         m_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
         m_page.wait_for_timeout(120)
-        tap_target = (
-            m_page.locator(".alternate").first
-            if m_page.locator(".alternate").count() > 0
-            else m_page.locator('a[href^="/posts/"]').first
-        )
+        tap_target = m_page.locator(".lake-posts h2 a").first
         before_path = m_page.evaluate("() => location.pathname")
         tap_ok = False
         if tap_target.count() > 0:
@@ -825,7 +818,7 @@ def _run_core_suite(
     rm_ctx = session.new_context(desktop, deterministic=False, reduced_motion="reduce")
     try:
         rm_page = rm_ctx.new_page()
-        rm_page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+        rm_page.goto(f"{base_url}/projects/hills/", wait_until="load", timeout=20000)
         wait_for_page_ready(rm_page, deterministic=False)
         rm_matches = rm_page.evaluate(
             "() => matchMedia('(prefers-reduced-motion: reduce)').matches"
@@ -880,7 +873,7 @@ def _run_soup_suite(
     ctx = session.new_context(VIEWPORT_PRESETS["desktop"], deterministic=False)
     try:
         page = ctx.new_page()
-        page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+        page.goto(f"{base_url}/projects/hills/", wait_until="load", timeout=20000)
         wait_for_page_ready(page, deterministic=False)
 
         pot = page.locator(".soup-pot").first
@@ -1275,67 +1268,37 @@ def _run_music_suite(
                 }
             )
 
-        # 5. Track switch (next & previous); handle single-track playlists cleanly.
-        next_btn = page.locator('.deck [data-action="next"]')
-        switched_edition = False
-        if not next_btn.is_visible() and page.locator(".alternate").count() > 0:
-            # Check if the alternate homepage (e.g., /lake/) has a multi-track playlist.
-            page.locator(".alternate").click()
-            page.wait_for_timeout(500)
-            switched_edition = True
-
-        if next_btn.is_visible():
-            title_before = audio_state()["title"]
-            next_btn.click()
-            page.wait_for_timeout(500)
-            s_next = audio_state()
-            page.locator('.deck [data-action="previous"]').click()
-            page.wait_for_timeout(500)
-            s_prev = audio_state()
-            switch_ok = (
-                s_next["title"] != title_before
-                and s_prev["title"] == title_before
-                and not s_prev["paused"]
-            )
-            checks.append(
-                {
-                    "name": "music:track_switch",
-                    "status": "passed" if switch_ok else "failed",
-                    "tested_on": page.evaluate("() => location.pathname"),
-                    "initial": title_before,
-                    "next": s_next["title"],
-                    "back": s_prev["title"],
-                }
-            )
-            if not switch_ok:
-                errors.append(
-                    {
-                        "check": "music:track_switch",
-                        "message": f"切歌失败（initial={title_before}, next={s_next['title']}, back={s_prev['title']}）",
-                    }
-                )
-        else:
-            checks.append(
-                {
-                    "name": "music:track_switch",
-                    "status": "skipped",
-                    "missing_kind": "expected_missing",
-                    "reason": "当前歌单仅 1 首曲目，已隐藏上一首/下一首按钮",
-                }
-            )
-
-        if switched_edition and page.locator(".alternate").count() > 0:
-            page.locator(".alternate").click()
-            page.wait_for_function("() => location.pathname === '/'", timeout=10000)
-            page.wait_for_timeout(300)
-            if audio_state()["paused"]:
-                page.locator('.deck [data-action="play"]').click()
-                page.wait_for_timeout(400)
+        # 5. Transport controls for the multi-track lake playlist are in the drawer.
+        page.locator('.deck [data-action="list"]').click()
+        title_before = audio_state()["title"]
+        page.locator('#songs [data-action="next"]').click()
+        page.wait_for_timeout(500)
+        s_next = audio_state()
+        page.locator('#songs [data-action="previous"]').click()
+        page.wait_for_timeout(500)
+        s_prev = audio_state()
+        page.locator('#songs [data-action="close"]').click()
+        switch_ok = (
+            s_next["title"] != title_before
+            and s_prev["title"] == title_before
+            and not s_prev["paused"]
+        )
+        checks.append(
+            {
+                "name": "music:track_switch",
+                "status": "passed" if switch_ok else "failed",
+                "initial": title_before,
+                "next": s_next["title"],
+                "back": s_prev["title"],
+            }
+        )
+        if not switch_ok:
+            errors.append({"check": "music:track_switch", "message": "湖畔歌单切歌失败"})
 
         # 6. Cross-page persistent playback: home -> article -> home
         page.evaluate("() => { window.__blogTestAudioEvents.length = 0; }")
         s_home_before = audio_state()
-        article_link = page.locator('a[href^="/posts/"]:not([href="/posts/"])').first
+        article_link = page.locator('a[href^="/posts/"]:not([href="/posts/"]):visible').first
         if article_link.count() == 0:
             checks.append(
                 {

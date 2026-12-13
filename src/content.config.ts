@@ -10,6 +10,7 @@ const posts = defineCollection({
     }),
     schema: z.object({
         title: z.string().min(1),
+        shortTitle: z.string().min(1).optional(),
         description: z.string().min(1),
         published: z.coerce.date(),
         updated: z.coerce.date().optional(),

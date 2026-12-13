@@ -4,6 +4,7 @@ import { tagSlug } from '../lib/posts';
 interface Props { tags: string[] }
 const { tags } = Astro.props;
 const symbols: Record<string, string> = {
+    小白入门: 'M10 5Q6 2 2 4v12q4-2 8 0 4-2 8 0V4q-4-2-8 1v11',
     LiteLLM: 'M10 2L18 6V14L10 18L2 14V6ZM2 6L10 10L18 6M10 10V18',
     SSH: 'M3 5L8 10L3 15M10 15H17',
     Windows: 'M2 3H18V17H2ZM10 3V17M2 10H18',
@@ -11,8 +12,8 @@ const symbols: Record<string, string> = {
 ---
 {tags.length > 0 && (
     <div class="post-tags">
-        {tags.map(tag => (
-            <a href={`/tags/${tagSlug(tag)}/`}>
+        {tags.map((tag, i) => (
+            <a style={`--delay:${Math.min(i, 6) * 80}ms`} aria-current={decodeURI(Astro.url.pathname) === `/tags/${tagSlug(tag)}/` ? "page" : undefined} href={`/tags/${tagSlug(tag)}/`}>
                 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8">
                     <path d={symbols[tag] ?? 'M3 3H10L18 11L11 18L3 10ZM7 7H7.2'} />
                 </svg>

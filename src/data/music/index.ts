@@ -42,7 +42,7 @@ const lake: Track[] = [
 
 export const playlists = {
     hills: { name: '山间歌单', tracks: hills, quotes: ['风吹过麦田，汤正好。', '赶路之前，先坐一会儿。'] },
-    lake: { name: '湖畔歌单', tracks: lake, quotes: ['晚风拂过湖面。', '等一等，看水里的云。'] },
+    lake: { name: '湖畔歌单', tracks: lake, quotes: ['我来问道无余说，云在青天水在瓶'] },
 };
 
 export const clock = (s: number) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');

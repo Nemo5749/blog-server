@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+import { repository } from '../lib/site';
+interface Props { release?: boolean }
+const { release = false } = Astro.props;
+const name = release ? '发布流程' : '系统架构';
+const id = release ? 'release' : 'system';
+const steps = release ? [
+    ['branch','推送到 main','Actions 构建并推送镜像','GitHub Actions → GHCR'],
+    ['cube','SSH 部署','按摘要拉取镜像','docker compose pull'],
+    ['terminal','等待容器就绪','启动服务并检查状态','docker compose up -d --wait'],
+] as const : [
+    ['file','GitHub','Markdown 与源码','main 分支'],
+    ['cloud','GitHub Actions','Astro 构建静态页面','Node.js 24 · dist/'],
+    ['cube','GHCR','存放 Caddy 镜像','linux/amd64'],
+    ['host','GCP 虚拟机','Caddy 提供 HTTPS','Docker · 1 GB RAM'],
+] as const;
+---
+{[false, true].map(expanded => {
+    const Tag = expanded ? 'dialog' : 'section';
+    const key = expanded ? id + '-large' : id;
+    return <Tag class:list={['flowchart', 'pane', { 'lake-dialog': expanded }]} id={key} aria-labelledby={key+'-title'}>
+        <div class="dialog-head">
+            <h2 id={key+'-title'}>{name}</h2>
+            {expanded && <a href={repository + '/blob/main/' + (release ? 'scripts/deploy-gcp.sh' : 'Dockerfile')} target="_blank" rel="noreferrer">
+                {release ? '查看部署脚本' : '查看构建文件'} <Icon name="out" size={15}/>
+            </a>}
+            <button type="button" aria-label={expanded ? '关闭' : '展开'+name} data-dialog={expanded ? undefined : id+'-large'}>
+                <Icon name={expanded ? 'close' : 'zoom'} />
+            </button>
+        </div>
+        <p>{expanded ? (release ? '只有容器启动成功，部署脚本才会更新 current 指向的版本。' : '构建阶段生成 dist/，运行镜像只包含 Caddy、站点文件和配置。') :
+            (release ? '从推送改动到确认容器就绪' : '从 Markdown 到读者的浏览器')}</p>
+        <ol>
+            {steps.map(([icon, title, desc, note]) => <li>
+                <i><Icon name={icon} size={21}/></i><strong>{title}</strong><span>{desc}</span><small>{note}</small>
+            </li>)}
+        </ol>
+        {release && <div class="outcomes">
+            <div><strong><Icon name="tick"/>启动成功</strong><span>切换当前版本，清理悬空镜像</span></div>
+            <div><strong><Icon name="alert"/>启动失败</strong><span>若有上一版，尝试恢复该版本</span></div>
+        </div>}
+        <footer>{release ? 'Slack 发送部署结果，运行日志保留在 GitHub Actions。' : '访客通过 HTTPS 访问 Caddy，证书保存在 Docker 卷中。服务器只需拉取镜像，无需安装 Node.js。'}</footer>
+    </Tag>;
+})}

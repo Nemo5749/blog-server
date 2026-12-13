@@ -17,3 +17,8 @@ export const siteProfile = {
         { label: 'GitHub', href: 'https://github.com/Nemo5749', external: true },
     ] satisfies SocialLink[],
 };
+
+export const github = siteProfile.links[0].href;
+export const repository = github + '/blog-server';
+export const projectPath = '/projects/blog-server/';
+export const stack = ['Astro', 'Tailwind CSS', 'Docker', 'Caddy'];

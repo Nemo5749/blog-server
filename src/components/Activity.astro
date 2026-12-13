@@ -1,0 +1,20 @@
+---
+import { activity } from '../lib/activity';
+import { github } from '../lib/site';
+import Icon from './Icon.astro';
+const { dates, days, snapshot } = await activity;
+const short = (date: string) => date.slice(5).split('-').map(Number).join('.');
+const total = dates.reduce((sum, d) => sum + (days.get(d) || 0), 0);
+---
+<a class="pane activity" href={github + '?tab=overview'} target="_blank" rel="noreferrer">
+    <div class="widget-title"><Icon name="github" size={20} /> GitHub 动态
+        <small>{snapshot ? '快照 · ' + dates[83] : '近 12 周'}</small><Icon name="out" />
+    </div>
+    <div>
+        <strong>{total}</strong>次公开贡献
+        <span>{short(dates[0])} – {short(dates[83])}</span>
+    </div>
+    <div class="heatmap" aria-label="每日公开贡献">
+        {dates.map(d => <i class:list={{ contributed: days.get(d) }} title={`${d} · ${days.get(d) || 0} 次贡献`}></i>)}
+    </div>
+</a>

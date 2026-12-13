@@ -5,18 +5,19 @@ import { formatDate, type EnrichedPost } from '../lib/posts';
 
 interface Props {
     post: EnrichedPost;
+    compact?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, compact = false } = Astro.props;
 const { id, data, readingMinutes } = post;
 const href = `/posts/${id}/`;
 ---
-<li class="post-row">
+<li class:list={["post-row", {pane: compact}]}>
     <div class="post-date">
-        <time datetime={data.published.toISOString()}>{formatDate(data.published)}</time>
+        <time datetime={data.published.toISOString()}>{compact ? formatDate(data.published).replaceAll('-', '.') : formatDate(data.published)}</time>
         <span>·</span><span>约 {readingMinutes} 分钟</span>
-        <span>·</span><AuthorName name={data.author} />
+        {!compact && <><span>·</span><AuthorName name={data.author} /></>}
     </div>
-    <h2><a href={href}>{data.title}</a></h2>
+    <h2><a href={href}>{compact ? data.shortTitle || data.title : data.title}</a></h2>
     <PostTags tags={data.tags} />
 </li>
