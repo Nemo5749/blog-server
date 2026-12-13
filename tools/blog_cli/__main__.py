@@ -34,7 +34,7 @@ from .status import collect_status, format_status_text
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="blog",
-        description="小组博客本地开发与运维 CLI（T1–T5：状态、预览、截图/交互、存档/对比、检查/素材、文章与音乐）",
+        description="小组博客本地开发与运维 CLI（T1–T6：状态、预览、截图/交互、存档/对比、检查/素材、文章/音乐与运维）",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     add_output_flags(parser)
@@ -435,6 +435,107 @@ def _build_parser() -> argparse.ArgumentParser:
         "--apply", action="store_true", help="实际复制文件并写入 src/data/music/index.ts"
     )
 
+    # ci
+    ci_parser = subparsers.add_parser("ci", help="查询 GitHub Actions 构建、部署、告警与日志")
+    add_output_flags(ci_parser)
+    ci_sub = ci_parser.add_subparsers(dest="ci_action", metavar="<action>")
+
+    for cname, chelp in (
+        ("status", "汇总指定或最新 CI 运行的构建、推送、部署与 Slack 步骤状态"),
+        ("watch", "带超时限制轮询监控 CI 运行直至结束"),
+        ("warnings", "汇总 CI 作业告警与弃用警告"),
+        ("logs", "读取并脱敏保存 CI 运行日志"),
+    ):
+        cp = ci_sub.add_parser(cname, help=chelp)
+        add_output_flags(cp)
+        cp.add_argument("--repo", default=None, help="GitHub 仓库 owner/name（默认从 origin 推断）")
+        cp.add_argument("--branch", default=None, help="分支名（默认当前分支）")
+        cp.add_argument("--commit", default=None, help="按提交 SHA 前缀筛选")
+        cp.add_argument("--run-id", type=int, default=None, help="直接指定 Actions run ID")
+        if cname == "status":
+            cp.add_argument("--workflow", default=None, help="按 workflow 文件名或名称筛选")
+        elif cname == "watch":
+            cp.add_argument(
+                "--timeout", type=float, default=600.0, help="最大监控超时秒数（默认 600）"
+            )
+            cp.add_argument("--interval", type=float, default=10.0, help="轮询间隔秒数（默认 10）")
+        elif cname == "logs":
+            cp.add_argument("--failed-only", action="store_true", help="仅获取失败步骤日志")
+            cp.add_argument("--tail", type=int, default=60, help="摘要展示末尾行数（默认 60）")
+
+    # audit
+    audit_parser = subparsers.add_parser(
+        "audit",
+        help="在匹配 Dockerfile 的只读 Node 构建环境中审计锁文件（不自动升级或修改锁文件）",
+    )
+    add_output_flags(audit_parser)
+    audit_sub = audit_parser.add_subparsers(dest="audit_action", metavar="<action>")
+
+    aud_rep = audit_sub.add_parser("report", help="执行只读审计并保存带时间与锁文件摘要的报告")
+    add_output_flags(aud_rep)
+    aud_rep.add_argument("-o", "--output", default=None, help="可选：自定义报告输出文件路径")
+
+    aud_diff = audit_sub.add_parser(
+        "diff", help="对比两份已保存的审计报告（新增/已解决/严重度变化）"
+    )
+    add_output_flags(aud_diff)
+    aud_diff.add_argument(
+        "--from", dest="from_report", default=None, help="基线报告路径（默认倒数第二份）"
+    )
+    aud_diff.add_argument(
+        "--to", dest="to_report", default=None, help="目标报告路径（默认最新一份）"
+    )
+
+    # server
+    srv_parser = subparsers.add_parser("server", help="只读查看 GCP 运行态及公网域名/HTTPS 验收")
+    add_output_flags(srv_parser)
+    srv_sub = srv_parser.add_subparsers(dest="server_action", metavar="<action>")
+
+    srv_st = srv_sub.add_parser(
+        "status", help="经显式授权读取 GCP 内存、磁盘、Swap 与 Caddy 容器状态"
+    )
+    add_output_flags(srv_st)
+    srv_st.add_argument("--host", default=None, help="GCP 主机（或读 GCP_SSH_HOST）")
+    srv_st.add_argument("--user", default=None, help="SSH 用户名（或读 GCP_SSH_USER）")
+    srv_st.add_argument(
+        "--port", type=int, default=None, help="SSH 端口（默认 22 或 GCP_SSH_PORT）"
+    )
+    srv_st.add_argument(
+        "--authorized", action="store_true", help="确认已获用户授权执行远程只读查询"
+    )
+
+    srv_ver = srv_sub.add_parser(
+        "verify", help="复用 scripts/verify-domain.sh 检查 DNS/80/443/HTTPS 与 RSS"
+    )
+    add_output_flags(srv_ver)
+    srv_ver.add_argument("domain", help="公网小写域名（不含协议与路径）")
+    srv_ver.add_argument("expected_ip", nargs="?", default=None, help="可选：预期 GCP 公网 IPv4")
+
+    # drive
+    drv_parser = subparsers.add_parser(
+        "drive",
+        help="复用 scripts/sync-gdrive.sh 执行素材拉取与备份（默认 --dry-run，保留目标独有文件）",
+    )
+    add_output_flags(drv_parser)
+    drv_sub = drv_parser.add_subparsers(dest="drive_action", metavar="<action>")
+    for dname, dhelp in (
+        ("sync", "映射 sync-gdrive.sh assets，从 Google Drive 增量拉取草稿/素材（默认 --dry-run）"),
+        (
+            "backup",
+            "映射 sync-gdrive.sh backup，向 Google Drive 增量上传异地备份（默认 --dry-run）",
+        ),
+    ):
+        dp = drv_sub.add_parser(dname, help=dhelp)
+        add_output_flags(dp)
+        dp.add_argument(
+            "--dry-run", action="store_true", default=False, help="仅预演变更（默认行为）"
+        )
+        dp.add_argument(
+            "--execute", action="store_true", default=False, help="显式授权执行实际传输"
+        )
+        dp.add_argument("--remote", default=None, help="可选：覆盖 Drive 远程路径")
+        dp.add_argument("--local-dir", default=None, help="可选：覆盖本地目录路径")
+
     return parser
 
 
@@ -758,6 +859,130 @@ def main(argv: Sequence[str] | None = None, *, repo_root: Path | None = None) ->
             as_json=as_json,
             render_text=lambda: format_music_text(result, action=action, verbose=verbose),
         )
+
+    if args.command == "ci":
+        from .ci import ci_logs, ci_status, ci_warnings, ci_watch, format_ci_text
+
+        action = args.ci_action or "status"
+        if action == "status":
+            result = ci_status(
+                root,
+                repo=getattr(args, "repo", None),
+                branch=getattr(args, "branch", None),
+                commit=getattr(args, "commit", None),
+                run_id=getattr(args, "run_id", None),
+                workflow=getattr(args, "workflow", None),
+            )
+        elif action == "watch":
+            result = ci_watch(
+                root,
+                repo=args.repo,
+                branch=args.branch,
+                commit=args.commit,
+                run_id=args.run_id,
+                timeout=float(args.timeout),
+                interval=float(args.interval),
+            )
+        elif action == "warnings":
+            result = ci_warnings(
+                root,
+                repo=args.repo,
+                branch=args.branch,
+                commit=args.commit,
+                run_id=args.run_id,
+            )
+        elif action == "logs":
+            result = ci_logs(
+                root,
+                repo=args.repo,
+                branch=args.branch,
+                commit=args.commit,
+                run_id=args.run_id,
+                failed_only=bool(args.failed_only),
+                tail=int(args.tail),
+            )
+        else:
+            parser.parse_args(["ci", "--help"])
+            return EXIT_OK
+
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_ci_text(result, action=action, verbose=verbose),
+        )
+
+    if args.command == "audit":
+        from .audit import diff_audit_reports, format_audit_text, run_audit
+
+        action = args.audit_action or "run"
+        if action == "run":
+            result = run_audit(root, save_report=False)
+        elif action == "report":
+            result = run_audit(
+                root,
+                save_report=True,
+                output_path=Path(args.output) if args.output else None,
+            )
+        elif action == "diff":
+            result = diff_audit_reports(
+                root,
+                from_report=Path(args.from_report) if args.from_report else None,
+                to_report=Path(args.to_report) if args.to_report else None,
+            )
+        else:
+            parser.parse_args(["audit", "--help"])
+            return EXIT_OK
+
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_audit_text(result, action=action, verbose=verbose),
+        )
+
+    if args.command == "server":
+        from .server import format_server_text, server_status, server_verify
+
+        action = args.server_action
+        if action == "status":
+            result = server_status(
+                host=args.host,
+                user=args.user,
+                port=args.port,
+                authorized=bool(args.authorized),
+            )
+        elif action == "verify":
+            result = server_verify(root, args.domain, expected_ip=args.expected_ip)
+        else:
+            parser.parse_args(["server", "--help"])
+            return EXIT_OK
+
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_server_text(result, action=action, verbose=verbose),
+        )
+
+    if args.command == "drive":
+        from .drive import format_drive_text, run_drive_transfer
+
+        action = args.drive_action
+        if action in {"sync", "backup"}:
+            mode = "assets" if action == "sync" else "backup"
+            result = run_drive_transfer(
+                root,
+                mode=mode,
+                dry_run=bool(args.dry_run),
+                execute=bool(args.execute),
+                remote=args.remote,
+                local_dir=args.local_dir,
+            )
+            return _render_and_exit(
+                result,
+                as_json=as_json,
+                render_text=lambda: format_drive_text(result, verbose=verbose),
+            )
+        parser.parse_args(["drive", "--help"])
+        return EXIT_OK
 
     parser.print_help()
     return EXIT_USAGE_OR_PREREQ

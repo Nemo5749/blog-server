@@ -113,6 +113,18 @@ uv run --locked --no-sync playwright install chromium
 ./scripts/blog music add --edition hills --title "曲名" --audio <文件>  # 默认仅预览拟改内容，确认授权后加 --apply --license-confirmed 写入
 ```
 
+### CI、依赖审计、服务器与 Drive 运维（仅限本地开发机）
+
+```sh
+./scripts/blog ci status                             # 汇总最新 CI 构建、部署与 Slack 步骤（Slack 通过不等于已读）
+./scripts/blog ci warnings                           # 汇总作业告警与弃用警告
+./scripts/blog audit report                          # 在与 Dockerfile 匹配的 Node 镜像中只读审计锁文件并保存报告
+./scripts/blog audit diff                            # 对比历史审计报告的新增与已解决项
+./scripts/blog server verify <域名> [GCP公网IP]       # 复用 scripts/verify-domain.sh 验收 DNS/80/443/HTTPS/RSS
+./scripts/blog drive sync --dry-run                  # 预演从 Drive 拉取素材（保留目标独有文件，确认后传 --execute）
+./scripts/blog drive backup --dry-run                # 预演向 Drive 增量备份
+```
+
 ## 3. 新增文章与相对路径规范
 
 每篇文章放在独立的目录中：
