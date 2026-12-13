@@ -125,6 +125,19 @@ uv run --locked --no-sync playwright install chromium
 ./scripts/blog drive backup --dry-run                # 预演向 Drive 增量备份
 ```
 
+### 动画分析与验收（可选 `animation` 依赖组与 FFmpeg）
+
+如需对参考视频抽帧并用 OpenCV 提取轨迹，可按需安装已有 `animation` 依赖组（不影响基础 CLI）：
+
+```sh
+uv sync --locked --group ui --group animation
+./scripts/blog motion extract --input <本地原片> --start 0 --duration 2 --fps 10 --preset soup-pot
+./scripts/blog motion analyze --input assets/design/soup-pot/motion.json
+./scripts/blog motion compare --reference assets/design/soup-pot/motion.json --candidate assets/design/soup-pot/playback.json
+```
+
+原始视频和逐帧结果保存在 Git 之外的 `../blog-reports/<run-id>/`，分析与对比均不自动修改线上动画。
+
 ## 3. 新增文章与相对路径规范
 
 每篇文章放在独立的目录中：

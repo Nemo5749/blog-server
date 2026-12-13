@@ -34,7 +34,7 @@ from .status import collect_status, format_status_text
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="blog",
-        description="小组博客本地开发与运维 CLI（T1–T6：状态、预览、截图/交互、存档/对比、检查/素材、文章/音乐与运维）",
+        description="小组博客本地开发与运维 CLI（状态、预览、截图/交互、存档/对比、检查/素材、文章/音乐、运维与动画分析）",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     add_output_flags(parser)
@@ -536,6 +536,87 @@ def _build_parser() -> argparse.ArgumentParser:
         dp.add_argument("--remote", default=None, help="可选：覆盖 Drive 远程路径")
         dp.add_argument("--local-dir", default=None, help="可选：覆盖本地目录路径")
 
+    # motion (T7: lazy-loaded FFmpeg / OpenCV)
+    mot_parser = subparsers.add_parser(
+        "motion",
+        help="动画抽帧、轨迹分析与关键帧/抖动对比（复用 FFmpeg、OpenCV 与 soup-pot 轨迹资料）",
+    )
+    add_output_flags(mot_parser)
+    mot_sub = mot_parser.add_subparsers(dest="motion_action", metavar="<action>")
+
+    m_ext = mot_sub.add_parser(
+        "extract", help="按时间范围抽帧并记录帧率、时间戳、分辨率与源文件摘要"
+    )
+    add_output_flags(m_ext)
+    m_ext.add_argument(
+        "-i",
+        "--input",
+        required=True,
+        dest="input_video",
+        help="原始视频文件路径（保存在 Git 之外）",
+    )
+    m_ext.add_argument("--start", type=float, default=0.0, help="起始时间（秒，默认 0）")
+    m_ext.add_argument("--end", type=float, default=None, help="结束时间（秒，与 --duration 互斥）")
+    m_ext.add_argument("--duration", type=float, default=None, help="抽取时长（秒，与 --end 互斥）")
+    m_ext.add_argument("--fps", type=float, default=None, help="输出帧率（默认沿用原片帧率）")
+    m_ext.add_argument("--crop", default=None, help="可选裁剪区域 x,y,w,h")
+    m_ext.add_argument(
+        "--preset",
+        choices=["soup-pot"],
+        default=None,
+        help="可选预设（soup-pot 复用 timeline.json 裁剪框）",
+    )
+    m_ext.add_argument(
+        "-o", "--output-dir", default=None, help="输出目录（默认 ../blog-reports/<run-id>/）"
+    )
+
+    m_ana = mot_sub.add_parser(
+        "analyze", help="提取或读取轨迹并标注跳点、重复帧、突变与低置信度区间"
+    )
+    add_output_flags(m_ana)
+    m_ana.add_argument(
+        "-i",
+        "--input",
+        default=None,
+        dest="input_path",
+        help="抽帧目录或轨迹 JSON（默认 assets/design/soup-pot/motion.json）",
+    )
+    m_ana.add_argument(
+        "--jump-threshold", type=float, default=25.0, help="跳点步长阈值（px，默认 25）"
+    )
+    m_ana.add_argument(
+        "--accel-threshold", type=float, default=20.0, help="加速度突变阈值（px/frame²，默认 20）"
+    )
+    m_ana.add_argument(
+        "--angle-threshold", type=float, default=15.0, help="角度突变阈值（度，默认 15）"
+    )
+    m_ana.add_argument(
+        "--min-confidence", type=float, default=0.75, help="低置信度告警阈值（默认 0.75）"
+    )
+    m_ana.add_argument(
+        "-o", "--output-dir", default=None, help="报告输出目录（默认 ../blog-reports/<run-id>/）"
+    )
+
+    m_cmp = mot_sub.add_parser(
+        "compare", help="统一时间轴与比例，输出关键帧对照、轨迹差异与疑似抖动位置"
+    )
+    add_output_flags(m_cmp)
+    m_cmp.add_argument(
+        "--reference", default=None, help="参考轨迹 JSON（默认 assets/design/soup-pot/motion.json）"
+    )
+    m_cmp.add_argument(
+        "--candidate",
+        default=None,
+        help="候选轨迹 JSON（默认 assets/design/soup-pot/playback.json）",
+    )
+    m_cmp.add_argument("--samples", type=int, default=100, help="统一时间轴采样点数（默认 100）")
+    m_cmp.add_argument(
+        "--jitter-threshold", type=float, default=8.0, help="疑似抖动阈值（px，默认 8）"
+    )
+    m_cmp.add_argument(
+        "-o", "--output-dir", default=None, help="对比报告目录（默认 ../blog-reports/<run-id>/）"
+    )
+
     return parser
 
 
@@ -983,6 +1064,56 @@ def main(argv: Sequence[str] | None = None, *, repo_root: Path | None = None) ->
             )
         parser.parse_args(["drive", "--help"])
         return EXIT_OK
+
+    if args.command == "motion":
+        from .motion import (
+            analyze_motion,
+            compare_motion,
+            extract_motion_frames,
+            format_motion_text,
+        )
+
+        action = args.motion_action
+        if action == "extract":
+            result = extract_motion_frames(
+                root,
+                input_video=Path(args.input_video),
+                start=float(args.start),
+                end=args.end,
+                duration=args.duration,
+                fps=args.fps,
+                crop=args.crop,
+                preset=args.preset,
+                output_dir=Path(args.output_dir) if args.output_dir else None,
+            )
+        elif action == "analyze":
+            result = analyze_motion(
+                root,
+                input_path=Path(args.input_path) if args.input_path else None,
+                jump_threshold=float(args.jump_threshold),
+                accel_threshold=float(args.accel_threshold),
+                angle_threshold=float(args.angle_threshold),
+                min_confidence=float(args.min_confidence),
+                output_dir=Path(args.output_dir) if args.output_dir else None,
+            )
+        elif action == "compare":
+            result = compare_motion(
+                root,
+                reference=Path(args.reference) if args.reference else None,
+                candidate=Path(args.candidate) if args.candidate else None,
+                samples=int(args.samples),
+                jitter_threshold=float(args.jitter_threshold),
+                output_dir=Path(args.output_dir) if args.output_dir else None,
+            )
+        else:
+            parser.parse_args(["motion", "--help"])
+            return EXIT_OK
+
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_motion_text(result, action=action, verbose=verbose),
+        )
 
     parser.print_help()
     return EXIT_USAGE_OR_PREREQ
