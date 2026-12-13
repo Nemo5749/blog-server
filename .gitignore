@@ -23,6 +23,9 @@ Desktop.ini
 .vscode/
 .worktrees/
 
+# Local AI handoff for the proposed blog CLI
+/docs/BLOG_CLI_PLAN.md
+
 # Astro and local tooling
 node_modules/
 .astro/

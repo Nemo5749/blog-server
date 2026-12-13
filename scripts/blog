@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SCRIPT_REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+
+# Prefer the current Git checkout if it contains this CLI, so multiple clones do not cross-talk.
+REPO_ROOT=$SCRIPT_REPO_ROOT
+if GIT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null); then
+    if [ -f "$GIT_ROOT/tools/blog_cli/__main__.py" ]; then
+        REPO_ROOT=$GIT_ROOT
+    fi
+fi
+
+PYTHONPATH="$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}" exec uv run --locked --project "$REPO_ROOT" python -m tools.blog_cli "$@"

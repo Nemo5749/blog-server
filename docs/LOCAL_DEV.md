@@ -15,20 +15,35 @@ uv run --locked pre-commit run --all-files
 ```
 
 > 说明：
-> - Python / `uv` 仅用于开发机的提交前检查（空白字符、文件结尾换行、YAML/JSON/TOML 校验、合并冲突标记、单文件 1 MiB 上限）。
+> - Python / `uv` 仅用于开发机的提交前检查与本地博客 CLI（`tools/blog_cli`），无需在宿主机安装 Node.js。
 > - 若在 macOS 的 `zsh` 中习惯直接粘贴带 `#` 注释的命令，可执行 `echo 'setopt interactivecomments' >> ~/.zshrc && source ~/.zshrc`。
 
-## 2. 本地 Docker 单博客展示验证
+## 2. 本地博客 CLI 与 Docker 预览
 
-在仓库根目录运行：
+新克隆完成 `uv sync --locked` 后，可直接在仓库根目录调用模块入口或轻量包装脚本 `./scripts/blog`：
 
 ```sh
-./scripts/test-local.sh
+uv run --locked python -m tools.blog_cli --help
+./scripts/blog status
+./scripts/blog status --json
+./scripts/blog preview
+./scripts/blog preview stats
+./scripts/blog preview logs --brief
+./scripts/blog preview restart
+./scripts/blog preview stop
 ```
 
-脚本会使用多阶段 `Dockerfile`（`node:24-alpine` 编译静态站点 → `caddy:alpine` 提供服务）构建 `team-blog:local` 镜像，启动 `team-blog-local` 容器并等待健康检查通过。
+- `./scripts/blog preview` 内部复用 `./scripts/test-local.sh`，使用多阶段 `Dockerfile`（`node:24-alpine` 编译静态站点 → `caddy:alpine` 提供服务）构建 `team-blog:local` 镜像并启动 `team-blog-local` 容器，启动后会自动校验首页、实际存在的文章、标签页、关于页、RSS 的 XML 与站点地址、关键图片及静态文件。
+- 也可以继续直接运行现有脚本 `./scripts/test-local.sh`。
+- 只操作目标容器 `team-blog-local`，不干扰 8081 等其他本地容器；若 8080 端口被占用会直接报错退出。
+- 如需在终端直接输入 `blog`（可选），请先确认当前 PATH 中没有同名命令（`command -v blog`），再按需添加到用户目录；`./scripts/blog` 会自动按当前 Git 根目录定位工程，避免多份克隆串用：
 
-验收地址与常用命令：
+```sh
+# 仅在未占用 `blog` 命令名时可选配置
+command -v blog || ln -s "$PWD/scripts/blog" ~/.local/bin/blog
+```
+
+修改文章或样式后，重新执行 `./scripts/blog preview`（或 `./scripts/test-local.sh`）即可重建并刷新 `http://127.0.0.1:8080/`。手动排错时也可直接使用原生命令：
 
 ```sh
 curl -fsS -o /dev/null -w '首页 HTTP %{http_code}\n' http://localhost:8080/
@@ -37,8 +52,6 @@ docker stats --no-stream team-blog-local
 docker logs team-blog-local
 docker stop team-blog-local
 ```
-
-修改文章或样式后，重新执行 `./scripts/test-local.sh` 即可重建并刷新 `http://localhost:8080/`。
 
 ## 3. 新增文章与相对路径规范
 
