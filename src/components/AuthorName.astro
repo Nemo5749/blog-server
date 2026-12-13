@@ -1,0 +1,12 @@
+---
+import { siteProfile } from '../lib/site';
+
+interface Props {
+    name?: string;
+}
+
+const { name = siteProfile.authorName } = Astro.props;
+---
+{name === siteProfile.authorName
+    ? <a class="author-name" href="/about/" title={`关于 ${name}`}>{name}</a>
+    : <span>{name}</span>}

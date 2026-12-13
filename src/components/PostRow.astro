@@ -1,4 +1,5 @@
 ---
+import AuthorName from './AuthorName.astro';
 import { formatDate, tagSlug, type EnrichedPost } from '../lib/posts';
 
 interface Props {
@@ -9,17 +10,18 @@ const { post } = Astro.props;
 const { id, data, readingMinutes } = post;
 const href = `/posts/${id}/`;
 ---
-<li class:list={['post-row', { illustrated: Astro.slots.has('default') }]}>
+<li class="post-row">
     <div class="post-date">
         <time datetime={data.published.toISOString()}>{formatDate(data.published)}</time>
-        <span>·　约 {readingMinutes} 分钟</span>
+        <span>·</span><span>约 {readingMinutes} 分钟</span>
+        <span>·</span><AuthorName name={data.author} />
     </div>
     <h2><a href={href}>{data.title}</a></h2>
     <p>{data.description}</p>
-    <div class="byline">
-        <span>{data.author}</span>
-        {data.tags.map((tag) => <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>)}
+    <div class="post-actions">
+        <div class="post-tags">
+            {data.tags.map(tag => <a href={`/tags/${tagSlug(tag)}/`}># {tag}</a>)}
+        </div>
+        <a class="read" href={href} aria-label={`阅读全文，${data.title}`}>阅读全文　→</a>
     </div>
-    <slot />
-    <a class="read" href={href} aria-label={`阅读全文，${data.title}`}>阅读全文 →</a>
 </li>

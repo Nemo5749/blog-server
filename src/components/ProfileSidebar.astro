@@ -1,4 +1,5 @@
 ---
+import AuthorName from './AuthorName.astro';
 import AvatarSlot from './AvatarSlot.astro';
 import { getAllTags, getSortedPosts } from '../lib/posts';
 import { siteProfile } from '../lib/site';
@@ -7,24 +8,19 @@ const posts = await getSortedPosts();
 const tags = getAllTags(posts);
 ---
 <aside class="profile" aria-label="作者资料">
-    <a class="profile-photo" href="/about/"><AvatarSlot /></a>
+    <AvatarSlot />
     <div class="identity">
-        <a href="/about/">{siteProfile.authorName}</a>
+        <AuthorName />
         <small>{siteProfile.handle}<span>　·　{siteProfile.role}</span></small>
     </div>
     <p>{siteProfile.tagline}</p>
     <div class="profile-links">
-        <div class="counts">
-            <a href="/posts/">文章 {posts.length}</a>
-            <a href="/tags/">标签 {tags.length}</a>
-        </div>
-        <a href="/about/">个人档案</a>
+        <a href="/posts/">文章 {posts.length}</a>
+        <a href="/tags/">标签 {tags.length}</a>
         {siteProfile.links.map(({ label, href, external }) => (
             <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>
                 {label}{external && ' ↗'}
             </a>
         ))}
-        <a href="/rss.xml">RSS</a>
     </div>
-    <div class="branch" aria-hidden="true"></div>
 </aside>

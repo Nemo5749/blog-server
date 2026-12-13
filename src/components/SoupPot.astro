@@ -1,152 +1,94 @@
 ---
 import artwork from '../../assets/design/soup-pot/source.svg?raw';
 ---
-<!-- Keep a single SVG per page. All three controls are native sibling buttons. -->
-<div class="soup-pot" role="group" aria-label="一锅热汤">
-    <button type="button" class="soup-toggle" disabled aria-label="铸铁汤锅与长柄木勺" set:html={artwork}></button>
-    <button type="button" class="soup-serve" hidden aria-label="盛汤" title="盛汤"></button>
-    <button type="button" class="soup-taste" hidden aria-label="品尝热汤" title="品尝热汤"></button>
-    <span class="soup-note" role="status" aria-atomic="true"></span>
-</div>
+<section class="soup-pot" aria-label="一碗热汤">
+    <div class="soup-art" aria-hidden="true" set:html={artwork}></div>
+    <div>
+        <h2>一碗热汤</h2>
+        <p role="status" aria-atomic="true">歇一会儿吧。</p>
+        <button type="button" hidden>盛一碗</button>
+    </div>
+</section>
 
 <script>
     function setupPot(pot: HTMLElement) {
         const svg = pot.querySelector('svg')!;
-        const toggle = pot.querySelector<HTMLButtonElement>('.soup-toggle')!;
-        const serve = pot.querySelector<HTMLButtonElement>('.soup-serve')!;
-        const taste = pot.querySelector<HTMLButtonElement>('.soup-taste')!;
-        const note = pot.querySelector<HTMLElement>('.soup-note')!;
+        const action = pot.querySelector('button')!;
+        const note = pot.querySelector('[role="status"]')!;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
         const emptyFrame = 130, stirFrame = 152, fullFrame = 383;
-        let paused = false;
-        try { paused = sessionStorage.getItem('soup-paused') === 'true'; } catch {}
-        let autoplay = !reduced.matches && !paused;
+        const copy = {
+            idle: ['盛一碗', '歇一会儿吧。'],
+            serving: ['暂停', '慢慢盛，别烫着。'],
+            paused: ['继续盛汤', '歇一歇再继续。'],
+            ready: ['尝一口', '盛好了，趁热喝。'],
+            done: ['再来一碗', '暖和多了。'],
+        };
+        let state: keyof typeof copy = 'idle';
         let visible = false;
         let loading = false;
         let staticOnly = false;
         let player: ReturnType<typeof import('../lib/soup-motion').startMotion> | undefined;
 
-        let state: 'idle' | 'serving' | 'ready' = 'idle';
-        let servingPaused = false;
-        let noteTimer: number;
-        function hint(text: string, temporary = false) {
-            clearTimeout(noteTimer);
-            note.textContent = text;
-            if (temporary) noteTimer = window.setTimeout(() => { note.textContent = ''; }, 2400);
+        function sync() {
+            if (state === 'serving' && visible && !document.hidden) player?.play();
+            else player?.pause();
         }
 
-        function finishServing() {
-            state = 'ready';
-            player?.seek(fullFrame);
-            pot.dataset.full = 'true';
-            hint('点碗品尝');
+        function show(next: keyof typeof copy) {
+            state = next;
+            pot.dataset.state = state;
+            const [label, message] = copy[state];
+            action.textContent = label;
+            note.textContent = message;
+            if (state === 'ready') player?.seek(fullFrame);
+            if (state === 'done') player?.seek(emptyFrame);
             sync();
         }
 
-        async function loadPlayer() {
+        async function serve() {
+            if (reduced.matches || staticOnly) {
+                show('ready');
+                return;
+            }
+            if (player) player.seek(stirFrame);
+            show('serving');
+            if (player || loading) return;
             loading = true;
             try {
                 const { startMotion } = await import('../lib/soup-motion');
                 player = startMotion(svg, (frame: number) => {
-                    // Stop on the settled pose, even if the browser skipped frames.
-                    if (state === 'serving' && frame >= fullFrame) finishServing();
+                    if (state === 'serving' && frame >= fullFrame) show('ready');
                 });
-                if (state === 'serving') player.seek(stirFrame);
-                if (state === 'ready') player.seek(fullFrame);
+                player.seek(state === 'ready' ? fullFrame : state === 'done' ? emptyFrame : stirFrame);
+                sync();
             } catch {
                 staticOnly = true;
-                if (state === 'serving') finishServing();
+                if (state === 'serving' || state === 'paused') show('ready');
             } finally {
                 loading = false;
             }
-            sync();
         }
 
-        function sync() {
-            const playing = state === 'serving' ? !servingPaused : autoplay;
-            const label = playing ? '暂停汤锅动画' : '播放汤锅动画';
-            toggle.disabled = staticOnly || state === 'ready';
-            toggle.setAttribute('aria-label', toggle.disabled ? '铸铁汤锅与长柄木勺' : label);
-            toggle.title = toggle.disabled ? '' : label;
-            if (!visible || document.hidden || toggle.disabled || (!playing && reduced.matches)) {
-                player?.pause();
-            } else if (player) {
-                if (playing) player.play();
-                else player.pause();
-            } else if (!loading) {
-                loadPlayer();
+        action.hidden = false;
+        action.addEventListener('click', () => {
+            switch (state) {
+                case 'serving': show('paused'); break;
+                case 'paused': show('serving'); break;
+                case 'ready': show('done'); break;
+                default: serve();
             }
-        }
-
-        serve.hidden = taste.hidden = false;
-        serve.addEventListener('click', () => {
-            if (state !== 'idle') return;
-            if (reduced.matches || staticOnly) {
-                finishServing();
-                return;
-            }
-            state = 'serving';
-            servingPaused = false;
-            hint('正在盛汤…');
-            player?.seek(stirFrame);
-            sync();
-        });
-        taste.addEventListener('click', () => {
-            if (state === 'serving') return;
-            // The ordinary loop also has a short interval with a full bowl.
-            const frame = player?.frame ?? 0;
-            if (state !== 'ready' && (frame < 298 || frame >= 411)) {
-                hint('点＋盛汤', true);
-                return;
-            }
-            state = 'idle';
-            delete pot.dataset.full;
-            player?.seek(emptyFrame);
-            hint('暖暖的', true);
-            sync();
-        });
-        toggle.addEventListener('click', () => {
-            if (state === 'serving') {
-                servingPaused = !servingPaused;
-                hint(servingPaused ? '已暂停' : '正在盛汤…');
-            } else {
-                autoplay = !autoplay;
-                paused = !autoplay;
-                try { sessionStorage.setItem('soup-paused', String(paused)); } catch {}
-            }
-            sync();
         });
         reduced.addEventListener('change', () => {
-            autoplay = !reduced.matches && !paused;
-            if (reduced.matches && state === 'serving') finishServing();
-            else sync();
+            if (reduced.matches && (state === 'serving' || state === 'paused')) show('ready');
         });
-        let introduced = false;
         new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
-            if (visible && !introduced) {
-                introduced = true;
-                if (state === 'idle') hint('点＋盛汤', true);
-            }
             sync();
         }).observe(pot);
         document.addEventListener('visibilitychange', sync);
-        window.addEventListener('pagehide', () => {
-            player?.pause();
-            try {
-                if (player) sessionStorage.setItem('soup-frame', String(state === 'idle' ? player.frame : emptyFrame));
-            } catch {}
-        });
-        window.addEventListener('pageshow', event => {
-            if (event.persisted && state === 'idle') {
-                try {
-                    paused = sessionStorage.getItem('soup-paused') === 'true';
-                    autoplay = !reduced.matches && !paused;
-                    player?.seek(Number(sessionStorage.getItem('soup-frame')) || 0);
-                } catch {}
-            }
-            sync();
-        });
+        window.addEventListener('pagehide', () => player?.pause());
+        window.addEventListener('pageshow', sync);
     }
 
     const pot = document.querySelector<HTMLElement>('.soup-pot');

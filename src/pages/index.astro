@@ -9,14 +9,16 @@ const allPosts = await getSortedPosts();
 const [latest, ...others] = allPosts.slice(0, 8);
 ---
 <BaseLayout description={siteProfile.tagline} showSidebar>
-    <section>
+    <SoupPot slot="below-profile" />
+    <section class="recent">
         <div class="section-heading">
             <h1 class="page-title">最新文章</h1>
-            <a href="/posts/"><span class="hidden sm:inline">查看</span>全部归档 ({allPosts.length}) →</a>
+            <a href="/posts/">全部归档<span class="hidden sm:inline"> ({allPosts.length})</span> →</a>
         </div>
-        <ul>
-            {latest && <PostRow post={latest}><SoupPot /></PostRow>}
-            {others.map(post => <PostRow {post} />)}
-        </ul>
+        {latest && <ul><PostRow post={latest} /></ul>}
+        {others.length > 0 && (
+            <ul class="other-posts">{others.map(post => <PostRow {post} />)}</ul>
+        )}
+        <div class="branch" aria-hidden="true"><span></span></div>
     </section>
 </BaseLayout>
