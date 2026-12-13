@@ -4,7 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SoupPot from '../../components/SoupPot.astro';
 import AuthorName from '../../components/AuthorName.astro';
 import AuthorCard from '../../components/AuthorCard.astro';
-import { formatDate, getSortedPosts, tagSlug, type EnrichedPost } from '../../lib/posts';
+import PostTags from '../../components/PostTags.astro';
+import { formatDate, getSortedPosts, type EnrichedPost } from '../../lib/posts';
 
 export async function getStaticPaths() {
     const posts = await getSortedPosts();
@@ -24,10 +25,32 @@ interface Props {
     olderPost: EnrichedPost | null;
 }
 
+interface TocItem {
+    slug: string;
+    text: string;
+}
+
+interface TocSection extends TocItem {
+    children: TocItem[];
+}
+
 const { post, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post.entry);
 const { title, description, published, updated, author, tags } = post.data;
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const tocSections: TocSection[] = [];
+for (const h of headings) {
+    if (h.depth === 2) {
+        tocSections.push({ slug: h.slug, text: h.text, children: [] });
+    } else if (h.depth === 3) {
+        const parent = tocSections.at(-1);
+        if (parent) {
+            parent.children.push({ slug: h.slug, text: h.text });
+        } else {
+            tocSections.push({ slug: h.slug, text: h.text, children: [] });
+        }
+    }
+}
 ---
 <BaseLayout {title} {description}>
     <article class="post">
@@ -40,22 +63,40 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
                     {updated && <time datetime={updated.toISOString()}>更新于 {formatDate(updated)}</time>}
                     <span>· 约 {post.readingMinutes} 分钟</span>
                     <span>· <AuthorName name={author} /></span>
-                    {tags.length > 0 && (
-                        <div class="post-tags">
-                            {tags.map(tag => <a href={`/tags/${tagSlug(tag)}/`}># {tag}</a>)}
-                        </div>
-                    )}
+                    <PostTags tags={tags} />
                 </div>
             </header>
             <div class="reading-side">
-                {tocHeadings.length > 0 && (
+                {tocSections.length > 0 && (
                     <aside class="toc" aria-label="文章目录">
                         <details open>
                             <summary>本篇目录</summary>
                             <ul class="toc-list">
-                                {tocHeadings.map(h => (
-                                    <li class={h.depth === 3 ? 'toc-depth-3' : ''}>
-                                        <a href={`#${h.slug}`}>{h.text}</a>
+                                {tocSections.map((section) => (
+                                    <li class="toc-section" data-toc-section>
+                                        <div class="toc-row">
+                                            {section.children.length > 0 ? (
+                                                <button
+                                                    type="button"
+                                                    class="toc-toggle"
+                                                    aria-expanded="false"
+                                                    aria-label={`展开「${section.text}」的小节`}
+                                                    data-toc-toggle
+                                                >&gt;</button>
+                                            ) : (
+                                                <span class="toc-spacer" aria-hidden="true"></span>
+                                            )}
+                                            <a class="toc-link" href={`#${section.slug}`}>{section.text}</a>
+                                        </div>
+                                        {section.children.length > 0 && (
+                                            <ul class="toc-children" hidden data-toc-children>
+                                                {section.children.map((sub) => (
+                                                    <li class="toc-depth-3">
+                                                        <a href={`#${sub.slug}`}>{sub.text}</a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
@@ -78,49 +119,90 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     </article>
 
     <script is:inline>
-        const toc = document.querySelector('.toc details');
-        if (toc) {
-            const narrow = matchMedia('(max-width: 930px)');
-            toc.open = !narrow.matches;
-            narrow.addEventListener('change', () => { toc.open = !narrow.matches; });
-            const links = [...toc.querySelectorAll('a')];
-            const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
-            let active = -1;
-            function markSection() {
-                if (!toc.open) return;
-                const current = headings.findLastIndex(h => h && h.getBoundingClientRect().top <= 100);
-                if (current === active) return;
-                links[active]?.removeAttribute('aria-current');
-                links[current]?.setAttribute('aria-current', 'location');
-                active = current;
-            }
-            toc.addEventListener('toggle', markSection);
-            markSection();
-            document.addEventListener('scroll', markSection, { passive: true });
-        }
+        (() => {
+            function initPostEnhancements() {
+                window.__postPageAbort?.abort();
+                const ac = new AbortController();
+                window.__postPageAbort = ac;
+                const { signal } = ac;
 
-        for (const pre of document.querySelectorAll('.article-body pre')) {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'code-block';
-            pre.parentNode?.insertBefore(wrapper, pre);
-            wrapper.appendChild(pre);
+                const toc = document.querySelector('.toc details');
+                if (toc) {
+                    const narrow = matchMedia('(max-width: 930px)');
+                    toc.open = !narrow.matches;
+                    narrow.addEventListener('change', () => { toc.open = !narrow.matches; }, { signal });
 
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'copy-code-btn';
-            button.textContent = '复制';
-            button.addEventListener('click', async () => {
-                const text = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
-                try {
-                    await navigator.clipboard.writeText(text);
-                    button.textContent = '已复制';
-                    setTimeout(() => { button.textContent = '复制'; }, 1800);
-                } catch {
-                    button.textContent = '复制失败';
-                    setTimeout(() => { button.textContent = '复制'; }, 1800);
+                    for (const btn of toc.querySelectorAll('[data-toc-toggle]')) {
+                        btn.addEventListener('click', () => {
+                            const section = btn.closest('[data-toc-section]');
+                            const list = section?.querySelector('[data-toc-children]');
+                            if (!list) return;
+                            const expanded = btn.getAttribute('aria-expanded') === 'true';
+                            btn.setAttribute('aria-expanded', String(!expanded));
+                            list.hidden = expanded;
+                            markSection();
+                        }, { signal });
+                    }
+
+                    const links = [...toc.querySelectorAll('a')];
+                    const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+                    let activeLink = null;
+
+                    function resolveVisibleLink(link) {
+                        if (!link) return null;
+                        const hiddenGroup = link.closest('[data-toc-children][hidden]');
+                        if (hiddenGroup) {
+                            return hiddenGroup.closest('[data-toc-section]')?.querySelector('.toc-link') ?? link;
+                        }
+                        return link;
+                    }
+
+                    function markSection() {
+                        if (!toc.open) return;
+                        const current = headings.findLastIndex(h => h && h.getBoundingClientRect().top <= 136);
+                        const target = resolveVisibleLink(links[current]);
+                        if (target === activeLink) return;
+                        activeLink?.removeAttribute('aria-current');
+                        target?.setAttribute('aria-current', 'location');
+                        activeLink = target;
+                    }
+
+                    toc.addEventListener('toggle', markSection, { signal });
+                    markSection();
+                    document.addEventListener('scroll', markSection, { passive: true, signal });
                 }
-            });
-            wrapper.appendChild(button);
-        }
+
+                for (const pre of document.querySelectorAll('.article-body pre')) {
+                    if (pre.closest('.code-block')) continue;
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'code-block';
+                    pre.parentNode?.insertBefore(wrapper, pre);
+                    wrapper.appendChild(pre);
+
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'copy-code-btn';
+                    button.textContent = '复制';
+                    button.addEventListener('click', async () => {
+                        const text = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+                        try {
+                            await navigator.clipboard.writeText(text);
+                            button.textContent = '已复制';
+                            setTimeout(() => { button.textContent = '复制'; }, 1800);
+                        } catch {
+                            button.textContent = '复制失败';
+                            setTimeout(() => { button.textContent = '复制'; }, 1800);
+                        }
+                    }, { signal });
+                    wrapper.appendChild(button);
+                }
+            }
+
+            if (!window.__postPageBound) {
+                window.__postPageBound = true;
+                document.addEventListener('astro:page-load', initPostEnhancements);
+            }
+            initPostEnhancements();
+        })();
     </script>
 </BaseLayout>

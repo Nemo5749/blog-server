@@ -1,0 +1,72 @@
+.radio { min-width: 0; color: var(--ink) }
+.profile-stack .radio {
+    border-radius: 16px; background: var(--paper); border: 1px solid var(--edge);
+}
+.radio .soup-pot { border: none; border-top: 1px solid var(--rule); border-radius: 0 0 15px 15px }
+.deck { padding: 15px 17px 11px }
+html:not(.js) .deck, .floating-player .soup-pot { display: none }
+.transport { display: grid; grid-template-columns: 68px 1fr; column-gap: 16px; align-items: center }
+.record {
+    grid-row: span 2; width: 100%; aspect-ratio: 1; border-radius: 50%; position: relative;
+    background: 70% center / cover url('../../assets/design/soup-pot/scene/day.webp');
+    box-shadow: inset 0 0 0 2px #ffffffb0, 0 0 0 1px var(--rule);
+    animation: vinyl 22s linear infinite paused;
+}
+[data-song="1"] .record { background-image: url('../../assets/design/soup-pot/scene/night.webp') }
+.record::before {
+    content: ""; position: absolute; inset: 42%; border-radius: 50%; background: var(--paper);
+    box-shadow: 0 0 0 3px #38281755;
+}
+.playing .record { animation-play-state: running }
+@keyframes vinyl { to { transform: rotate(360deg) } }
+.song-title { font: bold 19px/30px var(--serif) }
+.keys { display: flex; align-items: center; gap: 5px; margin-left: -6px }
+.keys button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--accent) }
+.keys button:hover { background: var(--wash) }
+.keys [data-action="play"] { color: var(--on-solid); background: var(--solid) }
+.keys [data-action="play"]:hover { background: var(--hover) }
+.keys [data-action="list"] { margin-left: auto }
+.radio.playing [data-action="play"] path:first-child, .radio:not(.playing) [data-action="play"] path:last-child { display: none }
+.seek { display: flex; gap: 9px; align-items: center; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); margin: 7px auto 4px }
+.seek input {
+    cursor: pointer; appearance: none; min-width: 0; flex: 1; height: 22px;
+    background: linear-gradient(to right, var(--accent) var(--played, 0%), var(--rule) 0) center / 100% 3px no-repeat;
+}
+.seek input::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--accent) }
+.seek input::-moz-range-thumb { width: 11px; height: 11px; border: 0; background: var(--accent) }
+.verse { display: flex; gap: 10px; align-items: center; justify-content: center; font: 14px/30px var(--serif); color: var(--muted); overflow: hidden }
+.meter { display: none; gap: 2px; align-items: center }
+.playing .meter { display: flex }
+.meter i { background: var(--accent); height: 18px; width: 2px; border-radius: 3px; transform: scaleY(.3) }
+.drawer, .floating-player .deck {
+    position: fixed; inset: auto max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) auto;
+    margin: 0; background: var(--glass-reader); backdrop-filter: blur(22px); color: var(--ink);
+    box-shadow: 0 6px 28px #1728191a; border: 1px solid var(--edge);
+}
+.floating-player .deck { padding: 5px 9px; z-index: 5; border-radius: 40px }
+.floating-player .deck :is(.song-title, .seek, .verse, [data-action="previous"], [data-action="next"]) { display: none }
+.floating-player .deck .transport { display: flex; gap: 8px }
+.floating-player .deck .record { width: 32px }
+.floating-player .deck .keys { margin: 0; gap: 1px }
+.drawer { width: min(350px, 100vw - 32px); max-height: calc(100dvh - 36px); border-radius: 18px; padding: 18px; overflow-y: auto; overscroll-behavior: contain }
+.drawer h2 { margin-bottom: 14px; font-size: 19px }
+.drawer [data-action="close"] { position: absolute; right: 12px; top: 14px }
+.playlist { border-block: 1px solid var(--rule); padding-block: 8px }
+.playlist button, .lyrics button { display: block; width: 100%; padding: 7px 9px; border-radius: 7px; color: var(--muted); font-size: 14px }
+.playlist button { text-align: left }
+.playlist span { float: right; font-variant-numeric: tabular-nums }
+.playlist [aria-current="true"], .playlist button:hover, .lyrics button:hover { color: var(--accent); background: var(--tint) }
+.lyrics { position: relative; height: min(196px, 32dvh); overflow-y: auto; margin-top: 10px; scrollbar-width: thin; overscroll-behavior: contain }
+.lyrics [aria-current] { font-weight: 700; color: var(--accent); font-size: 16px }
+@media (max-width: 930px) {
+    .profile-stack .radio { display: grid; grid-template-columns: 1fr 1fr }
+    .radio .soup-pot { border-top: none; border-left: 1px solid var(--rule); border-radius: 0 15px 15px 0 }
+}
+@media (max-width: 620px) {
+    .profile-stack .radio { display: block }
+    .radio .soup-pot { border-left: none; border-top: 1px solid var(--rule); border-radius: 0 0 15px 15px }
+}
+@media (prefers-reduced-motion: reduce) {
+    .record { animation: none }
+    .playing .meter { display: none }
+}

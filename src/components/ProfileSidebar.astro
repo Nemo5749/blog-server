@@ -15,8 +15,8 @@ const tags = getAllTags(posts);
     </div>
     <p>{siteProfile.tagline}</p>
     <div class="profile-links">
-        <a href="/posts/">文章 {posts.length}</a>
-        <a href="/tags/">标签 {tags.length}</a>
+        <a href="/posts/"><span>文章</span> <b>{posts.length}</b></a>
+        <a href="/tags/"><span>标签</span> <b>{tags.length}</b></a>
         {siteProfile.links.map(({ label, href, external }) => (
             <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>
                 {label}{external && ' ↗'}

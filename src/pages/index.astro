@@ -1,24 +1,4 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PostRow from '../components/PostRow.astro';
-import SoupPot from '../components/SoupPot.astro';
-import { getSortedPosts } from '../lib/posts';
-import { siteProfile } from '../lib/site';
-
-const allPosts = await getSortedPosts();
-const [latest, ...others] = allPosts.slice(0, 8);
+import Home from '../components/Home.astro';
 ---
-<BaseLayout description={siteProfile.tagline} showSidebar>
-    <SoupPot slot="below-profile" />
-    <section class="recent">
-        <div class="section-heading">
-            <h1 class="page-title">最新文章</h1>
-            <a href="/posts/">全部归档<span class="hidden sm:inline"> ({allPosts.length})</span> →</a>
-        </div>
-        {latest && <ul><PostRow post={latest} /></ul>}
-        {others.length > 0 && (
-            <ul class="other-posts">{others.map(post => <PostRow {post} />)}</ul>
-        )}
-        <div class="branch" aria-hidden="true"><span></span></div>
-    </section>
-</BaseLayout>
+<Home />

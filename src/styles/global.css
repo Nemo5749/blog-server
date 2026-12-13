@@ -21,6 +21,8 @@
     --honey: #f7e5bd;
     --brown: #744818;
     --focus: #a96827;
+    --glass-reader: color-mix(in srgb, var(--paper) 88%, transparent);
+    --masthead-h: 84px;
     --serif: Georgia, "Songti SC", "Noto Serif SC", "SimSun", serif;
 }
 :root[data-theme="dark"] {
@@ -71,21 +73,28 @@ main { flex: 1; padding-block: 36px 48px }
 }
 
 /* Navigation and controls */
-.masthead { background: var(--paper); border-bottom: 1px solid var(--rule) }
+.masthead {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--glass-reader);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--rule);
+}
 .masthead-inner, .brand, #navigation, .site-footer, .section-heading, .page-title,
-.profile-links, .post-date, .byline, .post-tags, .author-card, .post-actions {
+.profile-links, .post-date, .byline, .post-tags, .author-card {
     display: flex;
     align-items: center;
 }
 .masthead-inner { min-height: 83px; gap: 24px }
 .brand { font: bold 29px var(--serif); gap: 15px; color: inherit; margin-right: auto }
-.portrait { border-radius: 50%; aspect-ratio: 1; height: auto; object-fit: cover; background: white; border: 1px solid var(--border) }
+.portrait { border-radius: 14px; aspect-ratio: 1; height: auto; object-fit: cover; background: white; border: 3px solid #fffdf6eb; box-shadow: 0 0 0 1px var(--rule) }
 .portrait-sm { width: 46px }
 .portrait-hero { width: 114px; margin-inline: auto }
 .portrait-card { width: 72px; flex-shrink: 0 }
 #navigation { gap: 11px; font-size: 17px }
 #navigation a, #theme-toggle, #menu-toggle, .btn-link, .profile-links a, .post-tags a,
-.section-heading a, .read, .soup-pot button {
+.section-heading a, .soup-pot button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -109,16 +118,14 @@ main { flex: 1; padding-block: 36px 48px }
     background: var(--tint);
     border-color: var(--accent);
 }
-.post-tags { flex-wrap: wrap; gap: 8px 12px }
-.post-tags a { background: var(--tint); border-color: var(--edge); border-radius: 5px; min-height: 34px; font-size: 15px; padding: 3px 14px }
-.soup-pot button { width: 100%; background: var(--honey); border-color: var(--gold); color: var(--brown); padding-inline: 6px }
+.soup-pot button { width: 100%; min-height: 36px; font-size: 14px; background: var(--honey); border-color: var(--gold); color: var(--brown); padding-inline: 6px }
 .soup-pot button[hidden] { display: none }
 .soup-pot button:hover { border-color: var(--brown); background: color-mix(in srgb, var(--honey), var(--gold) 18%) }
-.read, .soup-pot[data-state="ready"] button, .btn-link-primary {
+.soup-pot[data-state="ready"] button, .btn-link-primary {
     background: var(--solid); border-color: var(--solid); color: var(--on-solid);
 }
-.read:hover, .soup-pot[data-state="ready"] button:hover, .btn-link-primary:hover { background: var(--hover) }
-.read:active, .soup-pot[data-state="ready"] button:active { background: var(--pressed) }
+.soup-pot[data-state="ready"] button:hover, .btn-link-primary:hover { background: var(--hover) }
+.soup-pot[data-state="ready"] button:active { background: var(--pressed) }
 :where(a, button):active { filter: brightness(.92) }
 .village {
     height: clamp(162px,19.86vw,350px);
@@ -156,14 +163,23 @@ main { flex: 1; padding-block: 36px 48px }
 .section-heading > :last-child:not(.page-title) { order: 2 }
 .section-heading a { display: block; line-height: 30px }
 .page-title { gap: 10px; font-size: clamp(24px,2.3vw,33px); line-height: 54px }
-.post-row { padding: 26px 34px 24px }
+.post-row { position: relative; padding: 17px 24px 19px }
+.post-row:hover { border-color: var(--border) }
+.post-row h2 { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; margin: 6px 0 10px }
+.post-row h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px }
+.post-row :is(.post-tags a, .author-name) { position: relative; z-index: 1 }
+.post-tags { flex-wrap: wrap; gap: 6px }
+.post-tags a {
+    min-height: 24px; padding: 1px 8px; border-radius: 6px; gap: 5px; font-size: 12px;
+    color: var(--accent); background: var(--tint); border-color: transparent;
+}
+.post-tags a:nth-child(2) { color: var(--brown); background: var(--honey) }
+.post-tags a:nth-child(3) { color: #385d74; background: #e1edf1 }
+[data-theme="dark"] .post-tags a:nth-child(3) { color: #bee1f6; background: #284555 }
+.post-tags a:hover { border-color: currentColor }
 .post-row + .post-row, .other-posts { margin-top: 20px }
-.post-date, .byline { gap: 5px 16px; flex-wrap: wrap; color: var(--muted); font-size: 15px }
-.post-row h2 { font-size: clamp(25px,2.45vw,35px); line-height: 1.48; margin: 16px 0 21px; max-width: 19em }
+.post-date, .byline { gap: 5px 11px; flex-wrap: wrap; color: var(--muted); font-size: 13px }
 .post-row h2 a { color: inherit }
-.post-row p { color: var(--muted); font-size: 18px; line-height: 1.8 }
-.post-actions { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); justify-content: space-between; gap: 16px }
-.read { min-width: 170px; min-height: 50px; font-size: 17px }
 .archive-year { font-size: 24px; color: var(--accent); margin-bottom: 12px }
 .tag-entry { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px }
 .about-body { padding: 32px }
@@ -171,19 +187,19 @@ main { flex: 1; padding-block: 36px 48px }
 /* The artwork has no hidden click targets. Keep the ladle's travel inside the card. */
 .soup-pot {
     display: grid;
-    grid-template-columns: 44% 1fr;
+    grid-template-columns: 38% 1fr;
     align-items: center;
     gap: 7px;
-    min-height: 176px;
+    min-height: 120px;
     padding: 4px 20px 4px 8px;
     color: var(--ink);
     border-color: var(--gold);
     background: var(--pot);
 }
-.soup-art { max-width: 106px; justify-self: center; width: 100%; aspect-ratio: 270 / 420 }
+.soup-art { max-width: 74px; justify-self: center; width: 100%; aspect-ratio: 270 / 420 }
 .soup-art svg { display: block; width: 100%; height: 100% }
-.soup-pot h2 { font-size: 22px; line-height: 1.5 }
-.soup-pot p { font-size: 15px; color: var(--muted); margin: 6px 0 19px }
+.soup-pot h2 { font-size: 18px; line-height: 1.5 }
+.soup-pot p { font-size: 15px; color: var(--muted); margin: 0 0 6px }
 .soup-pot[data-state="ready"] :is(#bowl-liquid, #mug-liquid) { display: inline }
 [data-theme="dark"] #iron-body { fill: #59575a }
 [data-theme="dark"] #ground-shadow { fill: #071119 }
@@ -191,39 +207,59 @@ main { flex: 1; padding-block: 36px 48px }
 [data-theme="dark"] #ladle-outline { fill: #936449 }
 [data-theme="dark"] .soup-pot [stroke="#fffdf8"] { stroke: #f5dec0 }
 
-/* The article header and body share the same paper. */
-.back-link { margin-bottom: 26px }
+/* The landscape is a quiet backdrop, leaving the first screen for reading. */
+body:has(.post)::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: center / cover url('../../assets/design/soup-pot/scene/day.webp'); opacity: .17;
+}
+[data-theme="dark"] body:has(.post)::before {
+    background-image: url('../../assets/design/soup-pot/scene/night.webp'); opacity: .32;
+}
+body:has(.post) :is(main, .site-footer) { position: relative }
+body:has(.post) .site-footer { padding-bottom: 90px }
+.post-header, .reading-column, .author-card, .reading-side .toc {
+    background: var(--glass-reader); backdrop-filter: blur(16px);
+}
+
 .reading-layout {
     --inset: clamp(24px,3vw,44px);
     display: grid;
     grid-template-columns: minmax(0,1fr) clamp(284px,28%,354px);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     column-gap: 28px;
 }
-.post-header, .reading-column { min-width: 0; background: var(--paper); border: 1px solid var(--edge); padding: 32px var(--inset) }
+.post-header, .reading-column { min-width: 0; border: 1px solid var(--edge); padding: 32px var(--inset) }
 .post-header { border-radius: 14px 14px 0 0; border-bottom: none; padding-bottom: 0 }
-.post-header h1 { font-size: clamp(28px,2.6vw,37px); line-height: 1.5 }
-.byline { margin-top: 20px; padding-bottom: 26px; border-bottom: 1px solid var(--rule) }
-.byline .post-tags { width: 100%; margin-top: 14px }
+.post-header h1 { font-size: clamp(25px,2.2vw,32px); line-height: 1.5 }
+.byline { margin-top: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--rule) }
+.byline .post-tags { margin-left: auto }
 .reading-column { border-radius: 0 0 14px 14px; border-top: none }
-.reading-side { grid-area: 1 / 2 / 3 / 3; align-self: start }
-.toc { padding: 16px 14px; overflow: auto }
+.reading-side { grid-area: 1 / 2 / 4 / 3; align-self: start; position: sticky; top: calc(var(--masthead-h) + 20px) }
+.toc { max-height: calc(100dvh - var(--masthead-h) - 116px); padding: 16px 14px; overflow: auto }
 .toc summary { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font: bold 22px/40px var(--serif) }
 .toc summary::after { content: '+'; color: var(--accent) }
 .toc details[open] summary::after { content: '−' }
 .toc-list { padding-top: 14px; border-top: 1px solid var(--rule); margin-top: 12px }
 .toc-list a { display: block; color: var(--ink); padding: 8px 10px; border: 1px solid transparent; border-radius: 7px }
-.toc-depth-3 a { font-size: 14px; padding-left: 28px }
+.toc-row { display: flex; align-items: flex-start; gap: 2px }
+.toc-row .toc-link { flex: 1; min-width: 0 }
+.toc-toggle, .toc-spacer { flex: none; width: 24px; height: 38px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font: 700 13px/1 ui-monospace, monospace }
+.toc-toggle { border: 1px solid transparent; border-radius: 6px; background: transparent; transition: transform .16s ease, color .16s ease, background-color .16s ease, border-color .16s ease }
+.toc-toggle:hover { color: var(--accent); background: var(--tint); border-color: var(--border) }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); color: var(--accent) }
+.toc-children { margin: 2px 0 4px 12px; padding-left: 10px; border-left: 1px dashed var(--rule) }
+.toc-children[hidden] { display: none }
+.toc-depth-3 a { font-size: 14px; padding: 6px 10px; color: var(--muted) }
 .toc-list [aria-current], .toc-list a:hover { color: var(--accent); background: var(--tint); border-color: var(--border); text-decoration: none }
-.author-card { padding-block: 24px 0; gap: 20px; border-top: 1px solid var(--rule) }
-@media (min-width: 931px) and (min-height: 630px) {
-    .profile-stack, .reading-side { position: sticky; top: 26px }
-    .toc { max-height: calc(100vh - 254px) }
+.author-card { padding: 20px; margin-top: 20px; gap: 18px; border: 1px solid var(--edge); border-radius: 14px }
+@media (min-width: 931px) and (min-height: 700px) {
+    .profile-stack { position: sticky; top: calc(var(--masthead-h) + 18px) }
 }
-.article-body { font-size: 18px; line-height: 1.95 }
+.article-body { font-size: 17px; line-height: 1.85 }
 .article-body > * + * { margin-top: 1.2em }
-.article-body :is(h2,h3,h4) { margin-top: 1.6em; font-weight: bold; line-height: 1.5; scroll-margin-top: 24px }
-.article-body h2 { font-size: 1.55em }
+.article-body :is(h2,h3,h4) { margin-top: 1.6em; font-weight: bold; line-height: 1.5; scroll-margin-top: calc(var(--masthead-h) + 20px) }
+.article-body h2 { font-size: 1.45em }
+.article-body > :first-child { margin-top: 0 }
 .article-body h3 { font-size: 1.25em }
 .article-body ul { list-style: disc; padding-left: 1.4em }
 .article-body ol { list-style: decimal; padding-left: 1.4em }
@@ -260,10 +296,7 @@ main { flex: 1; padding-block: 36px 48px }
 @media (max-width: 1100px) {
     .wrap { width: 92% }
     .sidebar-shell, .reading-layout { column-gap: 22px }
-    .post-row, .about-body { padding: 22px }
-    .post-tags { gap: 8px }
-    .post-tags a { padding-inline: 10px }
-    .read { min-width: 140px }
+    .about-body { padding: 22px }
     .soup-pot p { font-size: 14px }
 }
 @media (max-width: 930px) {
@@ -288,19 +321,20 @@ main { flex: 1; padding-block: 36px 48px }
     .profile p { max-width: none; margin: 0; font-size: 14px; text-wrap: pretty; line-height: 22px }
     .profile-links { grid-column: 1 / -1; margin-top: 12px; padding-top: 9px }
     .profile-links a { min-height: 44px }
-    .soup-pot { order: 1; margin-top: 20px; grid-template-columns: 42% 1fr }
-    .soup-pot > div:last-child { width: 100%; max-width: 230px }
+    .profile-stack .radio { order: 1; margin-top: 18px }
+    .byline .post-tags { width: 100%; margin-top: 6px }
     .other-posts { order: 2 }
     .branch { order: 3; margin-top: 24px }
     .branch::before, .branch::after { width: 60px }
     .branch span { width: 122px; height: 28px }
-    .toc { background: var(--paper); border-radius: 0; padding: 18px var(--inset) 0; border-block: none }
+    .toc { max-height: none; border-radius: 0; padding: 18px var(--inset) 0; border-block: none }
     .toc summary { border: 1px solid var(--border); border-radius: 8px; color: var(--accent); font-family: inherit; font-weight: 500; font-size: 15px; line-height: 42px; padding-inline: 16px }
     .toc-list { padding: 0; border: none }
     .reading-column { padding-top: 22px }
-    .post-actions { flex-wrap: wrap }
+    .reading-side { position: static }
 }
 @media (max-width: 680px) {
+    :root { --masthead-h: 68px }
     .wrap { width: calc(100% - 36px) }
     .masthead-inner { min-height: 67px; flex-wrap: wrap; gap: 0 9px }
     .brand { gap: 10px; font-size: 21px; height: 67px }
@@ -315,20 +349,14 @@ main { flex: 1; padding-block: 36px 48px }
     .page-title { gap: 8px; font-size: 23px; line-height: 44px }
     .page-title::before { width: 35px; height: 30px }
     .post-row, .about-body { padding: 17px }
-    .post-row h2 { font-size: 23px; margin: 10px 0 14px; text-wrap: balance }
-    .post-row p { font-size: 15px; line-height: 1.65 }
     .post-date, .byline { font-size: 13px; column-gap: 10px }
-    .post-actions { border: 0; margin-top: 18px; padding: 0 }
-    .post-tags a { font-size: 13px; min-height: 32px; padding-inline: 12px }
-    .read { width: 100%; min-height: 46px; font-size: 16px }
     .soup-pot p { font-size: 15px }
     .site-footer { font-size: 13px; gap: 6px 14px }
     .reading-layout { --inset: 17px }
-    .back-link { margin-bottom: 18px }
     .post-header { padding-top: 18px }
     .post-header h1 { font-size: 24px }
     .byline { margin-top: 14px; padding-bottom: 18px }
-    .article-body { font-size: 17px }
+    .article-body { font-size: 16px }
     .article-body h2 { font-size: 1.32em }
     .article-body pre { font-size: 13px; padding-inline: 14px }
     .author-card { align-items: start; gap: 12px }
@@ -338,9 +366,35 @@ main { flex: 1; padding-block: 36px 48px }
     .wrap { width: calc(100% - 26px) }
     .profile { grid-template-columns: 68px 1fr; column-gap: 10px; padding-inline: 12px }
     .profile-links, .section-heading, .post-date, .byline { font-size: 13px; column-gap: 6px }
-    .post-row h2, .post-header h1, .page-title { font-size: 21px }
+    .post-header h1, .page-title { font-size: 21px }
     .page-title::before { width: 25px }
-    .post-tags a { padding-inline: 8px }
     .soup-pot { padding-right: 14px }
     .soup-pot p { font-size: 14px }
+}
+
+#back-to-top {
+    position: fixed;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    background: var(--glass-reader);
+    backdrop-filter: blur(16px);
+    color: var(--accent);
+    box-shadow: 0 6px 22px #1728191a;
+    transition: transform .16s ease, background-color .16s ease, border-color .16s ease;
+}
+#back-to-top[hidden] { display: none }
+#back-to-top:hover {
+    background: var(--tint);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+body:has(.floating-player) #back-to-top {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 60px);
 }

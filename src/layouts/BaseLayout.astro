@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+import '../styles/homes.css';
+import { ClientRouter } from 'astro:transitions';
+import MusicPlayer from '../components/MusicPlayer.astro';
 import AuthorName from '../components/AuthorName.astro';
 import AvatarSlot from '../components/AvatarSlot.astro';
 import ProfileSidebar from '../components/ProfileSidebar.astro';
@@ -13,15 +16,19 @@ interface Props {
 
 const { title, description, showSidebar = false } = Astro.props;
 const path = Astro.url.pathname;
+const isLake = path === '/lake/';
+const isHome = path === '/' || isLake;
+const home = isLake ? '/lake/' : '/';
 const navItems = [
-    ['/', '首页'],
+    [home, '首页'],
     ['/posts/', '文章'],
     ['/tags/', '标签'],
 ];
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme={path === '/' ? 'dark' : 'light'} transition:animate="none">
     <head>
+        <ClientRouter fallback="swap" />
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
@@ -30,19 +37,35 @@ const navItems = [
         <link rel="alternate" type="application/rss+xml" title={siteProfile.siteName} href="/rss.xml" />
         <script is:inline>
             document.documentElement.classList.add('js');
-            function restoreTheme() {
+            function preferredTheme(fallback) {
                 try {
                     const saved = localStorage.getItem('blog-theme');
-                    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+                    if (saved === 'light' || saved === 'dark') return saved;
                 } catch {}
+                return fallback;
+            }
+            function restoreTheme() {
+                const root = document.documentElement;
+                root.dataset.theme = preferredTheme(root.dataset.theme);
             }
             restoreTheme();
+            document.addEventListener('astro:before-swap', event => {
+                const next = event.newDocument.documentElement;
+                const onHome = event.to.pathname === '/' || event.to.pathname === '/lake/';
+                next.dataset.theme = preferredTheme(onHome ? next.dataset.theme : document.documentElement.dataset.theme);
+                next.classList.add('js');
+            });
         </script>
     </head>
-    <body>
+    <body id="top" class:list={{ hills: path === '/', lake: isLake }}>
         <header class="masthead">
             <div class="wrap masthead-inner">
-                <a class="brand" href="/"><AvatarSlot size="sm" />{siteProfile.siteName}</a>
+                <a class="brand" href={home}><AvatarSlot size="sm" />{siteProfile.siteName}</a>
+                {isHome && (
+                    <a class="alternate" href={isLake ? '/' : '/lake/'}>
+                        {isLake ? '山间版' : '湖畔版'} <span aria-hidden="true">↗</span>
+                    </a>
+                )}
                 <button type="button" id="theme-toggle" aria-label="切换明暗主题">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                         <path class="moon" d="M15 3a9 9 0 1 0 0 18A10 10 0 0 1 15 3Z" />
@@ -66,12 +89,10 @@ const navItems = [
         {path === '/' && <div class="village" aria-hidden="true"></div>}
 
         <main class:list={['wrap', { 'sidebar-shell': showSidebar }]}>
-            {showSidebar && (
-                <div class="profile-stack">
-                    <ProfileSidebar />
-                    <slot name="below-profile" />
-                </div>
-            )}
+            <div class={showSidebar ? 'profile-stack' : 'floating-player'}>
+                {showSidebar && <ProfileSidebar />}
+                <MusicPlayer />
+            </div>
             <div class="page-body min-w-0"><slot /></div>
         </main>
         <footer class="wrap site-footer">
@@ -79,28 +100,63 @@ const navItems = [
             <a href="/posts/">全部文章</a>
             <a href="/tags/">标签索引</a>
         </footer>
+        {!isHome && (
+            <button type="button" id="back-to-top" aria-label="回到顶部" title="回到顶部" hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+            </button>
+        )}
 
         <script is:inline>
-            const theme = document.getElementById('theme-toggle');
-            const menu = document.getElementById('menu-toggle');
-            const root = document.documentElement;
-            function labelTheme() {
-                theme.setAttribute('aria-label', root.dataset.theme === 'dark' ? '切换到日间' : '切换到夜间');
+            function syncHomeLinks() {
+                // Remember the entry page only within this tab, including across article navigation.
+                try {
+                    if (document.body.matches('.lake, .hills')) {
+                        sessionStorage.setItem('blog-home', location.pathname);
+                    } else if (sessionStorage.getItem('blog-home') === '/lake/') {
+                        document.querySelectorAll('.brand, #navigation a:first-child, .back-link[href="/"]').forEach(link => {
+                            link.href = '/lake/';
+                        });
+                    }
+                } catch {}
             }
+            function labelTheme() {
+                document.getElementById('theme-toggle')?.setAttribute('aria-label',
+                    document.documentElement.dataset.theme === 'dark' ? '切换到日间' : '切换到夜间');
+            }
+            function syncBackToTop() {
+                const btn = document.getElementById('back-to-top');
+                if (!btn) return;
+                btn.hidden = window.scrollY < 280;
+            }
+            document.addEventListener('astro:page-load', () => {
+                syncHomeLinks();
+                labelTheme();
+                syncBackToTop();
+            });
+            window.addEventListener('scroll', syncBackToTop, { passive: true });
             window.addEventListener('pageshow', event => {
                 if (event.persisted) restoreTheme();
-                menu.setAttribute('aria-expanded', 'false');
                 labelTheme();
+                syncBackToTop();
             });
-            theme.addEventListener('click', () => {
-                root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-                try { localStorage.setItem('blog-theme', root.dataset.theme); } catch {}
-                labelTheme();
-            });
-            menu.addEventListener('click', () => {
-                menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+            document.addEventListener('click', event => {
+                if (event.target.closest('#theme-toggle')) {
+                    const root = document.documentElement;
+                    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                    try { localStorage.setItem('blog-theme', root.dataset.theme); } catch {}
+                    labelTheme();
+                }
+                if (event.target.closest('#back-to-top')) {
+                    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+                }
+                const menu = event.target.closest('#menu-toggle');
+                if (menu) menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
             });
             document.addEventListener('keydown', event => {
+                const menu = document.getElementById('menu-toggle');
                 if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
                     menu.setAttribute('aria-expanded', 'false');
                     menu.focus();
