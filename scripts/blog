@@ -12,4 +12,8 @@ if GIT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null); then
     fi
 fi
 
+if [ -x "$REPO_ROOT/.venv/bin/python" ]; then
+    PYTHONPATH="$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}" exec uv run --locked --no-sync --project "$REPO_ROOT" python -m tools.blog_cli "$@"
+fi
+
 PYTHONPATH="$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}" exec uv run --locked --project "$REPO_ROOT" python -m tools.blog_cli "$@"

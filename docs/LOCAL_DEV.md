@@ -53,6 +53,29 @@ docker logs team-blog-local
 docker stop team-blog-local
 ```
 
+### 自动截图与浏览器交互测试（可选 `ui` 依赖组）
+
+如需运行自动截图和交互/响应式测试，先在开发机安装可选 `ui` 依赖组和 Playwright Chromium（基础 `status` / `preview` 命令不需要此依赖）：
+
+```sh
+uv sync --locked --group ui
+uv run --locked --no-sync playwright install chromium
+```
+
+确保本机预览已运行（默认 `http://127.0.0.1:8080`，也可用 `--base-url` 指定其他预览地址）后运行：
+
+```sh
+./scripts/blog screenshot home --theme dark
+./scripts/blog screenshot article --mobile
+./scripts/blog screenshot --all
+./scripts/blog ui test
+./scripts/blog ui test responsive
+./scripts/blog ui test music
+./scripts/blog ui test soup
+```
+
+截图、JSON 报告和失败定位图默认输出到仓库外的 `../blog-reports/<run-id>/`，不覆盖已有结果，也不影响真实浏览器的主题和播放状态。
+
 ## 3. 新增文章与相对路径规范
 
 每篇文章放在独立的目录中：
