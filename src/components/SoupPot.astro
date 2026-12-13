@@ -13,6 +13,8 @@ import artwork from '../../assets/design/soup-pot/source.svg?raw';
 
 <script>
     function setupPot(pot: HTMLElement) {
+        const cleanup = new AbortController();
+        const { signal } = cleanup;
         const svg = pot.querySelector('svg')!;
         const action = pot.querySelector('button')!;
         const note = pot.querySelector('[role="status"]')!;
@@ -60,6 +62,7 @@ import artwork from '../../assets/design/soup-pot/source.svg?raw';
             loading = true;
             try {
                 const { startMotion } = await import('../lib/soup-motion');
+                if (signal.aborted) return;
                 player = startMotion(svg, (frame: number) => {
                     if (state === 'serving' && frame >= fullFrame) show('ready');
                 });
@@ -85,16 +88,24 @@ import artwork from '../../assets/design/soup-pot/source.svg?raw';
         reduced.addEventListener('change', () => {
             if (reduced.matches && (state === 'serving' || state === 'paused')) show('ready');
             else sync();
-        });
-        new IntersectionObserver(([entry]) => {
+        }, { signal });
+        const observer = new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
             sync();
-        }).observe(pot);
-        document.addEventListener('visibilitychange', sync);
-        window.addEventListener('pagehide', () => player?.pause());
-        window.addEventListener('pageshow', sync);
+        });
+        observer.observe(pot);
+        document.addEventListener('visibilitychange', sync, { signal });
+        window.addEventListener('pagehide', () => player?.pause(), { signal });
+        window.addEventListener('pageshow', sync, { signal });
+        document.addEventListener('astro:before-swap', () => {
+            cleanup.abort();
+            observer.disconnect();
+            player?.destroy();
+        }, { once: true });
     }
 
-    const pot = document.querySelector<HTMLElement>('.soup-pot');
-    if (pot) setupPot(pot);
+    document.addEventListener('astro:page-load', () => {
+        const pot = document.querySelector<HTMLElement>('.soup-pot');
+        if (pot) setupPot(pot);
+    });
 </script>

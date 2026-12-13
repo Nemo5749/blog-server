@@ -2,12 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostRow from './PostRow.astro';
 import { getAllTags, getSortedPosts } from '../lib/posts';
-import { songs, clock } from '../lib/music';
+import { playlists, clock } from '../data/music';
 import { siteProfile } from '../lib/site';
 
 interface Props { lake?: boolean }
 
 const { lake = false } = Astro.props;
+const { name: playlistName, tracks: songs } = playlists[lake ? 'lake' : 'hills'];
 const posts = await getSortedPosts();
 const tags = getAllTags(posts);
 const metrics = [
@@ -55,11 +56,12 @@ const metrics = [
     </section>
     {!lake && (
         <section class="chapter" id="tracks">
-            <h2>炉边歌单<i></i><b>02</b></h2>
+            <h2>{playlistName}<i></i><b>02</b></h2>
             <div class="records">
                 {songs.map((s, i) =>
                     <button type="button" data-track={i} aria-label={`播放${s.title}`}>
-                        <span>{s.title}<small>{clock(s.duration)}</small></span>
+                        {s.cover && <img src={s.cover} width="160" height="160" alt="" loading="lazy" />}
+                        <span>{s.title}<small>{s.originalTitle}</small><small>{s.artist}　{clock(s.duration)}</small></span>
                         <svg width="42" height="42" viewBox="0 0 42 42" fill="currentColor" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#0003" stroke="currentColor"/><path class="start" d="M17 13L29 21L17 29Z"/><path class="stop" d="M16 14h3v14h-3zM23 14h3v14h-3z"/></svg>
                     </button>
                 )}

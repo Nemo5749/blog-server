@@ -321,7 +321,7 @@ body:has(.post) .site-footer { padding-bottom: 90px }
     .profile p { max-width: none; margin: 0; font-size: 14px; text-wrap: pretty; line-height: 22px }
     .profile-links { grid-column: 1 / -1; margin-top: 12px; padding-top: 9px }
     .profile-links a { min-height: 44px }
-    .profile-stack .radio { order: 1; margin-top: 18px }
+    .profile-stack .player-shell { order: 1; margin-top: 18px }
     .byline .post-tags { width: 100%; margin-top: 6px }
     .other-posts { order: 2 }
     .branch { order: 3; margin-top: 24px }

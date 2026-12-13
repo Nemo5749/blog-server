@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/homes.css';
 import { ClientRouter } from 'astro:transitions';
+import SoupPot from '../components/SoupPot.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
 import AuthorName from '../components/AuthorName.astro';
 import AvatarSlot from '../components/AvatarSlot.astro';
@@ -91,7 +92,10 @@ const navItems = [
         <main class:list={['wrap', { 'sidebar-shell': showSidebar }]}>
             <div class={showSidebar ? 'profile-stack' : 'floating-player'}>
                 {showSidebar && <ProfileSidebar />}
-                <MusicPlayer />
+                <div class="player-shell">
+                    <MusicPlayer />
+                    {path === '/' && <SoupPot />}
+                </div>
             </div>
             <div class="page-body min-w-0"><slot /></div>
         </main>

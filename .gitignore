@@ -49,3 +49,6 @@ node_modules/
 /assets/**/*.mov
 /assets/**/*.mp4
 /assets/**/*.zip
+
+# Local lossless music masters (serve only web copies)
+/assets/music/originals/

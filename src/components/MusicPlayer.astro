@@ -1,5 +1,8 @@
 ---
-import SoupPot from './SoupPot.astro';
+import { clock, playlists } from '../data/music';
+const edition = Astro.url.pathname === '/lake/' ? 'lake' : 'hills';
+const { name, tracks } = playlists[edition];
+const first = tracks[0];
 import '../styles/player.css';
 
 const icons = {
@@ -13,17 +16,18 @@ const icons = {
 const labels = { previous: '上一首', play: '播放', next: '下一首', list: '歌单与歌词', close: '关闭歌单' };
 const panels = ['deck', 'drawer'];
 ---
-<div class="radio" transition:persist="soup-radio" role="region" aria-label="煮锅音乐播放器">
+<div class="radio" transition:persist="blog-radio" role="region" aria-label={name} data-playlist={edition}>
     {panels.map((panel, index) => (
         <div class={panel} id={index ? 'songs' : undefined} popover={index ? 'auto' : undefined} aria-label={index ? '歌单与歌词' : undefined}>
-            {index === 1 && <h2>炉边歌单</h2>}
+            {index === 1 && <h2>{name}</h2>}
             <div class="music-panel">
                 <div class="transport">
                     <span class="record" aria-hidden="true"></span>
-                    <strong class="song-title">麦田来信</strong>
+                    <strong class="song-title">{first.title}</strong>
                     <div class="keys">
                         {(['previous', 'play', 'next', index ? 'close' : 'list'] as const).map(key => (
                             <button type="button" data-action={key} aria-label={labels[key]}
+                                hidden={tracks.length === 1 && (key === 'previous' || key === 'next')}
                                 popovertarget={key === 'list' || key === 'close' ? 'songs' : undefined}>
                                 <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill={key === 'play' ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d={icons[key]} />
@@ -35,8 +39,8 @@ const panels = ['deck', 'drawer'];
                 </div>
                 <div class="seek">
                     <span>0:00</span>
-                    <input type="range" min="0" max="36" step="0.1" value="0" aria-label="播放进度（秒）" />
-                    <span>0:36</span>
+                    <input type="range" min="0" max={first.duration} step="0.1" value="0" aria-label="播放进度（秒）" />
+                    <span>{clock(first.duration)}</span>
                 </div>
             </div>
             {index === 0 ? (
@@ -46,13 +50,13 @@ const panels = ['deck', 'drawer'];
                 </div>
             ) : (
                 <>
+                    <p class="song-credit" hidden></p>
                     <div class="playlist"></div>
                     <div class="lyrics" aria-label="同步歌词"></div>
                 </>
             )}
         </div>
     ))}
-    <SoupPot />
 </div>
 <script>
     import { setupMusic } from '../lib/music';

@@ -1,7 +1,6 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SoupPot from '../../components/SoupPot.astro';
 import AuthorName from '../../components/AuthorName.astro';
 import AuthorCard from '../../components/AuthorCard.astro';
 import PostTags from '../../components/PostTags.astro';
@@ -103,7 +102,6 @@ for (const h of headings) {
                         </details>
                     </aside>
                 )}
-                <SoupPot />
             </div>
             <div class="reading-column">
                 <div class="article-body"><Content /></div>

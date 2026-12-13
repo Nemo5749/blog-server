@@ -1,16 +1,34 @@
-# 炉边歌单
+# 山间与湖畔歌单
 
-[本地首页](http://localhost:8080/)的煮锅和播放器各自独立。点播放键开始听歌，点右侧歌单键切歌，点任意一行短诗跳转到相应段落。按 Esc 或点击抽屉外部收起。阅读时右下角胶囊保留播放、暂停和歌单入口。
+| 入口 | 曲目 | 音频及封面目录 | 热汤 |
+| --- | --- | --- | --- |
+| [山间首页](http://localhost:8080/) | Cécile Corbel《猫咪舞会》（Le Bal des chats） | `public/music/hills/` | 可盛汤、品尝 |
+| [湖畔首页](http://localhost:8080/lake/) | 《麦田来信》《灯火归途》 | `public/music/lake/` | 无 |
 
-## 更换曲目
+同一标签页内，切换首页会暂停当前曲目并分别记住两个版本的选曲和进度。切回后按播放键继续。只有一首曲目时隐藏上下首按钮，播完从头循环。打开歌单可点击歌词或短诗跳转，按 Esc 或点击抽屉外部收起。
 
-两首演示曲《麦田来信》《灯火归途》为本地合成的原创器乐小样，滚动内容是按乐段编排的短诗。替换时使用有权发布的音乐、封面和歌词。
+进入文章、归档、标签或关于页时沿用来访版本的播放器。文章页右下角保留音乐胶囊。页面间通过 Astro ClientRouter 持续播放，只有山间首页渲染热汤。刷新后沿用当前标签页的首页偏好，播放进度重置。没有访问记录时默认山间版。
 
-1. 把压缩后的音频放在 `public/music/`，工程的单文件检查上限为 1 MiB。大文件可改用团队管理、允许跨域读取的静态资源地址，跨域播放还需在给 `audio.src` 赋值前设置 `audio.crossOrigin = 'anonymous'`。
-2. 编辑 [music.ts](../src/lib/music.ts) 顶部的 `songs`。每首歌包含曲名 `title`、地址 `url`、秒数 `duration` 和按时间递增的 `lines`。每行是 `[起始秒数, 文本]`，第一行从 0 开始，支持小数秒。播放器读取到音频元数据后使用实际时长。
-3. [player.css](../src/styles/player.css) 的 `.record` 默认使用日间麦田，第二首用夜景。新增封面可按从 0 开始的索引追加 `[data-song="2"] .record` 样式。首曲变更时同步更新 [MusicPlayer.astro](../src/components/MusicPlayer.astro) 的初始文本和时长。
-4. 运行 `./scripts/test-local.sh`，检查进度拖动、按行跳转、换曲、日夜配色和手机抽屉。播放时从文章标题进入详情再回首页，确认进度持续前进。
+## 资产库和加歌步骤
 
-## 播放范围
+1. 无损原文件放在本机 `assets/music/originals/`，该目录已被 Git 忽略，也不进入 Docker 构建。换电脑时需单独传输母带。网页播放只依赖下列压缩文件与歌单数据。
+2. 将网页音频和可选封面放到对应版本的目录。每个文件须小于仓库的 1 MiB 限制。发布前确认录音、封面、歌词及译文均可公开使用。
+3. 在 [歌单配置](../src/data/music/index.ts) 中编辑 `hills` 或 `lake`，每版至少保留一首。填写 `title`、`url`、`duration`（秒）和 `lines`，可选 `artist`、`originalTitle`、`cover`。音频和封面地址从 `/music/` 开始，不写域名。播放器读取到音频元数据后使用实际时长。
+4. 同步行的格式为 `[起始秒数, 原文, 可选译文]`，从 0 秒开始递增。每个时间点保留一行，间奏可用 ♪。山间曲目的[同步数据](../src/data/music/le-bal-des-chats.json)来自所提供 FLAC 的 LYRICS 字段，按时间戳合并法文和中文。湖畔两首器乐小样沿用按乐段编排的短诗。
 
-Astro 仍输出静态 HTML。站内导航使用 ClientRouter，持久化的播放器与同一标签页中的 Audio 对象配合保持连续播放。刷新、关闭页面、打开新标签或离开本站会开启新的页面会话。音频按需加载，频谱来自 Web Audio 的分析数据，频谱离屏时停止刷新。系统选择减少动态效果时保留声音和逐行高亮，停用旋转、频谱与平滑滚动。
+## 从本机母带重新导出
+
+以下命令在仓库根目录执行，依赖支持 libopus 的 FFmpeg。`-n` 保留已有文件，重新导出时请改用新的输出文件名。第一条生成 Ogg Opus 音频，第二条原样提取内嵌 JPEG 封面。歌词独立保存在上述 JSON 中。
+
+```sh
+master=assets/music/originals/le-bal-des-chats.flac
+ffmpeg -n -i "$master" -map 0:a:0 -vn -map_metadata -1 -ar 48000 \
+  -c:a libopus -b:a 60k -vbr constrained -compression_level 10 \
+  public/music/hills/le-bal-des-chats.opus
+ffmpeg -n -i "$master" -map 0:v:0 -c:v copy -frames:v 1 \
+  public/music/hills/le-bal-des-chats.jpg
+```
+
+## 本机验收
+
+运行 `./scripts/test-local.sh` 重新构建并打开上表中的首页。检查山间歌单封面与双语歌词、湖畔切歌、来回切换后恢复进度，以及从文章页返回时声音是否连续。启用减少动态效果偏好后，确认高亮与音频仍工作，唱片旋转和频谱停止。
