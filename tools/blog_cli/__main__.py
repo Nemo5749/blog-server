@@ -34,7 +34,7 @@ from .status import collect_status, format_status_text
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="blog",
-        description="小组博客本地开发与运维 CLI（T1–T2：状态、Docker 预览、截图与交互测试）",
+        description="小组博客本地开发与运维 CLI（T1–T3：状态、预览、截图/交互测试、改版存档与视觉对比）",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     add_output_flags(parser)
@@ -200,6 +200,100 @@ def _build_parser() -> argparse.ArgumentParser:
         help="自定义测试报告与失败截图目录（默认 ../blog-reports/<run-id>/）",
     )
 
+    ui_diff_parser = ui_sub.add_parser(
+        "diff",
+        help="按同页面/主题/视口/渲染条件计算与基准存档的视觉差异（不自动更新基准图）",
+    )
+    add_output_flags(ui_diff_parser)
+    ui_diff_parser.add_argument(
+        "--baseline",
+        required=True,
+        help="基准存档 ID（位于 ../blog-archives/）或截图目录路径",
+    )
+    ui_diff_parser.add_argument(
+        "--current",
+        default=None,
+        help="可选：指定当前截图目录（省略时自动按基准条件对 --base-url 截图）",
+    )
+    ui_diff_parser.add_argument(
+        "--base-url",
+        default=DEFAULT_PREVIEW_URL,
+        help=f"自动截图对比时的预览地址（默认 {DEFAULT_PREVIEW_URL}）",
+    )
+    ui_diff_parser.add_argument(
+        "--pixel-threshold",
+        type=int,
+        default=8,
+        help="单通道像素差异阈值 0–255（默认 8）",
+    )
+    ui_diff_parser.add_argument(
+        "--max-diff-ratio",
+        type=float,
+        default=None,
+        help="可选：超过该差异比例（0.0–1.0）时返回非零退出码",
+    )
+    ui_diff_parser.add_argument(
+        "-o",
+        "--output-dir",
+        default=None,
+        help="自定义差异报告与标注图目录（默认 ../blog-reports/<run-id>/）",
+    )
+
+    # snapshot
+    snap_parser = subparsers.add_parser(
+        "snapshot",
+        help="改版前存档（blog snapshot <name>）、列出、校验与独立只读历史预览",
+    )
+    add_output_flags(snap_parser)
+    snap_sub = snap_parser.add_subparsers(dest="snapshot_action", metavar="<action>")
+
+    s_create = snap_sub.add_parser(
+        "create",
+        help="创建改版存档（可省略 create，直接运行 blog snapshot <name>）",
+    )
+    add_output_flags(s_create)
+    s_create.add_argument("name", help="存档名称（小写字母、数字、连字符或下划线）")
+    s_create.add_argument(
+        "--base-url",
+        default=DEFAULT_PREVIEW_URL,
+        help=f"存档截图目标预览地址（默认 {DEFAULT_PREVIEW_URL}）",
+    )
+    s_create.add_argument(
+        "--site-source",
+        default="auto",
+        choices=["auto", "container", "build", "dir"],
+        help="静态站点来源：auto/container（从运行中容器复制，不覆盖旧预览）、build（临时镜像独立构建）、dir（本地目录）",
+    )
+    s_create.add_argument(
+        "--site-dir", default=None, help="当 --site-source dir 时指定静态站点目录"
+    )
+    s_create.add_argument(
+        "--skip-screenshots",
+        action="store_true",
+        help="跳过截图（将明确标注存档不完整，不可作为回滚依据）",
+    )
+
+    s_list = snap_sub.add_parser("list", help="列出 ../blog-archives/ 中的全部历史存档")
+    add_output_flags(s_list)
+
+    s_verify = snap_sub.add_parser("verify", help="校验存档组成、manifest 与 SHA256SUMS 完整性")
+    add_output_flags(s_verify)
+    s_verify.add_argument("id", help="存档 ID 或存档目录路径")
+
+    s_preview = snap_sub.add_parser(
+        "preview",
+        help="通过独立只读 Caddy 容器在回环端口（默认 127.0.0.1:18808）预览历史存档",
+    )
+    add_output_flags(s_preview)
+    s_preview.add_argument("id", nargs="?", default=None, help="要预览的存档 ID（--stop 时可省略）")
+    s_preview.add_argument(
+        "--port",
+        type=int,
+        default=18808,
+        help="回环预览端口（默认 18808，禁止使用 8080/8081）",
+    )
+    s_preview.add_argument("--stop", action="store_true", help="停止对应端口的历史预览容器")
+
     return parser
 
 
@@ -217,10 +311,28 @@ def _render_and_exit(
     return result.exit_code
 
 
+def _normalize_argv(argv: Sequence[str] | None) -> list[str]:
+    raw = list(sys.argv[1:] if argv is None else argv)
+    # Allow shorthand `blog snapshot <name>` in addition to `blog snapshot create <name>`.
+    for idx, token in enumerate(raw):
+        if token.startswith("-"):
+            continue
+        if token == "snapshot":
+            sub_idx = idx + 1
+            while sub_idx < len(raw) and raw[sub_idx] in {"--brief", "--verbose", "--json"}:
+                sub_idx += 1
+            if sub_idx < len(raw):
+                nxt = raw[sub_idx]
+                if not nxt.startswith("-") and nxt not in {"create", "list", "verify", "preview"}:
+                    raw.insert(sub_idx, "create")
+        break
+    return raw
+
+
 def main(argv: Sequence[str] | None = None, *, repo_root: Path | None = None) -> int:
     parser = _build_parser()
     try:
-        args = parser.parse_args(argv)
+        args = parser.parse_args(_normalize_argv(argv))
     except SystemExit as exc:
         code = exc.code if isinstance(exc.code, int) else EXIT_USAGE_OR_PREREQ
         return code
@@ -327,8 +439,65 @@ def main(argv: Sequence[str] | None = None, *, repo_root: Path | None = None) ->
                 as_json=as_json,
                 render_text=lambda: format_ui_test_text(result, verbose=verbose),
             )
+        if args.ui_action == "diff":
+            from .ui_diff import format_ui_diff_text, run_ui_diff
+
+            result = run_ui_diff(
+                root,
+                baseline=args.baseline,
+                current=args.current,
+                base_url=args.base_url,
+                pixel_threshold=int(args.pixel_threshold),
+                max_diff_ratio=args.max_diff_ratio,
+                output_dir=Path(args.output_dir) if args.output_dir else None,
+            )
+            return _render_and_exit(
+                result,
+                as_json=as_json,
+                render_text=lambda: format_ui_diff_text(result, verbose=verbose),
+            )
         parser.parse_args(["ui", "--help"])
         return EXIT_OK
+
+    if args.command == "snapshot":
+        from .snapshot import (
+            create_snapshot,
+            format_snapshot_text,
+            list_snapshots,
+            preview_snapshot,
+            verify_snapshot,
+        )
+
+        action = args.snapshot_action
+        if action == "create":
+            result = create_snapshot(
+                root,
+                args.name,
+                base_url=args.base_url,
+                site_source=args.site_source,
+                site_dir=Path(args.site_dir) if args.site_dir else None,
+                skip_screenshots=bool(args.skip_screenshots),
+            )
+        elif action == "list":
+            result = list_snapshots(root)
+        elif action == "verify":
+            result = verify_snapshot(root, args.id)
+        elif action == "preview":
+            result = preview_snapshot(
+                root,
+                args.id,
+                port=int(args.port),
+                stop=bool(args.stop),
+            )
+        else:
+            parser.parse_args(["snapshot", "--help"])
+            return EXIT_OK
+
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_snapshot_text(result, action=action, verbose=verbose),
+        )
 
     parser.print_help()
     return EXIT_USAGE_OR_PREREQ

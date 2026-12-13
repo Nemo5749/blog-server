@@ -1,6 +1,6 @@
 ---
 name: blog-ui
-description: Use when capturing deterministic blog screenshots across pages/themes/viewports or running automated browser interaction, responsive layout, music player, and soup pot tests against a local preview.
+description: Use when capturing deterministic blog screenshots across pages/themes/viewports, running automated browser interaction/responsive/music/soup tests, or comparing visual diffs against a baseline snapshot.
 ---
 
 # blog-ui
@@ -12,6 +12,7 @@ description: Use when capturing deterministic blog screenshots across pages/them
 - 需要快速采集首页/文章页日夜及桌面/手机截图，或按 7 档视口矩阵采集全站截图。
 - 需要自动化验证导航与返回、移动菜单、手机触控滑动与点击、主题持久化、横向溢出/遮挡/截断、文章 TOC/锚点/代码块/图片、键盘操作、减少动态效果偏好。
 - 需要验证煮锅（盛汤、暂停/继续、品尝、状态恢复）或音乐播放器（播放、暂停、拖动、歌单抽屉、歌词高亮与跳转、切歌、首页→文章→首页跨页连续播放）。
+- 需要对照历史基线存档计算视觉差异比例、生成对比标注图并汇总待人工确认项。
 
 ## 前置依赖（仅首次在开发机安装）
 
@@ -37,6 +38,9 @@ uv run --locked --no-sync playwright install chromium
 ./scripts/blog ui test responsive
 ./scripts/blog ui test music
 ./scripts/blog ui test soup
+
+# 视觉差异对比（仅对同页面/主题/视口/渲染条件计算，不自动更新基准图）
+./scripts/blog ui diff --baseline <archive-id>
 ```
 
 - 需要程序化结果加 `--json`；需要逐项明细加 `--verbose`。
@@ -47,7 +51,7 @@ uv run --locked --no-sync playwright install chromium
 - **隔离测试上下文**：所有浏览器测试使用独立无痕上下文，绝不修改用户真实浏览器的主题、本地存储或播放状态。
 - **区分目标站点**：默认测 `8080` 主站，不自动合并或改动 `8081` 提案工程。
 - **区分功能缺失类型**：测试报告明确区分 `expected_missing`（预期缺失/跳过）与 `required_missing`（任务要求缺失/失败）。
-- **视觉观感交由人工审批**：自动化只负责结构、溢出、遮挡、截断与交互状态；色彩、留白、审美和整体观感须由人工查看截图报告确认。
+- **视觉观感交由人工审批**：自动化只负责结构、溢出、遮挡、截断、交互状态与像素差异标注；`ui diff` 绝不自动更新基准图，差异是否符合改版预期须由人工确认。
 
 ## 失败处理
 

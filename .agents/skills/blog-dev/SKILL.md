@@ -1,6 +1,6 @@
 ---
 name: blog-dev
-description: Use when checking team-blog repository status, starting/stopping/restarting the local Docker preview at 127.0.0.1:8080, checking preview health, viewing preview container logs, or sampling preview memory usage.
+description: Use when checking team-blog repository status, managing the local Docker preview at 127.0.0.1:8080, creating/listing/verifying layout snapshots in ../blog-archives/, or starting an isolated read-only historical archive preview.
 ---
 
 # blog-dev
@@ -12,6 +12,7 @@ description: Use when checking team-blog repository status, starting/stopping/re
 - 接手项目或开始工作前，汇总分支、工作区改动、上游差异、Docker 预览状态与最新存档。
 - 启动、重启、停止本地 `127.0.0.1:8080` 预览容器 `team-blog-local`。
 - 检查预览页面、RSS、静态资源健康状态，或读取 `team-blog-local` 日志与内存采样。
+- 整体页面改版前制作完整存档（源码白名单 + 静态站点 + 截图 + 清单 + SHA-256），列出或校验历史存档，或在独立回环端口（如 `127.0.0.1:18808`）只读预览历史版本。
 
 ## 最小命令
 
@@ -37,12 +38,20 @@ description: Use when checking team-blog repository status, starting/stopping/re
 # 仅重启或停止目标容器 team-blog-local
 ./scripts/blog preview restart
 ./scripts/blog preview stop
+
+# 改版存档、列出、校验与独立只读历史预览
+./scripts/blog snapshot pre-home-redesign
+./scripts/blog snapshot list
+./scripts/blog snapshot verify <archive-id>
+./scripts/blog snapshot preview <archive-id>
+./scripts/blog snapshot preview --stop
 ```
 
 ## 权限与边界
 
 - **只读与写入分离**：`status`、`preview check`、`preview stats`、`preview logs` 均为只读，无副作用；`preview`、`preview restart`、`preview stop` 仅操作目标容器 `team-blog-local`。
-- **保护无关服务**：绝不停止或修改 8081 提案容器（如 `home-review-local`）及其他无关容器；端口 8080 被占用时只报告冲突并退出（退出码 2）。
+- **保护无关服务**：绝不停止或修改 8081 提案容器（如 `home-review-local`）及其他无关容器；端口 8080 被占用时只报告冲突并退出（退出码 2）。历史预览仅绑定回环高端口（默认 `127.0.0.1:18808`），禁止使用 8080/8081，且挂载 `:ro`。
+- **不覆盖旧预览、不采信残缺存档**：制作存档时默认从当前容器导出 `site/` 并显式标注工作区源码与运行中容器是否一致；存档缺失组件或 `SHA256SUMS` 校验失败时，不得将其当作回滚依据。
 - **不串联发布动作**：本技能不执行 `git commit`、`git push` 或生产部署；推送 `main` 会触发生产构建与 Slack 通知，须等用户明确指令。
 - **单次内存采样限制**：`preview stats` 仅反映单次瞬时占用，不能作为长期满足 50 MB Caddy 常驻目标的充分证明。
 

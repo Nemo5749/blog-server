@@ -76,6 +76,22 @@ uv run --locked --no-sync playwright install chromium
 
 截图、JSON 报告和失败定位图默认输出到仓库外的 `../blog-reports/<run-id>/`，不覆盖已有结果，也不影响真实浏览器的主题和播放状态。
 
+### 改版存档、历史预览与视觉对比
+
+在大改版前可先执行存档，产物保存在仓库外的 `../blog-archives/<时间戳>-<名称>/`（含白名单源码 `source.zip`、静态站点 `site/`、确定性截图 `screenshots/`、`manifest.json` 与 `SHA256SUMS`）：
+
+```sh
+./scripts/blog snapshot pre-home-redesign
+./scripts/blog snapshot list
+./scripts/blog snapshot verify <archive-id>
+./scripts/blog snapshot preview <archive-id>       # 只读预览于 127.0.0.1:18808，不影响 8080/8081
+./scripts/blog snapshot preview --stop
+./scripts/blog ui diff --baseline <archive-id>     # 视觉对比（需 ui 组中的 Pillow）
+```
+
+- 存档默认不覆盖运行中的 `8080` 预览，并在清单中明确标注当前源码与已运行容器是否一致。
+- `ui diff` 仅对同页面、主题、视口与渲染条件的截图计算差异，输出差异比例与标注图，不自动更新基准图。
+
 ## 3. 新增文章与相对路径规范
 
 每篇文章放在独立的目录中：
