@@ -4,6 +4,7 @@ import '../styles/homes.css';
 import '../styles/lake.css';
 import { ClientRouter } from 'astro:transitions';
 import SoupPot from '../components/SoupPot.astro';
+import WaterSwitch from '../components/WaterSwitch.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
 import AuthorName from '../components/AuthorName.astro';
 import AvatarSlot from '../components/AvatarSlot.astro';
@@ -65,6 +66,7 @@ const navItems = [
         <header class="masthead">
             <div class="wrap masthead-inner">
                 <a class="brand" href="/"><AvatarSlot size="sm" />{siteProfile.siteName}</a>
+                {isHome && <WaterSwitch />}
                 <button type="button" id="theme-toggle" aria-label="切换明暗主题">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                         <path class="moon" d="M15 3a9 9 0 1 0 0 18A10 10 0 0 1 15 3Z" />
@@ -88,13 +90,16 @@ const navItems = [
         </header>
         {hills && <div class="village" aria-hidden="true"></div>}
 
-        {lake && <div class="landscape" aria-hidden="true"></div>}
+        {lake && <div class="landscape" aria-hidden="true">
+            {isHome && <div class="ripple-plane"><canvas width="1672" height="328"></canvas></div>}
+        </div>}
         <main class:list={['wrap', { 'sidebar-shell': showSidebar }]}>
             {isHome && <slot name="profile" />}
             <div class={isHome ? 'lake-player pane' : showSidebar ? 'profile-stack' : 'floating-player'}>
                 {showSidebar && <ProfileSidebar />}
                 <div class="player-shell">
                     <MusicPlayer />
+                    {isHome && <WaterSwitch />}
                     {hills && <SoupPot />}
                 </div>
             </div>

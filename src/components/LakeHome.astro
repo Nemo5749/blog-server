@@ -55,7 +55,10 @@ const tags = getAllTags(posts);
     </div>
 </BaseLayout>
 <script>
+    import { setupRipples } from '../lib/ripples';
     document.addEventListener('astro:page-load', () => {
+        const canvas = document.querySelector<HTMLCanvasElement>('.ripple-plane canvas');
+        if (canvas) setupRipples(canvas);
         const clock = document.querySelector<HTMLTimeElement>('.local-clock');
         if (!clock) return;
         const draw = () => {

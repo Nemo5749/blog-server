@@ -60,11 +60,15 @@
     position: absolute; inset: 0 0 auto; pointer-events: none; content: '';
 }
 /* Keep the original lake's shoreline (581/1672) and central silhouettes in the gap. */
-.landscape::before {
+.landscape::before, .ripple-plane {
     height: calc(var(--art) * .5628);
     width: max(100%,var(--art));
     left: 50%; transform: translate3d(-50%, var(--lake-parallax, 0px), 0) scale(var(--lake-scale, 1));
     top: calc(var(--feet) - var(--art) * .3475);
+}
+.ripple-plane { position: absolute; width: var(--art) }
+.ripple-plane canvas { position: absolute; width: 100%; top: 45.25%; height: 34.86% }
+.landscape::before {
     border-style: solid; border-width: 0 max(calc(var(--art) * .19976), calc(50vw - 502px));
     border-image: url('/lake-wide.webp') 0 19.976% fill stretch;
     mask-image: linear-gradient(transparent, black 12%, black 78%, transparent 95%);
