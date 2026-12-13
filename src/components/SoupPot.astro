@@ -1,73 +1,147 @@
 ---
 import artwork from '../../assets/design/soup-pot/source.svg?raw';
 ---
-<!-- The SVG owns local IDs. Render one pot per page, even with several posts. -->
-<button type="button" class="soup-pot" disabled aria-label="铸铁汤锅与长柄木勺" set:html={artwork}></button>
+<!-- Keep a single SVG per page. All three controls are native sibling buttons. -->
+<div class="soup-pot" role="group" aria-label="一锅热汤">
+    <button type="button" class="soup-toggle" disabled aria-label="铸铁汤锅与长柄木勺" set:html={artwork}></button>
+    <button type="button" class="soup-serve" hidden aria-label="盛汤" title="盛汤"></button>
+    <button type="button" class="soup-taste" hidden aria-label="品尝热汤" title="品尝热汤"></button>
+    <span class="soup-note" role="status" aria-atomic="true"></span>
+</div>
 
 <script>
-    function setupPot(pot: HTMLButtonElement) {
+    function setupPot(pot: HTMLElement) {
         const svg = pot.querySelector('svg')!;
+        const toggle = pot.querySelector<HTMLButtonElement>('.soup-toggle')!;
+        const serve = pot.querySelector<HTMLButtonElement>('.soup-serve')!;
+        const taste = pot.querySelector<HTMLButtonElement>('.soup-taste')!;
+        const note = pot.querySelector<HTMLElement>('.soup-note')!;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const emptyFrame = 130, stirFrame = 152, fullFrame = 383;
         let paused = false;
         try { paused = sessionStorage.getItem('soup-paused') === 'true'; } catch {}
-        let enabled = !reduced.matches && !paused;
+        let autoplay = !reduced.matches && !paused;
         let visible = false;
         let loading = false;
+        let staticOnly = false;
         let player: ReturnType<typeof import('../lib/soup-motion').startMotion> | undefined;
 
-        async function sync() {
-            if (pot.disabled) return;
-            const label = enabled ? '暂停汤锅动画' : '播放汤锅动画';
-            pot.setAttribute('aria-label', label);
-            pot.title = label;
-            // A manual pause keeps the saved pose across pages. Reduced motion
-            // needs no player download until the reader explicitly presses play.
-            if (!visible || document.hidden || (!enabled && reduced.matches)) {
+        let state: 'idle' | 'serving' | 'ready' = 'idle';
+        let servingPaused = false;
+        let noteTimer: number;
+        function hint(text: string, temporary = false) {
+            clearTimeout(noteTimer);
+            note.textContent = text;
+            if (temporary) noteTimer = window.setTimeout(() => { note.textContent = ''; }, 2400);
+        }
+
+        function finishServing() {
+            state = 'ready';
+            player?.seek(fullFrame);
+            pot.dataset.full = 'true';
+            hint('点碗品尝');
+            sync();
+        }
+
+        async function loadPlayer() {
+            loading = true;
+            try {
+                const { startMotion } = await import('../lib/soup-motion');
+                player = startMotion(svg, (frame: number) => {
+                    // Stop on the settled pose, even if the browser skipped frames.
+                    if (state === 'serving' && frame >= fullFrame) finishServing();
+                });
+                if (state === 'serving') player.seek(stirFrame);
+                if (state === 'ready') player.seek(fullFrame);
+            } catch {
+                staticOnly = true;
+                if (state === 'serving') finishServing();
+            } finally {
+                loading = false;
+            }
+            sync();
+        }
+
+        function sync() {
+            const playing = state === 'serving' ? !servingPaused : autoplay;
+            const label = playing ? '暂停汤锅动画' : '播放汤锅动画';
+            toggle.disabled = staticOnly || state === 'ready';
+            toggle.setAttribute('aria-label', toggle.disabled ? '铸铁汤锅与长柄木勺' : label);
+            toggle.title = toggle.disabled ? '' : label;
+            if (!visible || document.hidden || toggle.disabled || (!playing && reduced.matches)) {
                 player?.pause();
             } else if (player) {
-                if (enabled) player.play();
+                if (playing) player.play();
                 else player.pause();
             } else if (!loading) {
-                loading = true;
-                try {
-                    const { startMotion } = await import('../lib/soup-motion');
-                    player = startMotion(svg);
-                    sync();
-                } catch {
-                    pot.disabled = true;
-                    pot.title = '';
-                    pot.setAttribute('aria-label', '铸铁汤锅与长柄木勺');
-                }
+                loadPlayer();
             }
         }
 
-        pot.disabled = false;
-        pot.addEventListener('click', () => {
-            enabled = !enabled;
-            paused = !enabled;
-            try { sessionStorage.setItem('soup-paused', String(paused)); } catch {}
+        serve.hidden = taste.hidden = false;
+        serve.addEventListener('click', () => {
+            if (state !== 'idle') return;
+            if (reduced.matches || staticOnly) {
+                finishServing();
+                return;
+            }
+            state = 'serving';
+            servingPaused = false;
+            hint('正在盛汤…');
+            player?.seek(stirFrame);
+            sync();
+        });
+        taste.addEventListener('click', () => {
+            if (state === 'serving') return;
+            // The ordinary loop also has a short interval with a full bowl.
+            const frame = player?.frame ?? 0;
+            if (state !== 'ready' && (frame < 298 || frame >= 411)) {
+                hint('点＋盛汤', true);
+                return;
+            }
+            state = 'idle';
+            delete pot.dataset.full;
+            player?.seek(emptyFrame);
+            hint('暖暖的', true);
+            sync();
+        });
+        toggle.addEventListener('click', () => {
+            if (state === 'serving') {
+                servingPaused = !servingPaused;
+                hint(servingPaused ? '已暂停' : '正在盛汤…');
+            } else {
+                autoplay = !autoplay;
+                paused = !autoplay;
+                try { sessionStorage.setItem('soup-paused', String(paused)); } catch {}
+            }
             sync();
         });
         reduced.addEventListener('change', () => {
-            enabled = !reduced.matches && !paused;
-            sync();
+            autoplay = !reduced.matches && !paused;
+            if (reduced.matches && state === 'serving') finishServing();
+            else sync();
         });
+        let introduced = false;
         new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
+            if (visible && !introduced) {
+                introduced = true;
+                if (state === 'idle') hint('点＋盛汤', true);
+            }
             sync();
         }).observe(pot);
         document.addEventListener('visibilitychange', sync);
         window.addEventListener('pagehide', () => {
             player?.pause();
             try {
-                if (player) sessionStorage.setItem('soup-frame', String(player.frame));
+                if (player) sessionStorage.setItem('soup-frame', String(state === 'idle' ? player.frame : emptyFrame));
             } catch {}
         });
         window.addEventListener('pageshow', event => {
-            if (event.persisted) {
+            if (event.persisted && state === 'idle') {
                 try {
                     paused = sessionStorage.getItem('soup-paused') === 'true';
-                    enabled = !reduced.matches && !paused;
+                    autoplay = !reduced.matches && !paused;
                     player?.seek(Number(sessionStorage.getItem('soup-frame')) || 0);
                 } catch {}
             }
@@ -75,6 +149,6 @@ import artwork from '../../assets/design/soup-pot/source.svg?raw';
         });
     }
 
-    const pot = document.querySelector<HTMLButtonElement>('.soup-pot');
+    const pot = document.querySelector<HTMLElement>('.soup-pot');
     if (pot) setupPot(pot);
 </script>
