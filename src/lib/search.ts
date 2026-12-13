@@ -59,6 +59,9 @@ export function setupSearch(find: HTMLElement) {
         }
     }, { signal });
     if (home) {
+        document.addEventListener('toggle', event => {
+            if (event.target instanceof Element && event.target.matches('#ambient, #songs')) reset();
+        }, { capture: true, signal });
         find.onpointerenter = e => { overSearch = e.pointerType === 'mouse'; reset(); };
         find.onpointerleave = () => { overSearch = false; reset(); };
         for (const type of ['scroll', 'blur', 'resize', 'pointerdown', 'wheel']) {

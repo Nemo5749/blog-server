@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import '../styles/ambient.css';
+const sources = [['lake', '湖水'], ['wind', '林风'], ['rain', '细雨']] as const;
+---
+<div id="ambient" popover="auto" role="dialog" aria-labelledby="ambient-title" data-state="off">
+    <div class="ambient-head">
+        <h2 id="ambient-title">环境音</h2>
+        <span role="status">已关闭</span>
+        <button type="button" aria-label="收起环境音面板" popovertarget="ambient" popovertargetaction="hide">
+            <Icon name="close" size={16} />
+        </button>
+    </div>
+    <div class="sound-tiles" role="group" aria-label="选择声源">
+        {sources.map(([id, label]) => (
+            <button type="button" data-source={id} aria-label={label} aria-pressed="false">
+                <Icon name={id} size={21} />
+                {label}
+                <small>已选</small>
+                <Icon name="tick" size={15} />
+            </button>
+        ))}
+    </div>
+    <div class="ambient-error" hidden>
+        <Icon name="alert" /><span>暂时无法播放</span><button type="button">重试</button>
+    </div>
+    <div class="ambient-level">
+        <div>
+            <button type="button" aria-label="环境音静音" aria-pressed="false" disabled>
+                <Icon name="speaker" /><Icon name="mute" />
+            </button>
+            <input type="range" aria-label="环境音音量" min="0" max="100" value="0" disabled />
+        </div>
+        <span>0%</span>
+    </div>
+    <div class="ambient-foot">
+        <span>点选声源即启用 · 独立于音乐</span>
+        <button type="button" hidden>关闭环境音</button>
+    </div>
+</div>
+<script>
+    import { setupAmbient } from '../lib/ambient';
+    setupAmbient();
+</script>

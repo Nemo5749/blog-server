@@ -4,6 +4,8 @@ const edition = Astro.url.pathname === '/projects/hills/' ? 'hills' : 'lake';
 const { name, tracks } = playlists[edition];
 const first = tracks[0];
 import '../styles/player.css';
+import Ambient from './Ambient.astro';
+import Icon from './Icon.astro';
 
 const icons = {
     previous: 'M6 5v14M19 5 9 12l10 7Z',
@@ -35,6 +37,12 @@ const panels = ['deck', 'drawer'];
                                 </svg>
                             </button>
                         ))}
+                        {index === 0 && (
+                            <button type="button" id="ambient-open" aria-label="环境音，已关闭" aria-haspopup="dialog"
+                                aria-expanded="false" aria-controls="ambient" popovertarget="ambient">
+                                <span><Icon name="lake" /><Icon name="mute" /><b>环境音</b></span>
+                            </button>
+                        )}
                     </div>
                 </div>
                 <div class="seek">
@@ -57,6 +65,7 @@ const panels = ['deck', 'drawer'];
             )}
         </div>
     ))}
+    <Ambient />
 </div>
 <script>
     import { setupMusic } from '../lib/music';

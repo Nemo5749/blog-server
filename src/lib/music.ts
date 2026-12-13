@@ -12,8 +12,8 @@ export function setupMusic(root: HTMLElement) {
     const playlist = drawer.querySelector<HTMLElement>('.playlist')!;
     const lyrics = drawer.querySelector<HTMLElement>('.lyrics')!;
     const line = root.querySelector<HTMLElement>('.line')!;
-    const sliders = [...root.querySelectorAll('input')];
-    const bars = [...root.querySelectorAll('i')];
+    const sliders = [...root.querySelectorAll<HTMLInputElement>('.seek input')];
+    const bars = [...root.querySelectorAll<HTMLElement>('.meter i')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const positions = new Map<Edition, { track: number; time: number }>();
     let edition = pageEdition();

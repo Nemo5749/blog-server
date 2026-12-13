@@ -1,0 +1,156 @@
+/* The same control travels with the persistent player, including the reader capsule. */
+#ambient-open {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    padding: 0; border: 0; border-radius: 50%; color: var(--accent);
+}
+.hills #ambient-open { display: none }
+#ambient-open > span {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    position: relative; border: 1px solid transparent; border-radius: 999px;
+    height: 34px; min-width: 34px;
+}
+#ambient-open b, #ambient-open[data-state=muted] svg:first-child,
+#ambient-open:not([data-state=muted]) svg:nth-child(2) { display: none }
+#ambient-open[data-state=on] > span {
+    background-color: color-mix(in srgb, var(--pine, var(--accent)) 13%, transparent);
+    color: var(--pine, var(--accent));
+    border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+#ambient-open:is([data-state=on],[data-state=muted],[data-state=error]) span::after {
+    position: absolute; content: ''; width: 6px; height: 6px; border-radius: 50%;
+    top: 1px; right: 1px; background: currentColor;
+}
+#ambient-open[data-state=error] span::after { background: #c05535 }
+#ambient-open[data-state=muted] span { opacity: .68 }
+.lake-player { position: relative; align-self: stretch }
+.lake-player #ambient-open { width: 112px; background: none }
+.lake-player #ambient-open span {
+    background: linear-gradient(120deg,var(--glass-highlight),transparent),var(--frost);
+    border: 1px solid var(--edge); color: var(--ink);
+    box-shadow: 0 3px 10px #151e2626, inset 0 1px var(--glass-highlight);
+}
+.lake-player #ambient-open span { width: 100% }
+.lake-player #ambient-open[data-state=on] span {
+    background: color-mix(in srgb,var(--pine) 16%,var(--paper)); color: var(--pine);
+}
+.lake-player #ambient-open b { display: block; font: 500 13px system-ui }
+.lake-player #ambient-open span::after { top: calc(50% - 3px); right: 12px }
+.lake-player #ambient-open { position: absolute; top: calc(100% + 6px); right: 0 }
+#ambient-open:hover span { border-color: currentColor }
+body:not(.hills) .profile-stack .deck .transport { grid-template-columns: 50px 1fr; column-gap: 10px }
+body:not(.hills) .profile-stack .deck .keys { gap: 0 }
+.floating-player .deck .song-title { display: block; font-size: 15px; margin-right: auto }
+.floating-player .deck .keys { border-left: 1px solid var(--rule); padding-left: 5px }
+.floating-player .deck { width: 276px }
+[data-theme=dark] .radio { --pine: #bce5d1 }
+.lake.project-page .floating-player .deck {
+    position: fixed; right: 16px; bottom: max(18px, env(safe-area-inset-bottom)); background: var(--glass-reader);
+}
+.lake.project-page:has(.floating-player) #back-to-top { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px) }
+.floating-player .deck .music-panel { width: 100% }
+#ambient {
+    --green: var(--pine,var(--accent));
+    --panel-tint: color-mix(in srgb,var(--green) 11%,transparent);
+    --panel-gray: color-mix(in srgb,var(--ink) 6%,transparent);
+    color: var(--ink); background: color-mix(in srgb,var(--paper) 94%, transparent);
+    border: 1px solid var(--edge); border-radius: 19px;
+    box-shadow: 0 14px 42px #07131538, inset 0 1px #ffffff24;
+    -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px);
+    width: min(296px,100vw - 16px); padding: 0 15px 7px;
+    margin: 0; position: fixed; inset: var(--panel-y,10px) auto auto var(--panel-x,10px);
+    max-height: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain;
+    font-size: 13px;
+}
+#ambient button { color: inherit; display: grid; place-items: center; min-height: 44px; min-width: 44px }
+#ambient [hidden] { display: none }
+#ambient-open:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+#ambient-open:active > span, #ambient button:enabled:active { opacity: .76 }
+#ambient button:disabled { cursor: default }
+#ambient button:focus-visible,#ambient input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px }
+.ambient-head,.ambient-level,.ambient-foot,.ambient-error:not([hidden]) {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ambient-head { min-height: 52px; border-bottom: 1px solid var(--rule); touch-action: none }
+.ambient-head h2 { font-size: 16px }
+.ambient-head [role=status] { margin-right: auto; color: var(--green); background: var(--panel-tint); padding: 2px 10px; font: 500 11px/18px system-ui; border-radius: 14px }
+.ambient-head button { margin-right: -10px }
+.ambient-head button svg { background: var(--panel-gray); border-radius: 50%; box-sizing: content-box; padding: 7px }
+.sound-tiles { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin: 11px 0 10px }
+.sound-tiles button {
+    border-radius: 14px; height: 78px; position: relative;
+    background: var(--panel-gray); border: 1px solid var(--rule);
+    align-content: center; gap: 4px; font-weight: 500;
+}
+#ambient .sound-tiles [aria-pressed=true] { color: var(--green); border-color: color-mix(in srgb,currentColor 50%,transparent); background: var(--panel-tint) }
+.sound-tiles small { font: 500 10px/12px system-ui; color: inherit }
+.sound-tiles button svg:last-child { position: absolute; right: 5px; top: 5px; padding: 2px; background: var(--green); color: var(--paper); border-radius: 50% }
+.sound-tiles [aria-pressed=false]:not(.failed) small,.sound-tiles [aria-pressed=false] svg:last-child { display: none }
+#ambient .sound-tiles .failed, #ambient .ambient-error { color: var(--accent); background: color-mix(in srgb,var(--accent) 12%,transparent) }
+.ambient-error span { margin-right: auto }
+.ambient-error { padding-inline: 10px; border-radius: 12px }
+.ambient-error button { font-weight: 600; text-decoration: underline }
+.ambient-level { min-height: 50px; margin: 6px 0 }
+.ambient-level > div {
+    display: flex; flex: 1; min-width: 0; align-items: center; height: 36px; border-radius: 24px;
+    --level: calc(54px + (100% - 69px) * var(--fraction, 0));
+    background: linear-gradient(to right, color-mix(in srgb,var(--green) 28%,transparent) var(--level), transparent 0),var(--panel-gray);
+    color: var(--green); padding-right: 5px;
+}
+.ambient-level > div:has(:disabled) { opacity: .52 }
+#ambient:not([data-state=on]) .ambient-level > div { background: var(--panel-gray) }
+.ambient-level button { flex: 0 0 44px }
+.ambient-level button[aria-pressed=true] svg:first-child,.ambient-level button[aria-pressed=false] svg:last-child { display: none }
+.ambient-level input { height: 44px; appearance: none; flex: 1; min-width: 0; background: none; cursor: pointer; accent-color: white }
+.ambient-level input:disabled { cursor: default }
+.ambient-level input::-webkit-slider-thumb {
+    appearance: none; width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 6px #101c2444;
+}
+.ambient-level input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: white }
+.ambient-level > span { min-width: 42px; font: 500 12px system-ui; font-variant-numeric: tabular-nums; text-align: right }
+.ambient-foot { min-height: 50px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--muted) }
+.ambient-foot button { background: var(--panel-gray); border: 1px solid var(--rule); border-radius: 22px; padding-inline: 12px; font-weight: 600 }
+@media (hover:hover) {
+    #ambient button:enabled:hover { background: var(--panel-tint); border-radius: 16px }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .sound-tiles button,#ambient-open span { transition: background-color .18s,border-color .18s }
+    #ambient:popover-open { animation: sound-in .2s ease-out }
+    @keyframes sound-in { from { opacity: 0; translate: 0 8px } }
+}
+@media (max-width: 1000px) and (min-width: 861px) {
+    .lake-home .find { width: min(624px,100% - 350px) }
+}
+@media (max-width: 860px) {
+    .lake-player .deck { padding-inline: 11px 4px }
+    .lake-player .transport { gap: 0 10px; grid-template-columns: 44px minmax(0,1fr) auto }
+    .lake-player .deck .keys { gap: 0 }
+    .lake-player .deck .keys button { width: 44px; height: 44px }
+    .lake-player .deck .keys button::after { display: none }
+    .lake-player .deck .keys [data-action=play] { background: radial-gradient(circle, var(--solid) 17.5px, transparent 18.5px) }
+    .lake-player #ambient-open { position: relative; inset: auto; margin-left: 7px; width: 110px }
+    .lake-player #ambient-open::before { position: absolute; left: -4px; content: ''; width: 1px; height: 20px; background: var(--rule) }
+    .lake-player .seek { margin-right: 9px }
+    #ambient { inset: auto 0 0; width: min(100%,500px); margin: 0 auto; max-height: 94dvh;
+        padding: 0 19px max(34px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; border-bottom: 0 }
+    #ambient::backdrop { background: #10201e55 }
+    .ambient-head { min-height: 64px; position: relative; padding-top: 10px }
+    .ambient-head::before { content: ''; position: absolute; top: 8px; left: calc(50% - 19px); width: 38px; height: 4px; background: var(--rule); border-radius: 3px }
+    .sound-tiles { margin-top: 16px }
+    .sound-tiles button { height: 82px }
+    .ambient-head [role=status],.ambient-level > span,.ambient-foot { font-size: 13px }
+    .ambient-foot { min-height: 60px }
+    .ambient-level { margin-bottom: 10px }
+}
+@media (max-width: 383px) {
+    .lake-player #ambient-open { width: 44px }
+    .lake-player #ambient-open span { width: 34px; background: none; box-shadow: none; border: none }
+    .lake-player #ambient-open b { display: none }
+    .lake-player #ambient-open span::after { top: 2px; right: 2px }
+    .lake-player .transport { column-gap: 6px }
+    .ambient-foot { font-size: 12px }
+}
+@media (max-width: 345px) {
+    .lake-player .deck .song-title { font-size: 15px }
+    .lake-player .deck .keys button { flex: none }
+    .lake .brand { font-size: 16px }
+}

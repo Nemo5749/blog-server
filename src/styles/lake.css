@@ -188,11 +188,10 @@
 .lake:not(.lake-home) main { position: relative }
 .lake .floating-player .deck {
     position: absolute; right: 0; bottom: -118px;
-    display: flex; align-items: center; padding: 7px 10px; width: 240px;
+    display: flex; align-items: center; padding: 7px 10px;
     background: var(--frost);
 }
 .lake .floating-player .deck .transport { width: 100% }
-.lake .floating-player .deck .song-title { display: block; font-size: 15px; margin-right: auto }
 .lake .floating-player .deck .record { width: 38px }
 .lake .drawer { background: var(--glass-reader) }
 .lake .drawer .playlist [aria-current=true] { background: var(--wash) }
@@ -373,7 +372,7 @@
     .archive .find input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer }
     .archive .find:focus-within { width: min(640px,100% - 32px) }
     .archive .find:focus-within input { position: static; padding-left: 10px; opacity: 1; cursor: auto; font-size: 16px }
-    .lake .floating-player .deck { right: calc(50% - 120px); bottom: -104px }
+    .lake .floating-player .deck { right: calc(50% - 138px); bottom: -104px }
     .lake:not(.lake-home) .lake-foot { min-height: 88px; border: none }
     .lake:not(.lake-home) .lake-foot a { display: none }
     .lake:not(.lake-home) .lake-foot { pointer-events: none }
