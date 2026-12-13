@@ -1,6 +1,6 @@
 ---
 name: blog-dev
-description: Use when checking team-blog repository status, managing the local Docker preview at 127.0.0.1:8080, creating/listing/verifying layout snapshots in ../blog-archives/, or starting an isolated read-only historical archive preview.
+description: Use when checking team-blog repository status, running preflight checks (staged/worktree/fix), managing the local Docker preview at 127.0.0.1:8080, creating/listing/verifying layout snapshots in ../blog-archives/, or starting an isolated read-only historical archive preview.
 ---
 
 # blog-dev
@@ -13,6 +13,7 @@ description: Use when checking team-blog repository status, managing the local D
 - 启动、重启、停止本地 `127.0.0.1:8080` 预览容器 `team-blog-local`。
 - 检查预览页面、RSS、静态资源健康状态，或读取 `team-blog-local` 日志与内存采样。
 - 整体页面改版前制作完整存档（源码白名单 + 静态站点 + 截图 + 清单 + SHA-256），列出或校验历史存档，或在独立回环端口（如 `127.0.0.1:18808`）只读预览历史版本。
+- 提交前按暂存区与工作区分开执行只读规范检查（空白、换行、JSON/YAML/TOML、合并冲突、Ruff、敏感文件、1 MiB 限制、静态构建模式、Docker 上下文、文章相对路径），或在明确授权下执行 `--fix`。
 
 ## 最小命令
 
@@ -45,11 +46,16 @@ description: Use when checking team-blog repository status, managing the local D
 ./scripts/blog snapshot verify <archive-id>
 ./scripts/blog snapshot preview <archive-id>
 ./scripts/blog snapshot preview --stop
+
+# 提交前检查（默认严格只读；--fix 仅改工作区且不自动暂存）
+./scripts/blog check
+./scripts/blog check --staged --json
+./scripts/blog check --fix
 ```
 
 ## 权限与边界
 
-- **只读与写入分离**：`status`、`preview check`、`preview stats`、`preview logs` 均为只读，无副作用；`preview`、`preview restart`、`preview stop` 仅操作目标容器 `team-blog-local`。
+- **只读与写入分离**：`status`、`check`（不含 `--fix`）、`preview check`、`preview stats`、`preview logs` 均为只读，无副作用；`check --fix` 只修改工作区文件并展示差异，绝不自动 `git add`；`preview`、`preview restart`、`preview stop` 仅操作目标容器 `team-blog-local`。
 - **保护无关服务**：绝不停止或修改 8081 提案容器（如 `home-review-local`）及其他无关容器；端口 8080 被占用时只报告冲突并退出（退出码 2）。历史预览仅绑定回环高端口（默认 `127.0.0.1:18808`），禁止使用 8080/8081，且挂载 `:ro`。
 - **不覆盖旧预览、不采信残缺存档**：制作存档时默认从当前容器导出 `site/` 并显式标注工作区源码与运行中容器是否一致；存档缺失组件或 `SHA256SUMS` 校验失败时，不得将其当作回滚依据。
 - **不串联发布动作**：本技能不执行 `git commit`、`git push` 或生产部署；推送 `main` 会触发生产构建与 Slack 通知，须等用户明确指令。

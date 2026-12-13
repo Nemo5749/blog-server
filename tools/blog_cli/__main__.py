@@ -34,7 +34,7 @@ from .status import collect_status, format_status_text
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="blog",
-        description="小组博客本地开发与运维 CLI（T1–T3：状态、预览、截图/交互测试、改版存档与视觉对比）",
+        description="小组博客本地开发与运维 CLI（T1–T4：状态、预览、截图/交互、存档/对比、提交前检查与素材管理）",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     add_output_flags(parser)
@@ -294,6 +294,62 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     s_preview.add_argument("--stop", action="store_true", help="停止对应端口的历史预览容器")
 
+    # check
+    check_parser = subparsers.add_parser(
+        "check",
+        help="只读提交前检查（分别报告暂存区与工作区问题，--fix 显式修复工作区且不自动暂存）",
+    )
+    add_output_flags(check_parser)
+    check_parser.add_argument("--staged", action="store_true", help="仅检查暂存区与项目规则")
+    check_parser.add_argument(
+        "--fix", action="store_true", help="显式自动修复工作区格式问题（返回差异，不自动暂存）"
+    )
+
+    # assets
+    assets_parser = subparsers.add_parser(
+        "assets",
+        help="美术与媒体素材扫描、未引用排查与无损原图 WebP 优化",
+    )
+    add_output_flags(assets_parser)
+    assets_sub = assets_parser.add_subparsers(dest="assets_action", metavar="<action>")
+
+    a_scan = assets_sub.add_parser(
+        "scan", help="检查图片尺寸格式、音视频大小、重复文件与原始素材泄漏风险"
+    )
+    add_output_flags(a_scan)
+    a_scan.add_argument(
+        "--include-ignored", action="store_true", help="同时统计已由 .gitignore 忽略的素材"
+    )
+
+    a_unused = assets_sub.add_parser(
+        "unused", help="只读排查疑似未引用交付素材（保留动态引用与无法确认项）"
+    )
+    add_output_flags(a_unused)
+
+    a_opt = assets_sub.add_parser(
+        "optimize", help="将指定输入目录/图片转换为独立输出目录的 WebP 交付副本"
+    )
+    add_output_flags(a_opt)
+    a_opt.add_argument(
+        "-i",
+        "--input",
+        required=True,
+        dest="input_path",
+        help="输入图片文件或目录（保留原图不修改）",
+    )
+    a_opt.add_argument(
+        "-o",
+        "--output",
+        required=True,
+        dest="output_dir",
+        help="独立输出目录（不可与输入目录相同）",
+    )
+    a_opt.add_argument("--quality", type=int, default=82, help="WebP 质量 1–100（默认 82）")
+    a_opt.add_argument(
+        "--max-width", type=int, default=None, help="可选：按比例限制最大宽度（像素）"
+    )
+    a_opt.add_argument("--lossless", action="store_true", help="使用无损 WebP 编码")
+
     return parser
 
 
@@ -497,6 +553,51 @@ def main(argv: Sequence[str] | None = None, *, repo_root: Path | None = None) ->
             result,
             as_json=as_json,
             render_text=lambda: format_snapshot_text(result, action=action, verbose=verbose),
+        )
+
+    if args.command == "check":
+        from .check import format_check_text, run_preflight_check
+
+        result = run_preflight_check(
+            root,
+            staged_only=bool(args.staged),
+            fix=bool(args.fix),
+        )
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_check_text(result, verbose=verbose),
+        )
+
+    if args.command == "assets":
+        from .assets import (
+            find_unused_assets,
+            format_assets_text,
+            optimize_assets,
+            scan_assets,
+        )
+
+        action = args.assets_action
+        if action == "scan":
+            result = scan_assets(root, include_ignored=bool(args.include_ignored))
+        elif action == "unused":
+            result = find_unused_assets(root)
+        elif action == "optimize":
+            result = optimize_assets(
+                input_path=Path(args.input_path),
+                output_dir=Path(args.output_dir),
+                quality=int(args.quality),
+                max_width=args.max_width,
+                lossless=bool(args.lossless),
+            )
+        else:
+            parser.parse_args(["assets", "--help"])
+            return EXIT_OK
+
+        return _render_and_exit(
+            result,
+            as_json=as_json,
+            render_text=lambda: format_assets_text(result, action=action, verbose=verbose),
         )
 
     parser.print_help()

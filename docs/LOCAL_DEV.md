@@ -92,6 +92,17 @@ uv run --locked --no-sync playwright install chromium
 - 存档默认不覆盖运行中的 `8080` 预览，并在清单中明确标注当前源码与已运行容器是否一致。
 - `ui diff` 仅对同页面、主题、视口与渲染条件的截图计算差异，输出差异比例与标注图，不自动更新基准图。
 
+### 提交前检查与美术资源管理
+
+```sh
+./scripts/blog check                                            # 只读分别检查暂存区、工作区与项目规则
+./scripts/blog check --staged --json                            # 仅检查暂存区（严格不写回文件）
+./scripts/blog check --fix                                      # 显式修复工作区格式并返回差异（不自动暂存）
+./scripts/blog assets scan                                      # 扫描图片尺寸/格式、音视频、重复项与原始素材风险
+./scripts/blog assets unused                                    # 只读列出疑似未引用素材与依据（保留动态/约定项）
+./scripts/blog assets optimize --input <源> --output <输出目录>  # 生成 WebP 交付副本，保留原图/透明通道/动画
+```
+
 ## 3. 新增文章与相对路径规范
 
 每篇文章放在独立的目录中：
