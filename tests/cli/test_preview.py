@@ -88,7 +88,8 @@ def _valid_routes() -> dict[str, tuple[int, str, bytes]]:
         '<!doctype html><html><body><h1>Hello</h1><img src="/_astro/diagram.webp" alt="d"></body></html>'
     ).encode("utf-8")
     tags_html = (
-        '<!doctype html><html><body><a href="/tags/notes/">#notes</a></body></html>'
+        '<!doctype html><html><body><a href="/tags/notes/">#notes</a>'
+        '<a href="/tags/小白入门/">#小白入门</a></body></html>'
     ).encode("utf-8")
     return {
         "/": (200, "text/html; charset=utf-8", home_html),
@@ -96,6 +97,11 @@ def _valid_routes() -> dict[str, tuple[int, str, bytes]]:
         "/posts/hello-world/": (200, "text/html; charset=utf-8", post_html),
         "/tags/": (200, "text/html; charset=utf-8", tags_html),
         "/tags/notes/": (200, "text/html; charset=utf-8", b"<html><body>#notes</body></html>"),
+        "/tags/%E5%B0%8F%E7%99%BD%E5%85%A5%E9%97%A8/": (
+            200,
+            "text/html; charset=utf-8",
+            "<html><body>#小白入门</body></html>".encode("utf-8"),
+        ),
         "/about/": (200, "text/html; charset=utf-8", b"<html><body>About</body></html>"),
         "/rss.xml": (200, "application/xml; charset=utf-8", rss),
         "/_astro/site.css": (200, "text/css", b"body{color:#000}"),
@@ -123,7 +129,7 @@ class TestPreviewHealthChecks(unittest.TestCase):
 
             self.assertTrue(ok, msg=errors)
             self.assertEqual(errors, [])
-            self.assertEqual(data["pages_checked"], 6)
+            self.assertEqual(data["pages_checked"], 7)
             self.assertEqual(data["rss_items"], 1)
             self.assertEqual(data["assets_checked"], 5)
             check_names = {c["name"] for c in checks}

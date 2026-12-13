@@ -302,8 +302,16 @@ def _discover_key_public_files(repo_root: Path) -> list[str]:
 
 def _fetch_url(url: str, timeout: float = 10.0) -> tuple[int | None, str, bytes, str | None]:
     """Fetch a local preview URL bypassing system HTTP proxies."""
+    parsed = urllib.parse.urlsplit(url)
+    encoded_path = urllib.parse.quote(
+        urllib.parse.unquote(parsed.path),
+        safe="/:@!$&'()*+,;=-._~",
+    )
+    safe_url = urllib.parse.urlunsplit(
+        (parsed.scheme, parsed.netloc, encoded_path, parsed.query, "")
+    )
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    req = urllib.request.Request(url, headers={"User-Agent": "team-blog-cli/0.1"})
+    req = urllib.request.Request(safe_url, headers={"User-Agent": "team-blog-cli/0.1"})
     try:
         with opener.open(req, timeout=timeout) as resp:
             status = getattr(resp, "status", None) or resp.getcode()
