@@ -1,7 +1,15 @@
 ---
 import Icon from './Icon.astro';
 import '../styles/ambient.css';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 const sources = [['lake', '湖水'], ['wind', '林风'], ['rain', '细雨']] as const;
+// The loops keep fixed names, so a content hash in the URL makes browsers fetch a replaced file
+// instead of reusing the old one from cache.
+const url = (id: string) => {
+    const hash = createHash('sha256').update(readFileSync(`public/ambient/${id}.mp3`)).digest('hex').slice(0, 10);
+    return `/ambient/${id}.mp3?v=${hash}`;
+};
 ---
 <div id="ambient" popover="auto" role="dialog" aria-labelledby="ambient-title" data-state="off">
     <div class="ambient-head">
@@ -13,7 +21,7 @@ const sources = [['lake', '湖水'], ['wind', '林风'], ['rain', '细雨']] as 
     </div>
     <div class="sound-tiles" role="group" aria-label="选择声源">
         {sources.map(([id, label]) => (
-            <button type="button" data-source={id} aria-label={label} aria-pressed="false">
+            <button type="button" data-source={id} data-src={url(id)} aria-label={label} aria-pressed="false">
                 <Icon name={id} size={21} />
                 {label}
                 <small>已选</small>

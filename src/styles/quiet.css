@@ -1,0 +1,112 @@
+/* Reserve space without changing the search bar's position on entry. */
+html:has(.lake-home) { scrollbar-gutter: stable }
+html:has(.lake-home[data-quiet]) { overflow: hidden }
+html:not(.js) #quiet-switch { display: none }
+.js .lake-home .hero-search label.pane { padding-right: 69px }
+#quiet-switch {
+    position: absolute; top: 50%; transform: translateY(-50%); right: 9px; color: var(--pine);
+    width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
+}
+#quiet-switch::before { content: ''; position: absolute; left: -4px; height: 18px; border-left: 1px solid var(--menu-line) }
+/* By day the divider is a faint ink hairline rather than a white stroke. */
+:root:not([data-theme=dark]) #quiet-switch::before { border-left-color: rgba(48, 45, 38, .14) }
+#quiet-switch svg { display: none }
+body:not([data-quiet]) #quiet-switch svg:first-child,
+[data-quiet=auto] #quiet-switch svg:nth-child(2),
+[data-quiet=fixed] #quiet-switch svg:last-child { display: block }
+#quiet-switch:is(:hover,:focus-visible) { background: var(--menu-chip) }
+#quiet-switch:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px }
+#quiet-dock button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px }
+.quiet-tip {
+    position: absolute; bottom: calc(100% + 12px); right: 0; padding: 6px 14px;
+    background: #16211fd9; color: #fff9ea; font-size: 13px; border-radius: 18px;
+    opacity: 0; pointer-events: none;
+}
+#quiet-switch:is(:hover,:focus-visible) + .quiet-tip { opacity: 1 }
+[data-quiet] :is(.masthead,.motto,.intro,.lake-player,.journal,.recent-project,.lake-foot,.song-tail,#back-to-top) {
+    opacity: 0; pointer-events: none;
+}
+/* The native popover remains in the top layer while its original player fades. */
+[data-quiet] #ambient:popover-open { pointer-events: auto }
+#quiet-dock {
+    position: fixed; z-index: 9; left: 50%; bottom: max(32px,env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; align-items: center; gap: 9px; max-width: calc(100% - 32px); width: max-content;
+    color: var(--ink); padding: 5px 8px; background: color-mix(in srgb,var(--paper) 83%,transparent);
+    -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px); border-radius: 44px;
+    border: 1px solid var(--edge); box-shadow: 0 6px 24px #0c1b1924,inset 0 1px #fff2;
+    opacity: 0; visibility: hidden;
+}
+[data-quiet] #quiet-dock { opacity: 1; visibility: visible }
+#quiet-dock button {
+    width: 44px; height: 44px; display: grid; place-items: center;
+    position: relative; flex: none; border-radius: 50%; color: var(--pine);
+}
+#quiet-dock button:hover { background: var(--wash) }
+.quiet-sound::before { content: ''; position: absolute; height: 20px; border-left: 1px solid var(--rule); left: -2px }
+[data-ambient=on] .quiet-sound::after {
+    content: ''; position: absolute; right: 3px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--pine);
+}
+#quiet-dock.playing path:first-of-type:not(:only-of-type),
+#quiet-dock:not(.playing) path:last-of-type:not(:only-of-type),
+#quiet-dock[data-ambient=muted] .quiet-sound svg:first-child,
+#quiet-dock:not([data-ambient=muted]) .quiet-sound svg:last-child,
+#quiet-dock:not(.playing)[data-ambient=on] .quiet-track,
+#quiet-dock:is(.playing,:not([data-ambient=on])) .quiet-source { display: none }
+#quiet-dock > span {
+    font: 500 17px/26px var(--serif); letter-spacing: .04em; text-align: center; min-width: 110px;
+    padding: 0 10px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+#quiet-dock.playing .quiet-track { width: 16em }
+@media (min-width: 861px) {
+    [data-quiet=fixed] #ambient:popover-open {
+        inset: auto auto max(104px,calc(env(safe-area-inset-bottom) + 68px)) 50%; transform: translateX(-50%);
+        max-height: calc(100dvh - 116px);
+    }
+}
+@media (max-width: 860px) {
+    #quiet-dock { bottom: max(20px,env(safe-area-inset-bottom)); padding: 4px 6px; gap: 4px }
+    #quiet-dock > span { font-size: 16px; padding: 0 3px }
+    #quiet-dock.playing .quiet-track { width: 12.5em }
+    #quiet-switch { right: 5px }
+    .js .lake-home .hero-search label.pane { padding-right: 58px }
+}
+@media (max-height: 740px) and (min-width: 861px) {
+    #quiet-dock { left: auto; right: 18px; bottom: 16px; transform: none }
+    #quiet-dock.playing .quiet-track { width: 10em; padding: 0; font-size: 16px }
+    [data-quiet=fixed] #ambient:popover-open { inset: auto 18px 82px auto; transform: none; max-height: calc(100dvh - 94px) }
+}
+@media (max-height: 639px) and (max-width: 860px), (max-height: 520px) {
+    .lake-home[data-quiet=fixed] { --feet: 59svh }
+    [data-quiet=fixed] .hero-search {
+        position: fixed; top: 25svh; left: 50%; margin: 0; width: min(624px,100% - 32px); transform: translateX(-50%);
+    }
+}
+@media (max-height: 520px) {
+    .lake-home[data-quiet=fixed] { --feet: 57svh; --art: clamp(690px,120vw,900px) }
+    [data-quiet=fixed] .hero-search { top: 7svh; width: min(540px,100% - 32px) }
+    #quiet-dock { bottom: 8px }
+}
+@media (max-width: 360px) {
+    .js .lake-home .hero-search label.pane { padding-left: 12px; gap: 8px }
+    .lake-home .hero-search input { font-size: 15px }
+}
+@media (max-height: 740px) and (min-width: 861px) and (max-width: 950px) {
+    #quiet-dock.playing .quiet-track { width: 9em; font-size: 15px }
+    #quiet-dock { right: 12px; gap: 5px }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .lake-home :is(.masthead,.motto,.intro,.lake-player,.journal,.recent-project,.lake-foot,.song-tail) {
+        transition: opacity .18s;
+    }
+    /* The two hero cards also ease their hover lift; listed here so quiet mode keeps its fade. */
+    .lake-home :is(.intro,.lake-player) {
+        transition: opacity .18s, transform .32s cubic-bezier(.22, 1, .36, 1), border-color .25s ease, box-shadow .32s ease;
+    }
+    [data-quiet] :is(.masthead,.motto,.intro,.lake-player,.journal,.recent-project,.lake-foot,.song-tail) {
+        transition-duration: .42s;
+    }
+    [data-quiet] :is(.intro,.lake-player) { transition-duration: .42s, .32s, .25s, .32s }
+    [data-quiet=auto] .quiet-tip { animation: quiet-hint 3.6s }
+    @keyframes quiet-hint { 10%,90% { opacity: 1 } }
+    [data-quiet] #quiet-dock { transition: opacity .26s .16s }
+}

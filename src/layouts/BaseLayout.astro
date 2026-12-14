@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/homes.css';
 import '../styles/lake.css';
+import '../styles/masthead.css';
 import { ClientRouter } from 'astro:transitions';
 import SoupPot from '../components/SoupPot.astro';
 import WaterSwitch from '../components/WaterSwitch.astro';
@@ -9,6 +10,8 @@ import MusicPlayer from '../components/MusicPlayer.astro';
 import AuthorName from '../components/AuthorName.astro';
 import AvatarSlot from '../components/AvatarSlot.astro';
 import ProfileSidebar from '../components/ProfileSidebar.astro';
+import Search from '../components/Search.astro';
+import { getSortedPosts } from '../lib/posts';
 import { siteProfile } from '../lib/site';
 
 interface Props {
@@ -29,6 +32,9 @@ const navItems = [
     ['/tags/', '文章', archive || path.startsWith('/posts/')],
     ['/projects/', '项目', projects || hills],
 ] as const;
+// Every page but the hills template keeps search in the masthead instead of a site title.
+const searchBar = !hills;
+const posts = searchBar ? await getSortedPosts() : [];
 ---
 <!doctype html>
 <html lang="zh-CN" data-theme="light" transition:animate="none">
@@ -36,9 +42,12 @@ const navItems = [
         <ClientRouter fallback="swap" />
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#615d50" />
         <meta name="description" content={description} />
         <title>{title ? `${title} · ${siteProfile.siteName}` : siteProfile.siteName}</title>
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
         <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="alternate" type="application/rss+xml" title={siteProfile.siteName} href="/rss.xml" />
         <script is:inline>
             document.documentElement.classList.add('js');
@@ -63,9 +72,11 @@ const navItems = [
         </script>
     </head>
     <body id="top" class:list={{ hills, lake, 'lake-home': isHome, archive, projects, 'project-page': path === '/projects/blog-server/' }}>
-        <header class="masthead">
+        <header class:list={['masthead', { 'search-masthead': searchBar }]}>
             <div class="wrap masthead-inner">
-                <a class="brand" href="/"><AvatarSlot size="sm" />{siteProfile.siteName}</a>
+                {searchBar
+                    ? <Search posts={posts} projects name="nav-search" class="nav-search" />
+                    : <a class="brand" href="/"><AvatarSlot size="sm" />{siteProfile.siteName}</a>}
                 {isHome && <WaterSwitch />}
                 <button type="button" id="theme-toggle" aria-label="切换明暗主题">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
@@ -123,10 +134,29 @@ const navItems = [
             </button>
         )}
 
+        <script>
+            import { setupSearch } from '../lib/search';
+            document.addEventListener('astro:page-load', setupSearch);
+        </script>
         <script is:inline>
             function labelTheme() {
                 document.getElementById('theme-toggle')?.setAttribute('aria-label',
                     document.documentElement.dataset.theme === 'dark' ? '切换到日间' : '切换到夜间');
+            }
+            function syncThemeColor() {
+                const meta = document.querySelector('meta[name="theme-color"]');
+                if (!meta) return;
+                const color = getComputedStyle(document.documentElement).getPropertyValue('--overscroll-top').trim();
+                if (color) meta.setAttribute('content', color);
+            }
+            function syncOverscrollEdge(prefer) {
+                const root = document.documentElement;
+                const max = Math.max(0, root.scrollHeight - window.innerHeight);
+                const isLakeInner = document.body.classList.contains('lake') && !document.body.classList.contains('lake-home');
+                if (isLakeInner && root.scrollHeight <= 1120) root.dataset.lakeShort = 'true';
+                else delete root.dataset.lakeShort;
+                const edge = prefer || (max > 0 && window.scrollY > max * 0.5 ? 'bottom' : 'top');
+                if (root.dataset.scrollEdge !== edge) root.dataset.scrollEdge = edge;
             }
             function syncBackToTop() {
                 const btn = document.getElementById('back-to-top');
@@ -139,7 +169,7 @@ const navItems = [
             function applyLakeMotion(immediate) {
                 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
                 const layer = document.querySelector('.lake .landscape');
-                const header = document.querySelector('.lake .masthead');
+                const header = document.querySelector('.search-masthead, .lake .masthead');
                 if (!layer && !header) return;
                 const y = window.scrollY;
                 const navTarget = Math.min(1, Math.max(0, (y - 8) / 172));
@@ -155,7 +185,11 @@ const navItems = [
                     if (Math.abs(smoothNav - navPCurrent) < 0.002) navPCurrent = smoothNav;
                     if (Math.abs(lakeTarget - lakeLagCurrent) < 0.2) lakeLagCurrent = lakeTarget;
                 }
-                if (header) header.style.setProperty('--nav-p', navPCurrent.toFixed(4));
+                if (header) {
+                    header.style.setProperty('--nav-p', navPCurrent.toFixed(4));
+                    header.toggleAttribute('data-capsule', navPCurrent > .5);
+                }
+                syncHeroSearch();
                 if (layer) {
                     layer.style.setProperty('--lake-parallax', lakeLagCurrent.toFixed(2) + 'px');
                     const scale = 1 + (Math.abs(lakeLagCurrent) / maxShift) * (window.innerWidth <= 860 ? 0.02 : 0.025);
@@ -168,8 +202,20 @@ const navItems = [
                     });
                 }
             }
+            // On the home page the masthead search waits until the hero search has scrolled under it,
+            // so one search is on screen at a time.
+            function syncHeroSearch() {
+                const hero = document.querySelector('.hero-search');
+                const nav = document.querySelector('.nav-search');
+                if (!nav) return;
+                const header = document.querySelector('.masthead');
+                const out = !hero || hero.getBoundingClientRect().bottom < (header?.getBoundingClientRect().bottom ?? 0) + 8;
+                if (!out && nav.contains(document.activeElement)) return;
+                if (header) header.toggleAttribute('data-search-ready', out);
+                nav.inert = !out;
+            }
             function syncLakeMotion(immediate) {
-                if (!document.querySelector('.lake')) return;
+                if (!document.querySelector('.lake, .search-masthead')) return;
                 if (immediate) {
                     cancelAnimationFrame(lakeMotionRaf);
                     lakeMotionRaf = 0;
@@ -211,17 +257,41 @@ const navItems = [
             }
             document.addEventListener('astro:page-load', () => {
                 labelTheme();
+                syncOverscrollEdge();
+                syncThemeColor();
                 syncBackToTop();
                 syncLakeMotion(true);
+                syncHeroSearch();
                 setupCardReveal();
             });
             window.addEventListener('scroll', () => {
+                syncOverscrollEdge();
                 syncBackToTop();
                 syncLakeMotion(false);
+                syncHeroSearch();
             }, { passive: true });
+            window.addEventListener('wheel', event => {
+                const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                if (event.deltaY < 0 && window.scrollY <= 2) syncOverscrollEdge('top');
+                else if (event.deltaY > 0 && window.scrollY >= max - 2) syncOverscrollEdge('bottom');
+            }, { passive: true });
+            let touchStartY = 0;
+            window.addEventListener('touchstart', event => {
+                if (event.touches.length) touchStartY = event.touches[0].clientY;
+            }, { passive: true });
+            window.addEventListener('touchmove', event => {
+                if (!event.touches.length) return;
+                const dy = event.touches[0].clientY - touchStartY;
+                const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                if (dy > 0 && window.scrollY <= 2) syncOverscrollEdge('top');
+                else if (dy < 0 && window.scrollY >= max - 2) syncOverscrollEdge('bottom');
+            }, { passive: true });
+            window.addEventListener('resize', () => syncOverscrollEdge(), { passive: true });
             window.addEventListener('pageshow', event => {
                 if (event.persisted) restoreTheme();
                 labelTheme();
+                syncOverscrollEdge();
+                syncThemeColor();
                 syncBackToTop();
                 syncLakeMotion(true);
             });
@@ -231,6 +301,7 @@ const navItems = [
                     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
                     try { localStorage.setItem('blog-theme', root.dataset.theme); } catch {}
                     labelTheme();
+                    syncThemeColor();
                 }
                 if (event.target.closest('#back-to-top')) {
                     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

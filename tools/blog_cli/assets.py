@@ -16,6 +16,7 @@ from .common import (
     EXIT_USAGE_OR_PREREQ,
     CommandResult,
     run_cmd,
+    size_limit,
 )
 
 MAX_GIT_ASSET_BYTES = 1024 * 1024  # 1 MiB
@@ -169,6 +170,14 @@ def _in_docker_build_context(rel_path: str) -> bool:
         return True
     if norm.startswith("assets/design/soup-pot/scene/"):
         return True
+    # Article backdrops: only each scene's day.* and night.* images, not notes beside them.
+    parts = norm.split("/")
+    if (
+        len(parts) == 4
+        and norm.startswith("assets/design/post-backdrops/")
+        and Path(parts[3]).stem in {"day", "night"}
+    ):
+        return True
     if norm in {
         "assets/design/soup-pot/motion.js",
         "assets/design/soup-pot/playback.json",
@@ -264,7 +273,7 @@ def scan_assets(repo_root: Path, *, include_ignored: bool = False) -> CommandRes
                 "enters_docker": enters_docker,
             }
             images.append(info)
-            if enters_git and size > MAX_GIT_ASSET_BYTES:
+            if enters_git and size > size_limit(rel, MAX_GIT_ASSET_BYTES):
                 oversized.append({"path": rel, "kind": "image", "bytes": size})
             if enters_docker and (
                 (w and w > LARGE_IMAGE_DIMENSION) or (h and h > LARGE_IMAGE_DIMENSION)
@@ -281,7 +290,7 @@ def scan_assets(repo_root: Path, *, include_ignored: bool = False) -> CommandRes
                 "enters_docker": enters_docker,
             }
             media.append(info)
-            if enters_git and size > MAX_GIT_ASSET_BYTES:
+            if enters_git and size > size_limit(rel, MAX_GIT_ASSET_BYTES):
                 oversized.append({"path": rel, "kind": kind, "bytes": size})
 
         if ext in IMAGE_EXTS or ext in AUDIO_EXTS or ext in VIDEO_EXTS:

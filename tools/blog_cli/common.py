@@ -45,6 +45,20 @@ _SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
+# Files allowed past the 1 MiB repository limit, each with its own cap. Keep this list short and
+# give the reason; everything else stays under 1 MiB.
+SIZE_EXCEPTIONS: dict[str, int] = {
+    # Full-length guqin track for the lake playlist (stereo Opus, 48 kbps, about 6 min).
+    "public/music/lake/liu-shui.opus": 3 * 1024 * 1024,
+}
+
+
+def size_limit(rel_path: str, default: int) -> int:
+    """Return the byte cap for a repo-relative path, honouring SIZE_EXCEPTIONS."""
+    key = rel_path.replace("\\", "/").removeprefix("./")
+    return SIZE_EXCEPTIONS.get(key, default)
+
+
 @dataclass
 class CommandRun:
     """Result of executing an external subprocess without shell expansion."""

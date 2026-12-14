@@ -1,0 +1,99 @@
+/* Search masthead: search on the left, navigation on the right, no site title.
+   At the top the row floats over the page; scrolling (--nav-p, 0 to 1) draws it into a capsule. */
+.search-masthead {
+    --cap-bg: rgba(24, 36, 32, .60);
+    --cap-line: rgba(255, 226, 184, .34);
+    --cap-ink: #fff7e7;
+    --cap-accent: #ffd29c;
+    --cap-shadow: 0 12px 32px rgba(10, 18, 16, .26);
+    position: sticky; top: 0; z-index: 30;
+    background: transparent; border: 0; box-shadow: none; backdrop-filter: none;
+    padding: 10px 0 0; pointer-events: none;
+    color: var(--cap-ink);
+}
+[data-theme=dark] .search-masthead { --cap-bg: rgba(8, 18, 30, .66); --cap-line: rgba(255, 210, 156, .24) }
+/* Paper pages (article, about, 404) have a pale backdrop, so the row uses ink until the capsule forms. */
+body:not(.lake) .search-masthead { --cap-ink: var(--ink); --cap-accent: var(--accent); --mast-w: min(90%, 1256px) }
+@media (max-width: 1100px) { body:not(.lake) .search-masthead { --mast-w: 92% } }
+@media (max-width: 680px) { body:not(.lake) .search-masthead { --mast-w: calc(100% - 24px) } }
+body:not(.lake) .search-masthead[data-capsule] { --cap-ink: #fff7e7; --cap-accent: #ffd29c }
+.search-masthead .masthead-inner {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    width: calc(var(--mast-w, min(1088px, 100% - 64px)) - var(--nav-p, 0) * min(188px, 14vw));
+    min-height: calc(60px - var(--nav-p, 0) * 6px);
+    margin-inline: auto; padding-inline: calc(4px + var(--nav-p, 0) * 10px);
+    border-radius: 999px; pointer-events: auto;
+}
+.search-masthead .masthead-inner > * { position: relative; z-index: 1 }
+.search-masthead .masthead-inner::before {
+    content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 245, 224, .10), transparent 55%), var(--cap-bg);
+    -webkit-backdrop-filter: blur(32px) saturate(1.3); backdrop-filter: blur(32px) saturate(1.3);
+    border: 1px solid var(--cap-line); box-shadow: var(--cap-shadow), inset 0 1px 1px rgba(255, 245, 224, .24);
+    opacity: var(--nav-p, 0);
+    transform: translate3d(0, calc((1 - var(--nav-p, 0)) * -4px), 0) scale(calc(.985 + var(--nav-p, 0) * .015));
+}
+
+/* The search takes the room the title used to; nav and controls keep their width. */
+.nav-search { flex: 1; min-width: 0; max-width: 520px; margin-right: auto }
+.nav-search label.pane { height: calc(44px - var(--nav-p, 0) * 4px); padding: 0 12px 0 14px; gap: 10px; border-radius: 12px }
+.nav-search input { font-size: 15px }
+.nav-search label svg { width: 18px; height: 18px }
+.nav-search .search-results { width: max(100%, 420px); top: calc(100% + 12px) }
+/* On the home page the masthead search waits until the hero search has scrolled away. */
+.lake-home .search-masthead:not([data-search-ready]) .nav-search { opacity: 0; visibility: hidden; translate: 0 -4px }
+
+.search-masthead #navigation { display: flex; gap: 6px; font-size: 15px }
+.search-masthead #navigation a, .search-masthead #theme-toggle, .search-masthead #menu-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--cap-ink); background: transparent; border: 0; min-width: 44px; min-height: 0; padding: 0 14px;
+    height: 36px; border-radius: 999px; font-weight: 500; text-decoration: none;
+    text-shadow: 0 1px 10px rgba(15, 22, 18, calc(.55 * (1 - var(--nav-p, 0))));
+}
+body:not(.lake) .search-masthead :is(#navigation a, #theme-toggle, #menu-toggle) { text-shadow: none }
+body:not(.lake) .search-masthead[data-capsule] #navigation a[aria-current] { background: rgba(255, 210, 156, .16); box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .28) }
+.search-masthead #theme-toggle, .search-masthead #menu-toggle { padding: 0 10px }
+.search-masthead #menu-toggle { display: none }
+html:not(.js) .search-masthead #theme-toggle { display: none }
+.search-masthead #theme-toggle { color: var(--cap-accent) }
+.search-masthead :is(#navigation a, #theme-toggle, #menu-toggle):hover { color: var(--cap-accent); background: rgba(255, 245, 224, .10) }
+.search-masthead #navigation a[aria-current] {
+    color: var(--cap-accent); background: rgba(255, 210, 156, .16); box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .28);
+}
+body:not(.lake) .search-masthead #navigation a[aria-current] { background: var(--tint); box-shadow: inset 0 0 0 1px var(--border) }
+
+@media (prefers-reduced-motion: no-preference) {
+    .nav-search { transition: opacity .3s ease-out, translate .4s cubic-bezier(.22, 1, .36, 1), visibility .3s }
+}
+@media (max-width: 860px) {
+    .search-masthead .masthead-inner { width: calc(100% - 32px); gap: 8px }
+    .nav-search { max-width: none }
+    .search-masthead #navigation a { padding: 0 11px }
+}
+/* Phones: search, sound (home), theme and menu share one row; the nav drops below as a sheet. */
+@media (max-width: 680px) {
+    .search-masthead { padding-top: 8px }
+    .search-masthead .masthead-inner { width: calc(100% - 24px); gap: 2px; padding-inline: calc(2px + var(--nav-p, 0) * 6px); min-height: 52px }
+    .nav-search { margin-right: 4px }
+    .nav-search kbd { display: none }
+    .nav-search .search-results { width: 100%; max-height: min(64svh, 460px) }
+    .search-masthead:has(.nav-search:focus-within) .nav-search { flex-basis: 100% }
+    .search-masthead .water-switch { order: 1 }
+    .search-masthead #theme-toggle { order: 2 }
+    .search-masthead #menu-toggle { display: grid; place-items: center; order: 3 }
+    .search-masthead #navigation {
+        position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-wrap: wrap; order: 4;
+        padding: 8px 12px; gap: 6px; border-radius: 18px;
+        -webkit-backdrop-filter: blur(28px) saturate(1.25); backdrop-filter: blur(28px) saturate(1.25);
+        background: rgba(24, 36, 32, .84); border: 1px solid rgba(255, 226, 184, .28);
+        box-shadow: 0 12px 28px rgba(10, 18, 16, .28);
+    }
+    .search-masthead #navigation a { color: #fff7e7; text-shadow: none; font-size: 14px; padding: 0 10px }
+    .search-masthead #navigation a[aria-current],
+    body:not(.lake) .search-masthead #navigation a[aria-current] { color: #ffd29c; background: rgba(255, 210, 156, .16); box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .28) }
+    [data-theme=dark] .search-masthead #navigation { background: rgba(8, 18, 30, .88); border-color: rgba(255, 210, 156, .20) }
+    .js .search-masthead #menu-toggle[aria-expanded="false"] + #navigation { display: none }
+    /* While typing, the other controls step aside and the field spans the row. */
+    .search-masthead:has(.nav-search:focus-within) :is(.water-switch, #theme-toggle, #menu-toggle) { display: none }
+    .search-masthead:has(.nav-search:focus-within) .nav-search { margin-right: 0 }
+}

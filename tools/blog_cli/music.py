@@ -14,6 +14,7 @@ from .common import (
     EXIT_USAGE_OR_PREREQ,
     CommandResult,
     run_cmd,
+    size_limit,
 )
 
 MAX_MEDIA_BYTES = 1024 * 1024  # 1 MiB
@@ -418,7 +419,7 @@ def check_music(repo_root: Path) -> CommandResult:
                                 "message": f"曲目 `{label}` 音频文件为空：`public{url}`",
                             }
                         )
-                    elif audio_bytes > MAX_MEDIA_BYTES:
+                    elif audio_bytes > size_limit(f"public{url}", MAX_MEDIA_BYTES):
                         issues.append(
                             {
                                 "check": "music_size",

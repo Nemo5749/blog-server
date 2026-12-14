@@ -57,6 +57,43 @@ def _make_min_blog_repo(root: Path) -> Path:
     return repo
 
 
+class TestSizeExceptions(unittest.TestCase):
+    def test_only_listed_files_get_a_larger_cap(self) -> None:
+        from tools.blog_cli.common import SIZE_EXCEPTIONS, size_limit
+
+        one_mib = 1024 * 1024
+        listed = "public/music/lake/liu-shui.opus"
+        self.assertIn(listed, SIZE_EXCEPTIONS)
+        self.assertEqual(size_limit(listed, one_mib), SIZE_EXCEPTIONS[listed])
+        self.assertEqual(size_limit("./" + listed, one_mib), SIZE_EXCEPTIONS[listed])
+        self.assertEqual(size_limit("public/music/lake/other.opus", one_mib), one_mib)
+        self.assertEqual(size_limit("public/huge.bin", one_mib), one_mib)
+
+    def test_listed_file_is_still_capped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = _make_min_blog_repo(Path(tmp).resolve())
+            target = repo / "public" / "music" / "lake" / "liu-shui.opus"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"\x00" * (2 * 1024 * 1024))
+            _git(repo, "add", "public/music/lake/liu-shui.opus")
+            res = run_preflight_check(repo)
+            flagged = {
+                i.get("file")
+                for i in res.data["staged"]["issues"]
+                if i["check"] == "large_file_limit"
+            }
+            self.assertNotIn("public/music/lake/liu-shui.opus", flagged)
+            target.write_bytes(b"\x00" * (3 * 1024 * 1024 + 1))
+            _git(repo, "add", "public/music/lake/liu-shui.opus")
+            res = run_preflight_check(repo)
+            flagged = {
+                i.get("file")
+                for i in res.data["staged"]["issues"]
+                if i["check"] == "large_file_limit"
+            }
+            self.assertIn("public/music/lake/liu-shui.opus", flagged)
+
+
 class TestPreflightCheck(unittest.TestCase):
     def test_detects_oversized_sensitive_conflict_syntax_and_post_links(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -11,7 +11,8 @@ export function setupAmbient() {
     const compact = matchMedia('(max-width: 860px)');
     let state: 'off' | 'loading' | 'on' | 'error' = 'off';
     let selected: HTMLButtonElement | undefined;
-    let volume = 65;
+    // Every source opens quietly at 10%; the user raises it from there.
+    let volume = 10;
     let muted = false;
     let context: AudioContext | undefined;
     let current: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
@@ -27,6 +28,12 @@ export function setupAmbient() {
         panel.dataset.state = trigger.dataset.state = on && muted ? 'muted' : state;
         if (status.textContent !== message) status.textContent = message;
         trigger.setAttribute('aria-label', '环境音，' + message);
+        const dock = document.getElementById('quiet-dock');
+        if (dock) {
+            dock.dataset.ambient = panel.dataset.state;
+            dock.querySelector('.quiet-sound')!.setAttribute('aria-label', '环境音，' + message);
+            dock.querySelector('.quiet-source')!.textContent = name + ' · ' + level + '%';
+        }
         trigger.querySelector('b')!.textContent = on ? muted ? '已静音' : name : '环境音';
         for (const tile of tiles) {
             const failed = tile === selected && state === 'error';
@@ -87,7 +94,7 @@ export function setupAmbient() {
             // Resume directly in the user gesture, before fetching the first loop.
             const ctx = context ??= new AudioContext();
             await ctx.resume();
-            const response = await fetch('/ambient/' + tile.dataset.source + '.mp3', { signal: request.signal });
+            const response = await fetch(tile.dataset.src || '/ambient/' + tile.dataset.source + '.mp3', { signal: request.signal });
             if (!response.ok) throw new Error(String(response.status));
             const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
             if (request.signal.aborted) return;
@@ -137,7 +144,7 @@ export function setupAmbient() {
 
     const isOpen = () => panel.matches(':popover-open');
     function position() {
-        if (!isOpen() || compact.matches) return;
+        if (!isOpen() || compact.matches || document.body.dataset.quiet) return;
         const anchor = trigger.getBoundingClientRect();
         const w = panel.offsetWidth, h = panel.offsetHeight;
         const above = anchor.bottom + h + 16 > innerHeight;
@@ -147,7 +154,9 @@ export function setupAmbient() {
     }
     const resize = new ResizeObserver(position);
     panel.addEventListener('toggle', () => {
-        trigger.setAttribute('aria-expanded', String(isOpen()));
+        const opener = document.body.dataset.quiet
+            ? document.querySelector<HTMLButtonElement>('.quiet-sound')! : trigger;
+        opener.setAttribute('aria-expanded', String(isOpen()));
         if (isOpen()) {
             render();
             position();
@@ -160,7 +169,7 @@ export function setupAmbient() {
             window.removeEventListener('resize', position);
             window.removeEventListener('scroll', position);
             if (panel.contains(document.activeElement) || document.activeElement === document.body) {
-                trigger.focus({ preventScroll: true });
+                opener.focus({ preventScroll: true });
             }
         }
     });
@@ -187,6 +196,7 @@ export function setupAmbient() {
     document.addEventListener('astro:before-swap', () => { if (isOpen()) panel.hidePopover(); });
     document.addEventListener('astro:page-load', () => {
         if (document.body.classList.contains('hills')) turnOff();
+        else if (document.body.classList.contains('lake-home')) render();
     });
     render();
 }

@@ -12,7 +12,8 @@ html:not(.js) .deck { display: none }
     box-shadow: inset 0 0 0 2px #ffffffb0, 0 0 0 1px var(--rule);
     animation: vinyl 22s linear infinite paused;
 }
-[data-playlist="lake"][data-song="1"] .record { background-image: url('../../assets/design/soup-pot/scene/night.webp') }
+/* The lake records share one painting; the girl sits left of the spindle so the hole never covers her. */
+[data-playlist="lake"] .record { background-image: url('../assets/player/record-lakeside.webp') }
 .record::before {
     content: ""; position: absolute; inset: 42%; border-radius: 50%; background: var(--paper);
     box-shadow: 0 0 0 3px #38281755;

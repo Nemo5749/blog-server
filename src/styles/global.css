@@ -22,6 +22,8 @@
     --brown: #744818;
     --focus: #a96827;
     --glass-reader: color-mix(in srgb, var(--paper) 88%, transparent);
+    --overscroll-top: var(--bg);
+    --overscroll-bottom: var(--bg);
     --masthead-h: 84px;
     --serif: Georgia, "Songti SC", "Noto Serif SC", "SimSun", serif;
 }
@@ -46,6 +48,20 @@
     --honey: #453e31;
     --brown: #f2ce8d;
     --focus: #a6cfbe;
+}
+html {
+    background-color: var(--overscroll-top);
+}
+html[data-scroll-edge="bottom"] {
+    background-color: var(--overscroll-bottom);
+}
+html:has(.post) {
+    --overscroll-top: #fbf8ef;
+    --overscroll-bottom: #eee5cd;
+}
+html[data-theme="dark"]:has(.post) {
+    --overscroll-top: #1b2f3c;
+    --overscroll-bottom: #233745;
 }
 body {
     min-height: 100vh;
@@ -73,7 +89,7 @@ main { flex: 1; padding-block: 36px 48px }
 }
 
 /* Navigation and controls */
-.masthead {
+.masthead:not(.search-masthead) {
     position: sticky;
     top: 0;
     z-index: 30;
@@ -86,7 +102,7 @@ main { flex: 1; padding-block: 36px 48px }
     display: flex;
     align-items: center;
 }
-.masthead-inner { min-height: 83px; gap: 24px }
+.masthead:not(.search-masthead) .masthead-inner { min-height: 83px; gap: 24px }
 .brand { font: bold 29px var(--serif); gap: 15px; color: inherit; margin-right: auto }
 .portrait { border-radius: 14px; aspect-ratio: 1; height: auto; object-fit: cover; background: white; border: 3px solid #fffdf6eb; box-shadow: 0 0 0 1px var(--rule) }
 .portrait-sm { width: 46px }
@@ -166,8 +182,13 @@ main { flex: 1; padding-block: 36px 48px }
 .post-row { position: relative; padding: 17px 24px 19px }
 .post-row:hover { border-color: var(--border) }
 .post-row h2 { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; margin: 6px 0 10px }
-.post-row h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px }
-.post-row :is(.post-tags a, .author-name) { position: relative; z-index: 1 }
+/* The whole card opens the post: the title link stretches over the card, above the static text,
+   and only the tag and author links sit higher so they keep their own targets. The non-link parts
+   of those rows ignore the pointer, so presses never fall through to the card itself. */
+.post-row h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit }
+.post-row :is(.post-date, .post-tags) { pointer-events: none }
+.post-row :is(.post-tags a, .author-name) { position: relative; z-index: 2; pointer-events: auto }
+.post-row { cursor: pointer }
 .post-tags { flex-wrap: wrap; gap: 6px }
 .post-tags a {
     min-height: 24px; padding: 1px 8px; border-radius: 6px; gap: 5px; font-size: 12px;
@@ -207,14 +228,17 @@ main { flex: 1; padding-block: 36px 48px }
 [data-theme="dark"] #ladle-outline { fill: #936449 }
 [data-theme="dark"] .soup-pot [stroke="#fffdf8"] { stroke: #f5dec0 }
 
-/* The landscape is a quiet backdrop, leaving the first screen for reading. */
-body:has(.post)::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none;
-    background: center / cover url('../../assets/design/soup-pot/scene/day.webp'); opacity: .17;
+/* Article pages draw one scene at random from assets/design/post-backdrops/ (see lib/backdrops.ts).
+   It stays a quiet backdrop behind the reading panels: low opacity by day, a little more at night,
+   and it fades in once the chosen image has loaded. */
+.post-backdrop {
+    position: fixed; inset: 0; pointer-events: none;
+    background: center / cover no-repeat var(--backdrop-day); opacity: 0;
 }
-[data-theme="dark"] body:has(.post)::before {
-    background-image: url('../../assets/design/soup-pot/scene/night.webp'); opacity: .32;
-}
+[data-theme="dark"] .post-backdrop { background-image: var(--backdrop-night) }
+.post-backdrop.is-ready { opacity: .24 }
+[data-theme="dark"] .post-backdrop.is-ready { opacity: .38 }
+@media (prefers-reduced-motion: no-preference) { .post-backdrop { transition: opacity .6s ease } }
 body:has(.post) :is(main, .site-footer) { position: relative }
 body:has(.post) .site-footer { padding-bottom: 90px }
 .post-header, .reading-column, .author-card, .reading-side .toc {
@@ -300,7 +324,7 @@ body:has(.post) .site-footer { padding-bottom: 90px }
     .soup-pot p { font-size: 14px }
 }
 @media (max-width: 930px) {
-    .masthead-inner { min-height: 68px; gap: 15px }
+    .masthead:not(.search-masthead) .masthead-inner { min-height: 68px; gap: 15px }
     .brand { font-size: 25px }
     .village { height: max(162px,26vw); background-position: 55% center }
     main { padding-top: 20px }
@@ -336,13 +360,13 @@ body:has(.post) .site-footer { padding-bottom: 90px }
 @media (max-width: 680px) {
     :root { --masthead-h: 68px }
     .wrap { width: calc(100% - 36px) }
-    .masthead-inner { min-height: 67px; flex-wrap: wrap; gap: 0 9px }
+    .masthead:not(.search-masthead) .masthead-inner { min-height: 67px; flex-wrap: wrap; gap: 0 9px }
     .brand { gap: 10px; font-size: 21px; height: 67px }
     .portrait-sm { width: 38px }
-    .js #theme-toggle { order: 0 }
+    .js .masthead:not(.search-masthead) #theme-toggle { order: 0 }
     .js #menu-toggle { display: grid; place-items: center }
-    #navigation { order: 1; width: 100%; gap: 10px; padding-bottom: 12px; font-size: 15px }
-    #navigation a { flex: 1; padding-inline: 6px }
+    .masthead:not(.search-masthead) #navigation { order: 1; width: 100%; gap: 10px; padding-bottom: 12px; font-size: 15px }
+    .masthead:not(.search-masthead) #navigation a { flex: 1; padding-inline: 6px }
     .js #menu-toggle[aria-expanded="false"] + #navigation, .identity small span { display: none }
     .section-heading { gap: 10px; font-size: 14px; margin-bottom: 16px }
     .section-heading a { padding-inline: 13px }

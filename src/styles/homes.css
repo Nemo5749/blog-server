@@ -40,6 +40,14 @@
     --start: clamp(46px,8svh,84px); --overlap: 66px;
     --hairline: color-mix(in srgb, var(--edge) 44%, transparent);
 }
+html:has(.hills) {
+    --overscroll-top: var(--paper);
+    --overscroll-bottom: var(--bg);
+}
+html[data-theme="dark"]:has(.hills) {
+    --overscroll-top: #152f3d;
+    --overscroll-bottom: #0c1c27;
+}
 [data-theme="dark"] .hills {
     --bg: #0c1c27; --paper: #152f3d; --rule: #395362; --muted: #b9cbd3; --edge: #527080;
     --accent: #f7ce94; --ink: #fff7e8; --pot: #1e3540; --honey: #f5ce95; --brown: #48301e;

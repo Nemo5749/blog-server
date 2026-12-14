@@ -1,5 +1,25 @@
 @import './projects.css';
 
+html:has(.lake) {
+    --overscroll-top: #2a3830;
+    --overscroll-bottom: #11363d;
+}
+html:has(.lake-home) {
+    --overscroll-top: #615d50;
+}
+html[data-lake-short]:has(.lake) {
+    --overscroll-bottom: #4e666f;
+}
+html[data-theme="dark"]:has(.lake) {
+    --overscroll-top: #0e1d2f;
+    --overscroll-bottom: #091926;
+}
+html[data-theme="dark"]:has(.lake-home) {
+    --overscroll-top: #1a2635;
+}
+html[data-theme="dark"][data-lake-short]:has(.lake) {
+    --overscroll-bottom: #3d505c;
+}
 .lake {
     --ink: #302d26;
     --muted: #494337;
@@ -13,8 +33,6 @@
     --wash: #204b4017;
     --paper: #fff9ea;
     --glass-reader: rgba(255, 250, 238, .86);
-    --glass-search: rgba(24, 36, 32, .44);
-    --glass-search-focus: rgba(20, 32, 28, .66);
     --glass-highlight: rgba(255, 255, 255, .42);
     --shore: #23454d;
     --sky: #948372;
@@ -26,7 +44,7 @@
     --amber: #ffd29c;
     --screen: calc(var(--feet) + var(--art) * .185);
     isolation: isolate;
-    background: linear-gradient(var(--sky) var(--feet), var(--shore) var(--screen), #456d70 65%, #11363d);
+    background: linear-gradient(var(--sky) var(--feet), var(--shore) var(--screen), #456d70 65%, #11363d) #11363d;
     color: var(--cream);
     min-height: max(100svh, calc(var(--feet) + 260px));
 }
@@ -44,13 +62,11 @@
     --wash: #bce5d11c;
     --paper: #182734;
     --glass-reader: rgba(16, 32, 46, .86);
-    --glass-search: rgba(8, 18, 30, .54);
-    --glass-search-focus: rgba(8, 18, 30, .76);
     --glass-highlight: rgba(255, 255, 255, .14);
     --shore: #152c3c;
     --sky: #1a293f;
     --mist: linear-gradient(rgba(6, 22, 37, .64), rgba(16, 33, 56, .18) 38%, rgba(16, 28, 54, .22) 70%, transparent);
-    background: linear-gradient(var(--sky) var(--feet), var(--shore) var(--screen), #203d50 65%, #091926);
+    background: linear-gradient(var(--sky) var(--feet), var(--shore) var(--screen), #203d50 65%, #091926) #091926;
 }
 .landscape {
     position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
@@ -83,61 +99,6 @@
 [data-theme=dark] .lake:not(.lake-home) .landscape::after { background: var(--mist) }
 .lake .intro .contact a,.project-card .project-actions a:not(.project-button) { color: var(--accent) }
 .lake main { padding: 16px 0 0; min-width: 0 }
-.lake .masthead {
-    background: transparent;
-    border-bottom: 0;
-    box-shadow: none;
-    padding: 10px 0 0;
-    pointer-events: none;
-}
-.lake .masthead-inner {
-    position: relative;
-    min-height: calc(var(--nav) - 10px);
-    gap: 14px;
-    width: calc(min(1088px, 100% - 64px) - var(--nav-p, 0) * min(188px, 14vw));
-    padding-inline: calc(4px + var(--nav-p, 0) * 18px);
-    border-radius: 999px;
-    text-shadow: 0 1px 10px rgba(15, 22, 18, calc(.55 * (1 - var(--nav-p, 0))));
-    pointer-events: auto;
-}
-.lake .masthead-inner > * { position: relative; z-index: 1 }
-.lake .masthead-inner::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 245, 224, .10), transparent 55%), rgba(24, 36, 32, .60);
-    -webkit-backdrop-filter: blur(32px) saturate(1.3);
-    backdrop-filter: blur(32px) saturate(1.3);
-    border: 1px solid rgba(255, 226, 184, .34);
-    box-shadow: 0 12px 32px rgba(10, 18, 16, .26), inset 0 1px 1px rgba(255, 245, 224, .24);
-    opacity: var(--nav-p, 0);
-    transform: translate3d(0, calc((1 - var(--nav-p, 0)) * -4px), 0) scale(calc(.985 + var(--nav-p, 0) * .015));
-    will-change: opacity, transform;
-}
-[data-theme=dark] .lake .masthead-inner::before {
-    background: linear-gradient(180deg, rgba(255, 245, 224, .08), transparent 55%), rgba(8, 18, 30, .66);
-    border-color: rgba(255, 210, 156, .24);
-}
-.lake .brand { font-size: 21px; gap: 11px; height: calc(var(--nav) - 10px); letter-spacing: .04em }
-.lake-home .brand .portrait-sm { display: none }
-.lake .portrait-sm { width: 32px; border-radius: 9px; border-width: 1px; border-color: rgba(255, 245, 224, .38) }
-.lake #navigation { font-size: 15px; gap: 6px }
-.lake #navigation a, .lake #theme-toggle, .lake #menu-toggle {
-    color: inherit; background: transparent; border: 0; min-width: 44px; padding: 0 14px;
-    height: 36px; border-radius: 999px; position: relative;
-    transition: color .2s ease, background-color .2s ease;
-}
-.lake #theme-toggle, .lake #menu-toggle { padding: 0 10px }
-.lake #theme-toggle:hover, .lake #navigation a:hover { color: var(--amber); background: rgba(255, 245, 224, .10) }
-.lake #navigation a[aria-current] {
-    color: var(--amber);
-    background: rgba(255, 210, 156, .16);
-    box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .28);
-}
-.lake #theme-toggle { color: var(--amber) }
 .quiet-toggle { display: none }
 .lake a { text-underline-offset: .25em }
 .lake svg { flex: none }
@@ -199,41 +160,116 @@
 .lake .floating-player .deck .record { width: 38px }
 .lake .drawer { background: var(--glass-reader) }
 .lake .drawer .playlist [aria-current=true] { background: var(--wash) }
-.find { position: relative; width: min(624px,100%); margin: 45px auto 0; z-index: 4 }
+/* Search tokens live on the box itself so it looks the same on lake and article pages. */
+.find {
+    /* Search is a tool layer: cool clear glass by day, never more see-through than the cards' 46%
+       in its dropdown, and without the cards' warm tint, saturation boost or highlight. */
+    --search-bg: rgba(255, 255, 255, .34);
+    --search-blur: blur(14px);
+    --search-line: rgba(255, 255, 255, .85);
+    --search-focus-line: rgba(255, 255, 255, .95);
+    --search-shadow: 0 8px 24px rgba(20, 26, 23, .14);
+    --search-hint: #4f4a3f;
+    --menu-bg: rgba(255, 255, 255, .60);
+    --menu-blur: blur(28px);
+    --menu-line: rgba(255, 255, 255, .80);
+    --menu-hover: rgba(255, 255, 255, .72);
+    --menu-chip: rgba(32, 75, 64, .09);
+    --menu-shadow: 0 16px 40px rgba(20, 26, 23, .18);
+    --search-ink: #302d26;
+    --search-pine: #204b40;
+}
+[data-theme=dark] .find {
+    /* By night the search is opaque deep pine, a different hue from the cards' grey-blue glass. */
+    --search-bg: #0f2623;
+    --search-blur: none;
+    --search-line: rgba(188, 229, 209, .18);
+    --search-focus-line: rgba(188, 229, 209, .55);
+    --search-hover-line: rgba(188, 229, 209, .34);
+    --search-shadow: 0 10px 28px rgba(0, 5, 13, .40);
+    --search-hover-shadow: 0 12px 32px rgba(0, 5, 13, .48);
+    --search-hint: rgba(255, 247, 231, .62);
+    --menu-bg: #0f2623;
+    --menu-blur: none;
+    --menu-line: rgba(188, 229, 209, .18);
+    --menu-hover: rgba(188, 229, 209, .10);
+    --menu-chip: rgba(188, 229, 209, .14);
+    --menu-shadow: 0 18px 44px rgba(0, 5, 13, .50);
+    --search-ink: #fff5e4;
+    --search-pine: #bce5d1;
+}
+.find { position: relative; z-index: 4 }
+.hero-search { width: min(624px,100%); margin: 45px auto 0 }
 .find label.pane {
-    display: flex; padding: 0 22px; align-items: center; gap: 15px; height: 58px;
-    background: linear-gradient(180deg, rgba(255, 245, 224, .10), transparent 55%), var(--glass-search);
-    -webkit-backdrop-filter: blur(30px) saturate(1.32);
-    backdrop-filter: blur(30px) saturate(1.32);
-    color: var(--cream); border-radius: 999px; border: 1px solid rgba(255, 226, 184, .44);
-    box-shadow: 0 10px 28px rgba(15, 22, 18, .22), inset 0 1px 1px rgba(255, 245, 224, .26);
-    transition: transform .24s cubic-bezier(.22, 1, .36, 1), background-color .22s ease, border-color .22s ease, box-shadow .24s ease;
+    display: flex; padding: 0 22px; align-items: center; gap: 14px; height: 56px;
+    background: var(--search-bg); -webkit-backdrop-filter: var(--search-blur); backdrop-filter: var(--search-blur);
+    color: var(--search-ink); border-radius: 16px; border: 1.5px solid var(--search-line); box-shadow: var(--search-shadow);
+    transition: border-color .25s ease, box-shadow .3s ease, background-color .3s ease;
 }
-.find label.pane:hover {
-    border-color: rgba(255, 210, 156, .68);
-    box-shadow: 0 12px 32px rgba(15, 22, 18, .26), inset 0 1px 1px rgba(255, 245, 224, .32);
+.find label svg { color: var(--search-pine) }
+.find label.pane:hover { border-color: var(--search-hover-line, var(--search-focus-line)); box-shadow: var(--search-hover-shadow, var(--search-shadow)) }
+.find label:focus-within { border-color: var(--search-focus-line); box-shadow: var(--search-shadow), 0 0 0 3px color-mix(in srgb, var(--search-pine) 16%, transparent) }
+/* By day the field has no edge at all: no border, no ring and no inset highlight line. It is
+   defined only by its frosted fill and a soft drop shadow, so it dissolves into the scene. Hover
+   thickens the fill; focus adds a wide, diffuse pine glow (never a line) so focus stays visible. */
+:root:not([data-theme=dark]) .find label.pane { border: 0; box-shadow: var(--search-shadow) }
+:root:not([data-theme=dark]) .find label.pane:hover { background: rgba(255, 255, 255, .42); box-shadow: 0 12px 30px rgba(20, 26, 23, .17) }
+:root:not([data-theme=dark]) .find label:focus-within {
+    background: rgba(255, 255, 255, .46);
+    box-shadow: 0 12px 30px rgba(20, 26, 23, .17), 0 0 0 6px color-mix(in srgb, var(--search-pine) 7%, transparent), 0 0 22px color-mix(in srgb, var(--search-pine) 14%, transparent);
 }
-.find label svg { color: var(--amber) }
-.find label:focus-within {
-    transform: translateY(-1px);
-    border-color: var(--amber);
-    background: linear-gradient(180deg, rgba(255, 245, 224, .08), transparent 55%), var(--glass-search-focus);
-    box-shadow: 0 14px 36px rgba(15, 22, 18, .30), 0 0 0 3px rgba(255, 210, 156, .20), inset 0 1px 1px rgba(255, 245, 224, .30);
-}
-.find input { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; color: var(--cream); caret-color: var(--amber); outline: 0 }
-.find input::placeholder { color: rgba(255, 247, 231, .76) }
+/* The / hint is a soft inset chip by day, not another bright outline. */
+:root:not([data-theme=dark]) .find kbd { border-color: transparent; background: rgba(32, 75, 64, .08); box-shadow: none }
+.find input { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; color: var(--search-ink); caret-color: var(--search-pine); outline: 0 }
+.find input::placeholder { color: var(--search-hint) }
+.find input::-webkit-search-cancel-button { display: none }
+.search-count { font-size: 13px; color: var(--search-hint); white-space: nowrap }
+.search-count:empty { display: none }
+.find:focus-within kbd { display: none }
 .find kbd {
-    border: 1px solid rgba(255, 210, 156, .38); border-radius: 999px; padding: 2px 11px;
-    background: rgba(255, 255, 255, .10); color: var(--amber); font-size: 13px;
+    border: 1px solid var(--menu-line); border-radius: 7px; padding: 1px 9px;
+    background: var(--menu-chip); color: var(--search-hint); font-size: 13px;
 }
-#results {
-    position: absolute; top: calc(100% + 8px); width: 100%; padding: 10px;
-    max-height: min(48svh,390px); overflow-y: auto; background: var(--glass-reader);
+.find .search-results {
+    position: absolute; top: calc(100% + 10px); width: 100%; padding: 8px;
+    max-height: min(56svh,460px); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--menu-bg); -webkit-backdrop-filter: var(--menu-blur); backdrop-filter: var(--menu-blur);
+    border: 1px solid var(--menu-line); border-radius: 16px; box-shadow: var(--menu-shadow);
+    transform-origin: top center;
 }
-#results a:not([hidden]) { display: flex; justify-content: space-between; gap: 16px; align-items: center }
-#results a,#results p { padding: 11px; border-radius: 12px }
-#results a:hover,#results a:focus-visible { background: var(--wash); text-decoration: none }
-#results small { white-space: nowrap }
+.search-list { display: grid; gap: 2px; position: relative }
+/* One highlight slides between rows, so mouse and keyboard share a single moving selection. */
+.search-cursor {
+    position: absolute; inset: 0 0 auto; border-radius: 10px; background: var(--menu-hover); pointer-events: none;
+}
+.search-results a:not([hidden]) { display: flex; gap: 14px; align-items: center }
+.search-results a { position: relative; padding: 9px 14px 9px 10px; border-radius: 10px; min-height: 56px; color: var(--search-ink); text-decoration: none }
+.search-results a > svg { color: var(--search-pine); opacity: 0; translate: -4px 0 }
+.search-results a[aria-selected=true] > svg { opacity: 1; translate: 0 }
+.search-results a:focus-visible { outline: 2px solid var(--search-pine); outline-offset: -2px }
+.search-badge { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--menu-chip); color: var(--search-pine) }
+.search-text { flex: 1; min-width: 0; display: grid; gap: 1px }
+.search-text strong { font-size: 15px; font-weight: 500; line-height: 22px }
+.search-text small { font-size: 12.5px; line-height: 18px; color: var(--search-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.search-results p { padding: 14px; font-size: 14px; color: var(--search-hint) }
+.search-results p:not([hidden]) + .search-keys { display: none }
+.search-keys { display: flex; gap: 16px; padding: 8px 12px 2px; font-size: 12px; color: var(--search-hint); opacity: .85 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+@media (prefers-reduced-motion: no-preference) {
+    /* The dropdown eases in from just under the field and fades out quickly; browsers without
+       @starting-style simply show it at once. */
+    .find .search-results {
+        transition: opacity .3s ease-out, translate .45s cubic-bezier(.22, 1, .36, 1), scale .45s cubic-bezier(.22, 1, .36, 1),
+            display .3s allow-discrete;
+    }
+    .find .search-results[hidden] { opacity: 0; translate: 0 -4px; scale: .99; transition-duration: .12s }
+    @starting-style { .find .search-results:not([hidden]) { opacity: 0; translate: 0 -8px; scale: .985 } }
+    /* Rows follow one after another on open (--i is set per row); rows revealed while typing fade in alone. */
+    .search-results a { transition: opacity .3s ease-out calc(var(--i, 0) * 40ms), translate .45s cubic-bezier(.22, 1, .36, 1) calc(var(--i, 0) * 40ms) }
+    @starting-style { .search-results a:not([hidden]) { opacity: 0; translate: 0 6px } }
+    .search-results a > svg { transition: opacity .16s, translate .2s cubic-bezier(.22, 1, .36, 1) }
+    .search-cursor { transition: translate .2s cubic-bezier(.22, 1, .36, 1), height .2s cubic-bezier(.22, 1, .36, 1) }
+}
 .journal { margin-top: 295px; display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 20px }
 .lake-heading { font-size: 22px; line-height: 44px; gap: 22px; margin-bottom: 12px }
 .lake-heading i { flex: 1; border-top: 1px solid #fff6 }
@@ -246,6 +282,23 @@
 }
 .lake-posts .post-row h2 { font-size: 22px; margin: 12px 25px 19px 0 }
 .lake-posts .post-row a:hover { text-decoration: none }
+/* The intro and player cards hold links and controls rather than being one link, so they lift
+   gently and brighten their edge instead of taking the pine outline of a clickable card. */
+@media (hover: hover) {
+    .lake-home :is(.intro, .lake-player):hover {
+        border-color: color-mix(in srgb, var(--edge) 55%, white);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(14, 24, 24, .16), inset 0 1px 1px var(--glass-highlight);
+    }
+    .lake-player #ambient-open:hover span, .lake-player .water-switch:hover span {
+        border-color: color-mix(in srgb, var(--pine) 45%, var(--edge));
+        background: linear-gradient(120deg, var(--glass-highlight), transparent), color-mix(in srgb, var(--pine) 9%, var(--frost));
+        color: var(--pine);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px #151e2633, inset 0 1px var(--glass-highlight);
+    }
+    .lake-player #ambient-open:active span, .lake-player .water-switch:active span { transform: none; box-shadow: 0 2px 6px #151e2626 }
+}
 .lake-posts .post-row:hover,.tag-tiles a:hover,.activity:hover,.recent-project .project-card:hover {
     border-color: var(--pine);
     transform: translateY(-3px);
@@ -290,11 +343,7 @@
 .lake-back { width: fit-content; min-height: 44px; font-size: 14px }
 .lake-title { gap: 22px; margin: 6px 0 34px; min-height: 54px }
 .lake-title h1 { font-size: 36px }
-.lake-title span { font-size: 14px; margin-top: 12px }
-.archive .find { width: 321px; margin: 0 0 0 auto }
-.archive .find label { height: 48px; padding: 0 15px; gap: 12px }
-.archive .find input { font-size: 14px }
-.archive .find kbd { padding: 2px 8px }
+.lake-title > span { font-size: 14px; margin-top: 12px }
 .tag-tiles { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px }
 .tag-tiles a { display: grid; grid-template-columns: 48px 1fr auto; gap: 3px 18px; align-items: center; padding: 20px 22px }
 .tag-tiles i { grid-row: 1/3; display: grid; place-items: center; height: 48px; color: var(--pine); background: var(--wash); border-radius: 14px }
@@ -320,6 +369,11 @@
     .journal { grid-template-columns: minmax(0,1fr) 352px }
 }
 @media (max-width: 860px) {
+    html[data-theme="dark"]:has(.lake-home) { --overscroll-top: #0e1d2f }
+    html[data-lake-short]:has(.archive) { --overscroll-bottom: #36555c }
+    html[data-theme="dark"][data-lake-short]:has(.archive) { --overscroll-bottom: #223a48 }
+    html[data-lake-short]:has(.projects:not(.project-page)) { --overscroll-bottom: #11363d }
+    html[data-theme="dark"][data-lake-short]:has(.projects:not(.project-page)) { --overscroll-bottom: #091926 }
     .lake { --art: clamp(945px, 130vw, 1080px); --feet: 631px; min-height: max(100svh, calc(var(--feet) + 144px)) }
     .lake-home { --feet: 468px }
     .project-page { --feet: 599px }
@@ -340,10 +394,10 @@
     .lake-player .song-title { line-height: 24px; font-size: 17px }
     .lake-player .deck .keys { gap: 4px }
     .lake-player .seek { margin: 0 }
-    .lake-player .seek span,.find kbd { display: none }
-    .find { margin-top: 21px }
-    .find label.pane { height: 52px; padding: 0 16px; gap: 12px }
-    .find input { font-size: 16px }
+    .lake-player .seek span,.hero-search kbd { display: none }
+    .hero-search { margin-top: 21px }
+    .hero-search label.pane { height: 52px; padding: 0 16px; gap: 12px }
+    .hero-search input { font-size: 16px }
     .journal { margin-top: 175px }
     .lake-heading { font-size: 18px; gap: 14px; margin-bottom: 8px }
     .lake-posts .post-row { min-height: 130px; padding: 14px 17px }
@@ -360,7 +414,7 @@
     .lake:not(.lake-home) main { padding-top: 6px }
     .lake-title { margin: 0 0 12px; min-height: 44px; gap: 14px }
     .lake-title h1 { font-size: 26px }
-    .lake-title span { font-size: 12px; margin-top: 5px }
+    .lake-title > span { font-size: 12px; margin-top: 5px }
     .lake-back { font-size: 13px }
     .tag-tiles { gap: 8px; margin-bottom: 12px }
     .tag-tiles a { padding: 11px; display: flex; align-items: start; flex-direction: column; position: relative }
@@ -371,11 +425,6 @@
     .tag-tiles a:not([aria-current]) > svg { display: none }
     .tag-tiles small { font-size: 12px }
     .archive .lake-posts { grid-template-columns: 1fr }
-    .archive .find { width: 44px; position: absolute; top: 8px; right: 0 }
-    .archive .find label { height: 44px; padding: 0 10px; gap: 0 }
-    .archive .find input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer }
-    .archive .find:focus-within { width: min(640px,100% - 32px) }
-    .archive .find:focus-within input { position: static; padding-left: 10px; opacity: 1; cursor: auto; font-size: 16px }
     .lake .floating-player .deck { right: calc(50% - 138px); bottom: -104px }
     .lake:not(.lake-home) .lake-foot { min-height: 88px; border: none }
     .lake:not(.lake-home) .lake-foot a { display: none }
@@ -387,22 +436,7 @@
 }
 @media (max-width: 680px) {
     .lake { --nav: 56px }
-    .lake .masthead { padding-top: 8px }
-    .lake .masthead-inner { gap: 0; width: calc(100% - 24px); padding-inline: 12px }
-    .lake .brand { font-size: 19px; gap: 9px }
-    .lake .portrait-sm { width: 28px }
-    .lake #navigation {
-        position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-wrap: wrap;
-        padding: 8px 12px; gap: 6px; border-radius: 18px;
-        -webkit-backdrop-filter: blur(28px) saturate(1.25);
-        backdrop-filter: blur(28px) saturate(1.25);
-        background: rgba(24, 36, 32, .84);
-        border: 1px solid rgba(255, 226, 184, .28);
-        box-shadow: 0 12px 28px rgba(10, 18, 16, .28);
-        text-shadow: none;
-    }
-    [data-theme=dark] .lake #navigation { background: rgba(8, 18, 30, .88); border-color: rgba(255, 210, 156, .20) }
-    .lake #navigation a,.quiet-toggle { font-size: 14px; padding: 0 10px }
+    .quiet-toggle { font-size: 14px; padding: 0 10px }
 }
 @media (max-width: 374px) {
     .archive { --feet: 667px; min-height: max(100svh, 780px) }
@@ -421,7 +455,6 @@
     }
     .reveal .post-tags a { animation: tag-in .35s var(--delay) both }
     @keyframes tag-in { from { transform: translateY(6px); opacity: .05 } }
-    .lake-home :is(.masthead,.motto,.intro,.lake-player,.journal,.recent-project,.lake-foot) { transition: opacity .45s, visibility .45s }
     .lake .page-body {
         animation: page-enter .32s cubic-bezier(.22, 1, .36, 1);
     }
@@ -441,13 +474,3 @@
         transition: opacity .56s cubic-bezier(.22, 1, .36, 1), translate .56s cubic-bezier(.22, 1, .36, 1), scale .56s cubic-bezier(.22, 1, .36, 1), transform .28s cubic-bezier(.22, 1, .36, 1), border-color .22s ease, background-color .22s ease, box-shadow .28s ease;
     }
 }
-.quiet :is(.masthead,.motto,.intro,.lake-player,.journal,.recent-project,.lake-foot) { opacity: 0; visibility: hidden }
-.quiet .song-tail {
-    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-    width: min(530px,92%); background: var(--glass-reader); color: var(--ink);
-    border: 1px solid var(--edge); border-radius: 32px; margin: 0; padding: 4px 16px;
-    display: flex; align-items: center; justify-content: space-between; z-index: 6;
-}
-.quiet .song-tail :is(progress,.stanza span) { display: none }
-.quiet .stanza strong { font-size: 15px; line-height: 1.4 }
-.quiet .song-tail > div:last-child { flex: none }

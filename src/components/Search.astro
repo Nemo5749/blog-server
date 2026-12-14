@@ -1,29 +1,64 @@
 ---
 import Icon from './Icon.astro';
-import { getAllTags, type EnrichedPost } from '../lib/posts';
+import { getAllTags, getSearchSections, type EnrichedPost } from '../lib/posts';
 import { projectPath, stack } from '../lib/site';
 
-interface Props { posts: EnrichedPost[]; projects?: boolean }
-const { posts, projects = false } = Astro.props;
+interface Props {
+    posts: EnrichedPost[];
+    projects?: boolean;
+    // Unique per page so two search boxes can share one document.
+    name?: string;
+    class?: string;
+}
+const { posts, projects = false, name = 'search', class: className } = Astro.props;
 const placeholder = projects ? '搜索文章、项目、标签…' : '搜索文章、标签…';
+const terms = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' ');
+const results = `${name}-results`;
+const items = [
+    ...await Promise.all(posts.map(async ({ id, data, entry }) => {
+        const sections = await getSearchSections(entry);
+        return {
+            href: `/posts/${id}/`, icon: 'file', kind: '文章', title: data.shortTitle || data.title,
+            note: data.description, sections: JSON.stringify(sections),
+            terms: terms(data.title, data.shortTitle, ...data.tags, ...sections.map(s => s.title)),
+        } as const;
+    })),
+    ...projects ? [{
+        href: projectPath, icon: 'cube', kind: '项目', title: 'Blog Server', note: stack.join(' · '), sections: undefined,
+        terms: terms('Blog Server', '静态博客 山间模板 自动部署', ...stack),
+    } as const] : [],
+    ...getAllTags(posts).map(t => ({
+        href: `/tags/${t.slug}/`, icon: 'tag', kind: '标签', title: t.name, note: `标签 · ${t.count} 篇文章`, sections: undefined, terms: t.name,
+    } as const)),
+];
 ---
-<div class="find" role="search">
+<div class:list={['find', className]} role="search" data-search={name}>
     <label class="pane">
-        <Icon name="search" size={22} />
-        <input type="search" autocomplete="off" placeholder={placeholder} aria-label={placeholder} aria-controls="results" />
+        <Icon name="search" size={20} />
+        <input
+            type="search" autocomplete="off" placeholder={placeholder} aria-label={placeholder}
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={results}
+        />
+        <span class="search-count" aria-hidden="true"></span>
         <kbd>/</kbd>
     </label>
-    <div id="results" class="pane" hidden>
-        {posts.map(({ id, data }) => <a href={`/posts/${id}/`} data-terms={[data.title, data.shortTitle, ...data.tags].join(' ')}>{data.shortTitle || data.title}<small>文章</small></a>)}
-        {projects && <a href={projectPath} data-terms={['Blog Server', '静态博客 山间模板 自动部署', ...stack].join(' ')}>Blog Server<small>项目</small></a>}
-        {getAllTags(posts).map(t => <a href={`/tags/${t.slug}/`} data-terms={t.name}>{t.name}<small>标签</small></a>)}
-        <p role="status" hidden>没有匹配的结果，换个关键词试试。</p>
+    <slot />
+    <div id={results} class="search-results pane" hidden>
+        <div class="search-list" role="listbox" aria-label="搜索结果">
+            {items.map(item => (
+                <a href={item.href} role="option" aria-selected="false" data-terms={item.terms} data-sections={item.sections}>
+                    <i class="search-badge"><Icon name={item.icon} size={18} /></i>
+                    <span class="search-text">
+                        <strong>{item.title}</strong>
+                        <small data-note={item.note}>{item.note}</small>
+                    </span>
+                    <span class="sr-only">，{item.kind}</span>
+                    <Icon name="go" size={16} />
+                </a>
+            ))}
+        </div>
+        <p hidden>没有匹配的结果，换个关键词试试。</p>
+        <footer class="search-keys" aria-hidden="true"><span>↑↓ 选择</span><span>↵ 打开</span><span>Esc 关闭</span></footer>
     </div>
+    <span class="sr-only" role="status" aria-live="polite"></span>
 </div>
-<script>
-    import { setupSearch } from '../lib/search';
-    document.addEventListener('astro:page-load', () => {
-        const find = document.querySelector<HTMLElement>('.find');
-        if (find) setupSearch(find);
-    });
-</script>

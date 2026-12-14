@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import Search from './Search.astro';
+import '../styles/quiet.css';
 import PostRow from './PostRow.astro';
 import PostTags from './PostTags.astro';
 import AvatarSlot from './AvatarSlot.astro';
@@ -27,7 +28,12 @@ const tags = getAllTags(posts);
             <time class="local-clock"></time>
         </section>
     </Fragment>
-    <Search posts={posts} projects />
+    <Search posts={posts} projects name="hero-search" class="hero-search">
+        <button id="quiet-switch" type="button" aria-label="进入静景" aria-controls="quiet-dock">
+            <Icon name="expand" size={20} /><Icon name="pin" size={20} /><Icon name="shrink" size={20} />
+        </button>
+        <span class="quiet-tip" aria-hidden="true">进入静景</span>
+    </Search>
     <div class="journal">
         <section id="recent">
             <h2 class="lake-heading">最新文章<i></i><a href="/posts/">全部文章 <Icon name="go" /></a></h2>
@@ -53,14 +59,33 @@ const tags = getAllTags(posts);
             <button type="button" popovertarget="songs"><span class="tail-title"></span> <Icon name="list" /></button>
         </div>
     </div>
+    <div id="quiet-dock" role="group" aria-label="静景播放栏" inert>
+        <button type="button" data-toggle-song aria-label="播放">
+            <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44">
+                <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" opacity=".18" />
+                <circle class="quiet-progress" cx="22" cy="22" r="18" pathLength="1" transform="rotate(-90 22 22)"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1" stroke-dashoffset="1" />
+                <path fill="currentColor" d="M18 14v16l12-8Z" />
+                <path fill="currentColor" d="M16 15h4v14h-4zM24 15h4v14h-4z" />
+            </svg>
+        </button>
+        <span class="quiet-track"></span>
+        <span class="quiet-source"></span>
+        <button class="quiet-sound" type="button" aria-label="环境音" aria-haspopup="dialog"
+            aria-controls="ambient" aria-expanded="false" popovertarget="ambient">
+            <Icon name="wave" size={21} /><Icon name="mute" size={21} />
+        </button>
+    </div>
 </BaseLayout>
 <script>
+    import { setupQuiet } from '../lib/quiet';
     import { setupRipples } from '../lib/ripples';
     document.addEventListener('astro:page-load', () => {
         const canvas = document.querySelector<HTMLCanvasElement>('.ripple-plane canvas');
         if (canvas) setupRipples(canvas);
         const clock = document.querySelector<HTMLTimeElement>('.local-clock');
         if (!clock) return;
+        setupQuiet();
         const draw = () => {
             const now = new Date();
             const time = now.toTimeString().slice(0,5);

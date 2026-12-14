@@ -5,6 +5,7 @@ import AuthorName from '../../components/AuthorName.astro';
 import AuthorCard from '../../components/AuthorCard.astro';
 import PostTags from '../../components/PostTags.astro';
 import { formatDate, getSortedPosts, type EnrichedPost } from '../../lib/posts';
+import { getPostBackdrops } from '../../lib/backdrops';
 
 export async function getStaticPaths() {
     const posts = await getSortedPosts();
@@ -36,6 +37,7 @@ interface TocSection extends TocItem {
 const { post, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post.entry);
 const { title, description, published, updated, author, tags } = post.data;
+const backdrops = await getPostBackdrops();
 
 const tocSections: TocSection[] = [];
 for (const h of headings) {
@@ -52,6 +54,7 @@ for (const h of headings) {
 }
 ---
 <BaseLayout {title} {description}>
+    {backdrops.length > 0 && <div class="post-backdrop" aria-hidden="true" data-backdrops={JSON.stringify(backdrops)}></div>}
     <article class="post">
         <a class="btn-link back-link" href="/">←　返回首页</a>
         <div class="reading-layout">
@@ -202,5 +205,28 @@ for (const h of headings) {
             }
             initPostEnhancements();
         })();
+    </script>
+    <script>
+        // Each visit to an article draws one scene at random; both tones load so the theme switch is instant.
+        function pickBackdrop() {
+            const el = document.querySelector<HTMLElement>('.post-backdrop');
+            if (!el) return;
+            const scenes: { name: string; day: string; night: string }[] = JSON.parse(el.dataset.backdrops || '[]');
+            if (!scenes.length) return;
+            let last = '';
+            try { last = sessionStorage.getItem('post-backdrop') || ''; } catch {}
+            // Avoid showing the same scene twice in a row when there is a choice.
+            const pool = scenes.length > 1 ? scenes.filter(s => s.name !== last) : scenes;
+            const scene = pool[Math.floor(Math.random() * pool.length)];
+            try { sessionStorage.setItem('post-backdrop', scene.name); } catch {}
+            el.dataset.scene = scene.name;
+            el.style.setProperty('--backdrop-day', `url("${scene.day}")`);
+            el.style.setProperty('--backdrop-night', `url("${scene.night}")`);
+            const img = new Image();
+            img.onload = () => el.classList.add('is-ready');
+            img.src = document.documentElement.dataset.theme === 'dark' ? scene.night : scene.day;
+            if (img.complete) el.classList.add('is-ready');
+        }
+        document.addEventListener('astro:page-load', pickBackdrop);
     </script>
 </BaseLayout>

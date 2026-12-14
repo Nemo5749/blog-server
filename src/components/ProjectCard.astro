@@ -35,6 +35,17 @@ const detail = mode === 'detail';
     </div>
 </dialog>
 <script>
+    // A press that starts on the card and ends on another part of it lands on the card itself;
+    // open the project then too, so any click inside the card goes to the project page.
+    document.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        const target = event.target as Element;
+        if (target.closest('a, button, input, select, textarea, summary, dialog')) return;
+        const link = target.closest('.project-card')?.querySelector<HTMLAnchorElement>('h2 a');
+        if (!link || getSelection()?.toString()) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey) window.open(link.href, '_blank', 'noopener');
+        else link.click();
+    });
     document.addEventListener('click', event => {
         const target = event.target as HTMLElement;
         const id = target.closest<HTMLElement>('[data-dialog]')?.dataset.dialog;

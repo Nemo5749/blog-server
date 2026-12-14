@@ -14,6 +14,8 @@
 !assets/design/soup-pot/playback.json
 !assets/design/soup-pot/source.svg
 !assets/design/soup-pot/simmer.css
+!assets/design/post-backdrops/*/day.*
+!assets/design/post-backdrops/*/night.*
 **/.env
 **/.env.*
 **/*.key

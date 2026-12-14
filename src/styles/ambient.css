@@ -120,17 +120,18 @@ body:not(.hills) .profile-stack .deck .keys { gap: 0 }
     #ambient button:enabled:hover { background: var(--panel-tint); border-radius: 16px }
 }
 @media (prefers-reduced-motion:no-preference) {
-    .sound-tiles button,#ambient-open span,.water-switch span { transition: background-color .18s,border-color .18s }
+    .sound-tiles button,#ambient-open span,.water-switch span {
+        transition: background-color .22s, border-color .22s, color .22s, transform .26s cubic-bezier(.22, 1, .36, 1), box-shadow .26s;
+    }
     #ambient:popover-open { animation: sound-in .2s ease-out }
     @keyframes sound-in { from { opacity: 0; translate: 0 8px } }
 }
 @media (max-width: 1000px) and (min-width: 861px) {
-    .lake-home .find { width: min(624px,100% - 350px) }
+    .lake-home .hero-search { width: min(624px,100% - 350px) }
 }
 @media (max-width: 860px) {
     .lake-player .water-switch { display: none }
     .masthead .water-switch { display: grid; order: 1; padding: 0; flex: none }
-    .lake .masthead-inner { gap: 0 }
     .lake-player .deck { padding-inline: 11px 4px }
     .lake-player .transport { gap: 0 10px; grid-template-columns: 44px minmax(0,1fr) auto }
     .lake-player .deck .keys { gap: 0 }

@@ -38,6 +38,8 @@ repos:
         entry: uv run --locked --no-sync check-added-large-files
         language: system
         args: [--maxkb=1024]
+        # Per-file exceptions with their own caps live in tools/blog_cli/common.py SIZE_EXCEPTIONS.
+        exclude: ^public/music/lake/liu-shui\.opus$
       - id: ruff-check
         name: Ruff lint
         entry: uv run --locked --no-sync ruff check

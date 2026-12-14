@@ -15,6 +15,11 @@
 .project-actions a { min-height: 44px }
 .project-card .project-button { color: var(--on-solid); background: var(--solid); gap: 14px; border-radius: 13px; padding: 0 18px }
 .project-card .project-button:hover { background: var(--hover); text-decoration: none }
+/* The whole card opens the project page: the title link stretches over the card, and the action
+   links and the template preview stay above it with their own targets. The detail page has no link. */
+.project-card:has(h2 a) { position: relative; cursor: pointer }
+.project-card h2 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit }
+.project-card :is(.project-actions a, .mountain) { position: relative; z-index: 2 }
 .mountain { position: relative; border-radius: 14px; overflow: hidden; width: 100%; height: 302px }
 .mountain img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 [data-theme=dark] :is(.mountain,.template-images) img:first-child,

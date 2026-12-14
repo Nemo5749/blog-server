@@ -1,4 +1,4 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 
 export type PostEntry = CollectionEntry<'posts'>;
 
@@ -38,6 +38,17 @@ export function estimateReadingMinutes(body = ''): number {
     const latinWords = (plain.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9_-]+/g) ?? []).length;
     const minutes = Math.ceil(cjkChars / 320 + latinWords / 200);
     return Math.max(1, minutes);
+}
+
+export interface SearchSection { slug: string; title: string }
+
+// h2 sections for search, with the same anchors the post page renders. Numbering is dropped
+// so typing "1" doesn't match every post.
+export async function getSearchSections(entry: PostEntry): Promise<SearchSection[]> {
+    const { headings } = await render(entry);
+    return headings
+        .filter(h => h.depth === 2)
+        .map(h => ({ slug: h.slug, title: h.text.replace(/^\d+(\.\d+)*\.?\s*/, '') }));
 }
 
 export async function getSortedPosts(): Promise<EnrichedPost[]> {

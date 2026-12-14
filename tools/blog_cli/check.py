@@ -17,6 +17,7 @@ from .common import (
     CommandResult,
     redact_text,
     run_cmd,
+    size_limit,
 )
 
 MAX_FILE_BYTES = 1024 * 1024  # 1 MiB (matches .pre-commit-config.yaml --maxkb=1024)
@@ -238,7 +239,7 @@ def _check_file_content(
         )
 
     # 3. Added / modified 1 MiB file size limit
-    if status_code in {"A", "M", "??"} and len(data) > MAX_FILE_BYTES:
+    if status_code in {"A", "M", "??"} and len(data) > size_limit(rel_path, MAX_FILE_BYTES):
         size_kib = len(data) / 1024.0
         issues.append(
             {

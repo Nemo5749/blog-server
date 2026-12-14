@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostRow from './PostRow.astro';
-import Search from './Search.astro';
 import Icon from './Icon.astro';
 import { getAllTags, getSortedPosts, type TagSummary } from '../lib/posts';
 
@@ -17,7 +16,6 @@ const title = tag ? '# ' + tag.name : '文章标签';
     <div class="lake-title">
         <h1>{title}</h1>
         <span>{!tag && `${tags.length} 个标签 · `}{visible.length} 篇文章</span>
-        <Search posts={posts} />
     </div>
     <div class="tag-tiles">
         {tags.map(t => {

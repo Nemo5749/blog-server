@@ -49,6 +49,8 @@ export function setupMusic(root: HTMLElement) {
         }
         const progress = document.querySelector<HTMLProgressElement>('.song-tail progress');
         if (progress) progress.value = t / duration;
+        const dock = document.getElementById('quiet-dock');
+        dock?.querySelector('.quiet-progress')?.setAttribute('stroke-dashoffset', String(1 - t / duration));
         const next = Math.max(0, song.lines.findLastIndex(([at]) => t >= at));
         if (next === active) return;
         lyrics.children[active]?.removeAttribute('aria-current');
@@ -57,6 +59,18 @@ export function setupMusic(root: HTMLElement) {
         row.setAttribute('aria-current', 'true');
         const [, original, translation] = song.lines[next];
         line.textContent = audio.paused ? quote : translation || original;
+        if (dock) {
+            const track = dock.querySelector<HTMLElement>('.quiet-track')!;
+            const text = audio.paused ? song.title : translation || original;
+            dock.classList.toggle('playing', !audio.paused);
+            dock.querySelector('[data-toggle-song]')!.setAttribute('aria-label', (audio.paused ? '播放' : '暂停') + song.title);
+            if (track.textContent !== text) {
+                track.textContent = text;
+                if (document.body.dataset.quiet && !audio.paused && !reduced.matches) {
+                    track.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 300);
+                }
+            }
+        }
         const tail = document.querySelector<HTMLElement>('.song-tail');
         if (tail) {
             tail.classList.toggle('playing', !audio.paused);
@@ -164,9 +178,32 @@ export function setupMusic(root: HTMLElement) {
         if (start) play();
     }
 
+    // Shuffled lists play every track once per round in a random order, then reshuffle so the
+    // same track never plays twice in a row across rounds (unless the list has only one).
+    let order: number[] = [];
+    const shuffled = () => (playlists[edition] as { shuffle?: boolean }).shuffle === true;
+    function reshuffle(after = -1) {
+        order = songs.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+        }
+        if (order.length > 1 && order[0] === after) order.push(order.shift()!);
+    }
+    function step(delta: number) {
+        if (!shuffled() || songs.length < 2) return current + delta;
+        let at = order.indexOf(current);
+        if (at < 0) { reshuffle(current); at = -1; }
+        at += delta;
+        if (at >= order.length) { reshuffle(current); at = 0; }
+        if (at < 0) at = order.length - 1;
+        return order[at];
+    }
+
     function loadPlaylist() {
         const { name, tracks, quotes } = playlists[edition];
         songs = tracks;
+        reshuffle();
         quote = quotes[Math.floor(Math.random() * quotes.length)];
         root.dataset.playlist = edition;
         root.setAttribute('aria-label', name);
@@ -183,20 +220,21 @@ export function setupMusic(root: HTMLElement) {
             return button;
         }));
         const saved = positions.get(edition);
-        select(saved?.track ?? 0, false, saved?.time ?? 0);
+        select(saved?.track ?? (shuffled() ? order[0] : 0), false, saved?.time ?? 0);
     }
 
     root.addEventListener('click', event => {
         switch ((event.target as Element).closest('button')?.dataset.action) {
             case 'play': audio.paused ? play() : audio.pause(); break;
-            case 'previous': select(current - 1); break;
-            case 'next': select(current + 1); break;
+            case 'previous': select(step(-1)); break;
+            case 'next': select(step(1)); break;
         }
     });
     sliders.forEach(slider => slider.oninput = () => { audio.currentTime = +slider.value; update(); });
     audio.onplay = audio.onpause = sync;
     audio.ontimeupdate = audio.onloadedmetadata = update;
-    audio.onended = () => select(current + 1);
+    // A one-track list loops the same track; longer lists move on (in shuffled order if enabled).
+    audio.onended = () => select(songs.length === 1 ? current : step(1));
     drawer.addEventListener('toggle', sync);
     document.addEventListener('visibilitychange', spectrum);
     new IntersectionObserver(([entry]) => {

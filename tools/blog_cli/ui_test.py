@@ -110,7 +110,7 @@ _OVERFLOW_JS = """
 
     // Check masthead controls do not overlap each other.
     if (header) {
-        const items = [...header.querySelectorAll('.brand, #theme-toggle, #menu-toggle, #navigation a')]
+        const items = [...header.querySelectorAll('.brand, .nav-search, #theme-toggle, #menu-toggle, #navigation a')]
             .filter(el => {
                 const st = getComputedStyle(el);
                 const r = el.getBoundingClientRect();
@@ -623,16 +623,21 @@ def _run_core_suite(
         # Lake is now the primary homepage.
         page.goto(f"{base_url}/", wait_until="load", timeout=20000)
         wait_for_page_ready(page, deterministic=False)
-        search_input = page.locator(".find input")
+        search_input = page.locator(".hero-search input")
         if search_input.count() > 0:
             page.keyboard.press("/")
             focused = page.evaluate(
-                "() => document.activeElement === document.querySelector('.find input')"
+                "() => document.activeElement === document.querySelector('.hero-search input')"
             )
             search_input.fill("SSH")
-            matches_count = page.locator("#results a:not([hidden])").count()
+            matches_count = page.locator(".hero-search .search-results a:not([hidden])").count()
             page.keyboard.press("Escape")
-            hidden_after_esc = page.locator("#results").is_hidden()
+            # The dropdown fades out, so wait for it rather than checking the same frame.
+            try:
+                page.locator(".hero-search .search-results").wait_for(state="hidden", timeout=2000)
+                hidden_after_esc = True
+            except Exception:  # noqa: BLE001
+                hidden_after_esc = False
             lake_ok = focused and matches_count > 0 and hidden_after_esc
             checks.append(
                 {
@@ -652,6 +657,174 @@ def _run_core_suite(
                 )
         else:
             errors.append({"check": "core:lake_search_keyboard", "message": "湖畔首页缺少搜索框"})
+
+        # Search matching: every word must match in any order, spaces are optional, and h2 titles count.
+        if search_input.count() > 0:
+            litellm, agent = "/posts/first-post/", "/posts/local-ai-agent-api-guide/"
+            expected = {
+                "ssh 隧道": [litellm],
+                "Agent 本地": [agent],
+                "ccswitch": [agent],
+                "lite llm": [litellm, "/tags/litellm/"],
+                "ＬｉｔｅＬＬＭ": [litellm, "/tags/litellm/"],
+                "故障排查": [litellm],
+                "免密登录": [litellm],
+                "官方订阅": [agent],
+                "Docker": ["/projects/blog-server/"],
+                "代理": [],
+            }
+            mismatches = {}
+            search_input.focus()
+            for query, hrefs in expected.items():
+                search_input.fill(query)
+                got = page.eval_on_selector_all(
+                    ".hero-search .search-results a:not([hidden])",
+                    "as => as.map(a => a.getAttribute('href').split('#')[0])",
+                )
+                if got != hrefs:
+                    mismatches[query] = got
+            # A match in an h2 names that section and links to its anchor.
+            search_input.fill("免密登录")
+            section = page.evaluate(
+                """() => { const a = document.querySelector('.hero-search .search-results a:not([hidden])');
+                    return { href: a?.getAttribute('href'), note: a?.querySelector('small')?.textContent } }"""
+            )
+            if not (
+                (section["href"] or "").startswith(litellm + "#")
+                and (section["note"] or "").startswith("命中小节 · ")
+            ):
+                mismatches["免密登录 (section)"] = section
+            # The first result is highlighted; arrows move it while focus stays in the field; Enter opens it.
+            search_input.fill("SSH")
+            first = page.evaluate(
+                "() => document.querySelector('.hero-search .search-results [aria-selected=true]')?.getAttribute('href')"
+            )
+            page.keyboard.press("ArrowDown")
+            state = page.evaluate(
+                """() => { const i = document.querySelector('.hero-search input');
+                    const s = document.querySelector('.hero-search .search-results [aria-selected=true]');
+                    return { focused: document.activeElement === i, href: s?.getAttribute('href'),
+                             active: i.getAttribute('aria-activedescendant') === s?.id,
+                             expanded: i.getAttribute('aria-expanded'),
+                             status: document.querySelector('.hero-search [role=status]').textContent,
+                             count: document.querySelector('.hero-search .search-count').textContent } }"""
+            )
+            page.keyboard.press("Enter")
+            page.wait_for_function(
+                f"() => location.pathname === {json.dumps((state['href'] or '').split('#')[0])}",
+                timeout=10000,
+            )
+            keyboard_ok = (
+                first is not None
+                and state["href"] not in (None, first)
+                and state["focused"]
+                and state["active"]
+                and state["expanded"] == "true"
+                and state["status"] == "找到 2 条"
+                and state["count"] == "2 条结果"
+            )
+            match_ok = not mismatches and keyboard_ok
+            checks.append(
+                {
+                    "name": "core:search_matching",
+                    "status": "passed" if match_ok else "failed",
+                    "mismatches": mismatches,
+                    "keyboard": state,
+                }
+            )
+            if not match_ok:
+                errors.append(
+                    {
+                        "check": "core:search_matching",
+                        "message": f"搜索匹配或键盘选择不符合预期（mismatches={mismatches}, keyboard={state}）",
+                    }
+                )
+            page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+            wait_for_page_ready(page, deterministic=False)
+            page.keyboard.press("/")
+            search_input.fill("SSH")
+            page.keyboard.press("Escape")
+
+        # Continue from the dismissed search to verify that quiet mode keeps the query.
+        switch = page.locator("#quiet-switch")
+        dock = page.locator("#quiet-dock")
+        quiet_ok = False
+        if switch.count() and search_input.count():
+            switch.click()
+            pinned = dock.is_visible() and page.locator(".masthead").evaluate("el => el.inert")
+            if pinned:
+                dock.locator(".quiet-sound").click()
+                opened = page.locator("#ambient").is_visible()
+                page.keyboard.press("Escape")
+                page.wait_for_selector("#ambient", state="hidden", timeout=3000)
+                kept = dock.is_visible()
+                page.keyboard.press("Escape")
+                quiet_ok = (
+                    opened and kept and dock.is_hidden() and search_input.input_value() == "SSH"
+                )
+        checks.append({"name": "core:quiet_mode", "status": "passed" if quiet_ok else "failed"})
+        if not quiet_ok:
+            errors.append(
+                {
+                    "check": "core:quiet_mode",
+                    "message": "检查固定静景、环境音面板退出顺序与搜索词保留。",
+                }
+            )
+
+        # The masthead carries search instead of a site title. On the home page only one search is
+        # usable at a time: the hero box at the top, the masthead box once the hero scrolls away.
+        visible_boxes = """() => [...document.querySelectorAll('.find[data-search]')]
+            .filter(f => { const r = f.getBoundingClientRect();
+                return f.offsetParent && getComputedStyle(f).visibility !== 'hidden' && !f.inert
+                    && r.bottom > 0 && r.top < innerHeight; })
+            .map(f => f.dataset.search)"""
+        page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+        wait_for_page_ready(page, deterministic=False)
+        no_title = page.locator(".masthead .brand").count() == 0
+        home_top = page.evaluate(visible_boxes)
+        page.evaluate("() => window.scrollTo({ top: 900, behavior: 'instant' })")
+        page.wait_for_function(
+            "() => document.querySelector('.masthead').hasAttribute('data-search-ready')",
+            timeout=5000,
+        )
+        page.wait_for_timeout(450)
+        home_scrolled = page.evaluate(visible_boxes)
+        page.keyboard.press("/")
+        slash_target = page.evaluate(
+            "() => document.activeElement?.closest('.find')?.dataset.search ?? null"
+        )
+        page.keyboard.press("Escape")
+        page.goto(article_url or f"{base_url}/posts/first-post/", wait_until="load")
+        wait_for_page_ready(page, deterministic=False)
+        article_boxes = page.evaluate(visible_boxes)
+        masthead_ok = (
+            no_title
+            and home_top == ["hero-search"]
+            and home_scrolled == ["nav-search"]
+            and slash_target == "nav-search"
+            and article_boxes == ["nav-search"]
+        )
+        masthead_state = {
+            "no_title": no_title,
+            "home_top": home_top,
+            "home_scrolled": home_scrolled,
+            "slash_target": slash_target,
+            "article": article_boxes,
+        }
+        checks.append(
+            {
+                "name": "core:search_masthead",
+                "status": "passed" if masthead_ok else "failed",
+                **masthead_state,
+            }
+        )
+        if not masthead_ok:
+            errors.append(
+                {
+                    "check": "core:search_masthead",
+                    "message": f"顶栏搜索不符合预期：{masthead_state}",
+                }
+            )
 
         page.goto(f"{base_url}/", wait_until="load", timeout=20000)
         page.keyboard.press("Tab")
@@ -1209,7 +1382,10 @@ def _run_music_suite(
         jump_idx = min(lyrics_count - 1, max(1, lyrics_count // 2))
         if jump_idx == active_idx_before and lyrics_count > 1:
             jump_idx = 0 if jump_idx > 0 else 1
-        if lyrics_count > 1:
+        if lyrics_count == 1:
+            # A single title line (instrumental tracks) still seeks back to its start when clicked.
+            jump_idx = 0
+        if lyrics_count >= 1:
             page.locator("#songs .lyrics button").nth(jump_idx).click()
             page.wait_for_timeout(350)
         s_jump = audio_state()
@@ -1233,7 +1409,7 @@ def _run_music_suite(
             drawer_open
             and drawer_closed
             and playlist_count >= 1
-            and lyrics_count >= 2
+            and lyrics_count >= 1
             and bool(active_lyric_before)
             and active_lyric_after == expected_lyric
             and time_changed
@@ -1268,32 +1444,53 @@ def _run_music_suite(
                 }
             )
 
-        # 5. Transport controls for the multi-track lake playlist are in the drawer.
+        # 5. Track switching. With several lake tracks, next/previous must change and restore the
+        # title. With one track the controls are hidden and the track loops when it ends.
         page.locator('.deck [data-action="list"]').click()
         title_before = audio_state()["title"]
-        page.locator('#songs [data-action="next"]').click()
-        page.wait_for_timeout(500)
-        s_next = audio_state()
-        page.locator('#songs [data-action="previous"]').click()
-        page.wait_for_timeout(500)
-        s_prev = audio_state()
+        next_button = page.locator('#songs [data-action="next"]')
+        if next_button.is_visible():
+            next_button.click()
+            page.wait_for_timeout(500)
+            s_next = audio_state()
+            page.locator('#songs [data-action="previous"]').click()
+            page.wait_for_timeout(500)
+            s_prev = audio_state()
+            switch_ok = (
+                s_next["title"] != title_before
+                and s_prev["title"] == title_before
+                and not s_prev["paused"]
+            )
+            switch_detail = {"next": s_next["title"], "back": s_prev["title"]}
+        else:
+            page.evaluate(
+                "() => { const a = window.__blogTestAudios[0];"
+                " a.currentTime = Math.max(0, a.duration - 0.4); }"
+            )
+            page.wait_for_function(
+                "() => { const a = window.__blogTestAudios[0];"
+                " return a.currentTime < 3 && !a.paused; }",
+                timeout=8000,
+            )
+            s_loop = audio_state()
+            switch_ok = s_loop["title"] == title_before and not s_loop["paused"]
+            switch_detail = {"looped": s_loop["title"], "paused": s_loop["paused"]}
         page.locator('#songs [data-action="close"]').click()
-        switch_ok = (
-            s_next["title"] != title_before
-            and s_prev["title"] == title_before
-            and not s_prev["paused"]
-        )
         checks.append(
             {
                 "name": "music:track_switch",
                 "status": "passed" if switch_ok else "failed",
                 "initial": title_before,
-                "next": s_next["title"],
-                "back": s_prev["title"],
+                **switch_detail,
             }
         )
         if not switch_ok:
-            errors.append({"check": "music:track_switch", "message": "湖畔歌单切歌失败"})
+            errors.append(
+                {
+                    "check": "music:track_switch",
+                    "message": f"湖畔歌单切歌或单曲循环失败：{switch_detail}",
+                }
+            )
 
         # 6. Cross-page persistent playback: home -> article -> home
         page.evaluate("() => { window.__blogTestAudioEvents.length = 0; }")
@@ -1322,7 +1519,7 @@ def _run_music_suite(
             if back_link.count() > 0:
                 back_link.click()
             else:
-                page.locator(".brand").click()
+                page.locator('#navigation a[href="/"]').click()
             page.wait_for_function("() => location.pathname === '/'", timeout=10000)
             page.wait_for_timeout(700)
             s_home_after = audio_state()
