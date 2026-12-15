@@ -7,7 +7,7 @@
 - `orca-handoff-launch`：读取剪贴板里的 `orca_session_id:<id>`，在 Orca 里新开一个 Agent，带着交接说明接手。
 - `agent-export`：把 Codex 或 Claude Code 的原生会话日志导出成一份 Markdown 交接文档。
 
-两个脚本的完整内容在这篇文章里：<文章地址>/posts/agent-session-handoff-toolkit/ 。按文章里的代码原样写入，不要自己改写逻辑。
+两个脚本的完整内容在这篇文章里：https://schnappi-one-mile.duckdns.org/posts/agent-session-handoff-toolkit/ 。按文章里的代码原样写入，不要自己改写逻辑。
 
 系统是 macOS。按下面的顺序做，每一步都要验证。
 
