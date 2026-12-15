@@ -5,10 +5,10 @@ interface Props { mode: 'home' | 'index' | 'detail' }
 const { mode } = Astro.props;
 const detail = mode === 'detail';
 ---
-<article class:list={['project-card', 'pane', 'project-' + mode]}>
+<article class:list={['project-card', 'pane', 'project-' + mode]} data-share="project:blog-server:card">
     <div class="project-copy">
         <div class="project-status">持续开发 {mode !== 'home' && <time datetime="2026-12-13">2026.12.13 更新</time>}</div>
-        {detail ? <h1>Blog Server</h1> : <h2><a href={projectPath}>Blog Server</a></h2>}
+        {detail ? <h1 data-share="project:blog-server:title">Blog Server</h1> : <h2><a href={projectPath} data-share="project:blog-server:title">Blog Server</a></h2>}
         <p>{detail ? '推送 Markdown 后，GitHub Actions 负责构建镜像。1 GB 云主机只运行 Caddy，提供静态文件和 HTTPS。' :
             mode === 'home' ? '双主题静态博客与自动化部署' : '在 1 GB 云主机上运行的静态博客'}</p>
         <ul>{stack.map(s => <li>{s}</li>)}</ul>

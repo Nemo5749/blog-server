@@ -17,6 +17,13 @@ const posts = defineCollection({
         author: z.string().min(1).default('小组维护者'),
         tags: z.array(z.string().min(1)).default([]),
         featured: z.boolean().default(false),
+        category: z.enum(['tool', 'concept']).default('concept'),
+        solves: z.string().min(1).optional(),
+        prerequisites: z.array(z.string().min(1)).default([]),
+        notFor: z.string().min(1).optional(),
+        osAware: z.boolean().default(false),
+        deepDive: z.array(z.coerce.number().int().positive()).default([]),
+        agentPromptScope: z.string().min(1).optional(),
     }),
 });
 

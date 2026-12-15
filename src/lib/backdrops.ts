@@ -8,7 +8,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
     { eager: true },
 );
 
-export interface Backdrop { name: string; day: string; night: string }
+export interface Backdrop { name: string; day: string; night: string; dayLuma: string; nightLuma: string }
 
 export async function getPostBackdrops(): Promise<Backdrop[]> {
     const scenes = new Map<string, Partial<Record<'day' | 'night', ImageMetadata>>>();
@@ -22,7 +22,9 @@ export async function getPostBackdrops(): Promise<Backdrop[]> {
     // Serve each tone as an optimized WebP at most 1920px wide.
     const sized = (src: ImageMetadata) => getImage({ src, format: 'webp', width: Math.min(src.width, 1920) });
     return Promise.all(complete.map(async ([name, s]) => {
-        const [day, night] = await Promise.all([sized(s.day!), sized(s.night!)]);
-        return { name, day: day.src, night: night.src };
+        // A 320 px copy feeds the scene-change mask (luminance only), so it never decodes the full image.
+        const luma = (src: ImageMetadata) => getImage({ src, format: 'webp', width: 320, quality: 60 });
+        const [day, night, dayLuma, nightLuma] = await Promise.all([sized(s.day!), sized(s.night!), luma(s.day!), luma(s.night!)]);
+        return { name, day: day.src, night: night.src, dayLuma: dayLuma.src, nightLuma: nightLuma.src };
     }));
 }

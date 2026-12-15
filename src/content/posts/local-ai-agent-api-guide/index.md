@@ -7,6 +7,7 @@ author: Nemo
 tags:
   - 小白入门
 featured: true
+category: concept
 ---
 
 ## 1. 网页版 AI 和本地 AI Agent，到底差在哪？

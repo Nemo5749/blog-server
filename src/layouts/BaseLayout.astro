@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/homes.css';
 import '../styles/lake.css';
 import '../styles/masthead.css';
+import '../styles/transitions.css';
 import { ClientRouter } from 'astro:transitions';
 import SoupPot from '../components/SoupPot.astro';
 import WaterSwitch from '../components/WaterSwitch.astro';
@@ -18,9 +19,13 @@ interface Props {
     title?: string;
     description: string;
     showSidebar?: boolean;
+    /** Logical backdrop identity used by the page transitions (C vs D). Article pages pass their scene. */
+    scene?: string;
+    /** Images to preload in <head> so backdrops paint on the first frame alongside glass panes. */
+    preloadImages?: string[];
 }
 
-const { title, description, showSidebar = false } = Astro.props;
+const { title, description, showSidebar = false, scene: sceneProp, preloadImages = [] } = Astro.props;
 const path = Astro.url.pathname;
 const hills = path === '/projects/hills/';
 const isHome = path === '/' || path === '/lake/';
@@ -28,6 +33,10 @@ const archive = path.startsWith('/tags/') || path === '/posts/';
 const isPost = path.startsWith('/posts/') && path !== '/posts/';
 const projects = path.startsWith('/projects/') && !hills;
 const lake = isHome || archive || projects;
+// Same key = same continuous backdrop (D); different keys = scene change (C). The lake pages share
+// one lake-wide picture, even where a project card shows the hills thumbnail. Pages whose backdrop
+// is unknown get no key and keep plain navigation.
+const scene = sceneProp ?? (lake ? 'lake-wide' : hills ? 'hills' : undefined);
 const navItems = [
     ['/', '首页', isHome],
     ['/tags/', '文章', archive || path.startsWith('/posts/')],
@@ -38,7 +47,7 @@ const searchBar = !hills;
 const posts = searchBar ? await getSortedPosts() : [];
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme="light" transition:animate="none">
+<html lang="zh-CN" data-theme="light" data-scene={scene} transition:animate="none">
     <head>
         <ClientRouter fallback="swap" />
         <meta charset="utf-8" />
@@ -50,6 +59,7 @@ const posts = searchBar ? await getSortedPosts() : [];
         <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="alternate" type="application/rss+xml" title={siteProfile.siteName} href="/rss.xml" />
+        {preloadImages.map((src) => <link rel="preload" as="image" href={src} />)}
         <script is:inline>
             document.documentElement.classList.add('js');
             function preferredTheme(fallback) {
@@ -59,15 +69,41 @@ const posts = searchBar ? await getSortedPosts() : [];
                 } catch {}
                 return fallback;
             }
+            function preferredOs() {
+                try {
+                    const saved = localStorage.getItem('blog-os') || localStorage.getItem('post-os-tab');
+                    if (saved === 'macos' || saved === 'windows' || saved === 'linux') return saved;
+                } catch {}
+                const ua = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '').toLowerCase();
+                if (ua.includes('win')) return 'windows';
+                if (ua.includes('linux') && !ua.includes('android')) return 'linux';
+                return 'macos';
+            }
             function restoreTheme() {
                 const root = document.documentElement;
                 root.dataset.theme = preferredTheme(root.dataset.theme);
+                root.dataset.os = preferredOs();
             }
             restoreTheme();
+            window.setBlogOs = function (os) {
+                if (os !== 'macos' && os !== 'windows' && os !== 'linux') return;
+                document.documentElement.dataset.os = os;
+                try {
+                    localStorage.setItem('blog-os', os);
+                    localStorage.setItem('post-os-tab', os);
+                } catch {}
+                document.querySelectorAll('[data-global-os]').forEach(btn => {
+                    const on = btn.getAttribute('data-global-os') === os;
+                    btn.classList.toggle('is-active', on);
+                    btn.setAttribute('aria-pressed', String(on));
+                });
+                window.dispatchEvent(new CustomEvent('blog:os-change', { detail: { os } }));
+            };
             document.addEventListener('astro:before-swap', event => {
                 const next = event.newDocument.documentElement;
 
                 next.dataset.theme = preferredTheme(document.documentElement.dataset.theme);
+                next.dataset.os = preferredOs();
                 next.classList.add('js');
             });
         </script>
@@ -138,7 +174,9 @@ const posts = searchBar ? await getSortedPosts() : [];
 
         <script>
             import { setupSearch } from '../lib/search';
+            import { install as installTransitions } from '../lib/transitions/router';
             document.addEventListener('astro:page-load', setupSearch);
+            installTransitions();
         </script>
         <script is:inline>
             function labelTheme() {
@@ -151,6 +189,8 @@ const posts = searchBar ? await getSortedPosts() : [];
                 const color = getComputedStyle(document.documentElement).getPropertyValue('--overscroll-top').trim();
                 if (color) meta.setAttribute('content', color);
             }
+            window.labelTheme = labelTheme;
+            window.syncThemeColor = syncThemeColor;
             function syncOverscrollEdge(prefer) {
                 const root = document.documentElement;
                 const max = Math.max(0, root.scrollHeight - window.innerHeight);
@@ -265,6 +305,12 @@ const posts = searchBar ? await getSortedPosts() : [];
                 syncLakeMotion(true);
                 syncHeroSearch();
                 setupCardReveal();
+                const currentOs = document.documentElement.dataset.os || 'macos';
+                document.querySelectorAll('[data-global-os]').forEach(btn => {
+                    const on = btn.getAttribute('data-global-os') === currentOs;
+                    btn.classList.toggle('is-active', on);
+                    btn.setAttribute('aria-pressed', String(on));
+                });
             });
             window.addEventListener('scroll', () => {
                 syncOverscrollEdge();
@@ -298,6 +344,7 @@ const posts = searchBar ? await getSortedPosts() : [];
                 syncLakeMotion(true);
             });
             document.addEventListener('click', event => {
+                // Fallback when the transition module has not loaded; G handles the click otherwise.
                 if (event.target.closest('#theme-toggle')) {
                     const root = document.documentElement;
                     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -308,6 +355,11 @@ const posts = searchBar ? await getSortedPosts() : [];
                 if (event.target.closest('#back-to-top')) {
                     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
                     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+                }
+                const osBtn = event.target.closest('[data-global-os]');
+                if (osBtn && typeof window.setBlogOs === 'function') {
+                    window.setBlogOs(osBtn.getAttribute('data-global-os'));
+                    return;
                 }
                 const menu = event.target.closest('#menu-toggle');
                 if (!menu) document.getElementById('menu-toggle')?.setAttribute('aria-expanded', 'false');

@@ -11,6 +11,8 @@ import ProjectCard from './ProjectCard.astro';
 import { getAllTags, getSortedPosts } from '../lib/posts';
 import { siteProfile, github, repository } from '../lib/site';
 const posts = await getSortedPosts();
+const toolPosts = posts.filter((p) => p.data.category === 'tool');
+const conceptPosts = posts.filter((p) => p.data.category !== 'tool');
 const tags = getAllTags(posts);
 ---
 <BaseLayout title="湖畔" description={siteProfile.tagline}>
@@ -35,11 +37,32 @@ const tags = getAllTags(posts);
         <span class="quiet-tip" aria-hidden="true">进入静景</span>
     </Search>
     <div class="journal">
-        <section id="recent">
-            <h2 class="lake-heading">最新文章<i></i><a href="/posts/">全部文章 <Icon name="go" /></a></h2>
-            <ul class="lake-posts">{posts.slice(0, 4).map(post => <PostRow {post} compact />)}</ul>
-        </section>
+        <div class="journal-streams">
+            {toolPosts.length > 0 && (
+                <section id="tools" class="journal-group">
+                    <h2 class="lake-heading">工具实战<i></i><a href="/posts/">全部文章 <Icon name="go" /></a></h2>
+                    <ul class="lake-posts">{toolPosts.map(post => <PostRow {post} compact />)}</ul>
+                </section>
+            )}
+            {conceptPosts.length > 0 && (
+                <section id="concepts" class="journal-group">
+                    <h2 class="lake-heading">概念科普<i></i><a href="/posts/">全部文章 <Icon name="go" /></a></h2>
+                    <ul class="lake-posts">{conceptPosts.map(post => <PostRow {post} compact />)}</ul>
+                </section>
+            )}
+        </div>
         <aside class="widgets">
+            <section class="pane os-widget" aria-label="本机操作系统偏好">
+                <div class="os-widget-head">
+                    <h2 class="widget-title">本机系统</h2>
+                    <span class="os-widget-sub">同步文章命令与路径</span>
+                </div>
+                <div class="os-widget-pills" role="group" aria-label="选择本机操作系统">
+                    <button type="button" class="os-widget-btn" data-global-os="macos" aria-pressed="false">macOS</button>
+                    <button type="button" class="os-widget-btn" data-global-os="windows" aria-pressed="false">Windows</button>
+                    <button type="button" class="os-widget-btn" data-global-os="linux" aria-pressed="false">Linux</button>
+                </div>
+            </section>
             <Activity />
             <section class="pane tag-panel">
                 <h2 class="widget-title">文章标签<a href="/tags/">全部 <Icon name="go" /></a></h2>

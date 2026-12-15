@@ -14,6 +14,9 @@ const href = `/posts/${id}/`;
 ---
 <li class:list={["post-row", {pane: compact}]}>
     <div class="post-date">
+        <span class:list={['post-cat-badge', data.category === 'tool' ? 'is-tool' : 'is-concept']}>
+            {data.category === 'tool' ? '工具实战' : '概念科普'}
+        </span>
         <time datetime={data.published.toISOString()}>{compact ? formatDate(data.published).replaceAll('-', '.') : formatDate(data.published)}</time>
         <span>·</span><span>约 {readingMinutes} 分钟</span>
         {!compact && <><span>·</span><AuthorName name={data.author} /></>}

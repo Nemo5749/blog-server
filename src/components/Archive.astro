@@ -21,9 +21,9 @@ const title = tag ? '# ' + tag.name : '文章标签';
         {tags.map(t => {
             const selected = t.slug === tag?.slug;
             return <a class="pane" href={selected ? '/tags/' : `/tags/${t.slug}/`} aria-current={selected ? 'page' : undefined}
-                title={selected ? '取消筛选' : t.name}>
+                title={selected ? '取消筛选' : t.name} data-share={`tag:${t.slug}:tile`}>
                 <i><Icon name={t.slug === 'ssh' ? 'terminal' : t.slug === 'litellm' ? 'cube' : 'book'} size={24} /></i>
-                <strong>{t.name}</strong>
+                <strong data-share={`tag:${t.slug}:name`}>{t.name}</strong>
                 <small>{t.count} 篇文章</small>
                 <Icon name={selected ? 'tick' : 'right'} />
             </a>;

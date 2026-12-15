@@ -228,17 +228,65 @@ main { flex: 1; padding-block: 36px 48px }
 [data-theme="dark"] #ladle-outline { fill: #936449 }
 [data-theme="dark"] .soup-pot [stroke="#fffdf8"] { stroke: #f5dec0 }
 
-/* Article pages draw one scene at random from assets/design/post-backdrops/ (see lib/backdrops.ts).
-   It stays a quiet backdrop behind the reading panels: low opacity by day, a little more at night,
-   and it fades in once the chosen image has loaded. */
+/* C keeps an outgoing article backdrop on non-article routes. Its layers must remain styled
+   after the article stylesheet unloads. Only the reveal mask and the theme ghost fade. */
 .post-backdrop {
-    position: fixed; inset: 0; pointer-events: none;
-    background: center / cover no-repeat var(--backdrop-day); opacity: 0;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    height: 100lvh;
+    background-color: #1c241e;
 }
-[data-theme="dark"] .post-backdrop { background-image: var(--backdrop-night) }
-.post-backdrop.is-ready { opacity: .24 }
-[data-theme="dark"] .post-backdrop.is-ready { opacity: .38 }
-@media (prefers-reduced-motion: no-preference) { .post-backdrop { transition: opacity .6s ease } }
+.post-backdrop-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 118lvh;
+    transform: translate3d(0, var(--post-parallax, 0px), 0);
+    will-change: transform;
+}
+.post-backdrop-layer {
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat;
+}
+.post-backdrop-day { background-image: var(--backdrop-day); opacity: 1 }
+.post-backdrop-night {
+    background-color: #172833;
+    background-image: var(--backdrop-night);
+    filter: brightness(1.12);
+    opacity: 0;
+}
+[data-theme="dark"] .post-backdrop-night { opacity: 1 }
+
+.post-backdrop-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+        rgba(21, 38, 32, .72) 0%,
+        rgba(22, 36, 32, .44) 18%,
+        rgba(22, 30, 26, .14) 44%,
+        rgba(18, 28, 26, .18) 76%,
+        rgba(14, 24, 24, .52) 100%);
+}
+[data-theme="dark"] .post-backdrop-scrim {
+    background: linear-gradient(180deg,
+        rgba(19, 37, 52, .56) 0%,
+        rgba(41, 67, 85, .28) 20%,
+        rgba(76, 104, 122, .12) 46%,
+        rgba(54, 82, 98, .18) 76%,
+        rgba(21, 43, 56, .44) 100%);
+}
+
+@media (max-width: 930px) {
+    .post-backdrop-stage { height: 110lvh }
+}
+@media (prefers-reduced-motion: reduce) {
+    .post-backdrop-stage { height: 100lvh; transform: none }
+}
 body:has(.post) :is(main, .site-footer) { position: relative }
 body:has(.post) .site-footer { padding-bottom: 90px }
 .post-header, .reading-column, .author-card, .reading-side .toc {

@@ -2,6 +2,18 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 
 export type PostEntry = CollectionEntry<'posts'>;
 
+const agentPromptFiles = import.meta.glob('../content/posts/*/agent-prompt.md', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+}) as Record<string, string>;
+
+export function getPostAgentPrompt(slug: string): string | null {
+    const key = `../content/posts/${slug}/agent-prompt.md`;
+    const raw = agentPromptFiles[key];
+    return typeof raw === 'string' && raw.trim().length > 0 ? raw.trim() : null;
+}
+
 export interface EnrichedPost {
     entry: PostEntry;
     id: string;

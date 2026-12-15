@@ -8,6 +8,16 @@ tags:
   - LiteLLM
   - SSH
 featured: true
+category: tool
+solves: 把多个本地 AI Agent 的 API Key、模型别名与 MCP 统一收口到本机 4000 端口；若远端服务器无法直连上游，再按需叠加 SSH 反向隧道借道代发。
+prerequisites:
+  - Python 3.11+
+  - 自备上游 API Key
+  - macOS / Windows / Linux
+  - 可选：OpenSSH（仅跨机器代发）
+notFor: 如果只用单个官方订阅客户端、且不需要统一管密钥或远端借道，直接官方登录即可，不必多搭一层代理。
+osAware: true
+deepDive: [2]
 ---
 
 ## 1. 这套工具能做什么，适合什么场景？

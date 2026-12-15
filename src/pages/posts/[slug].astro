@@ -6,9 +6,8 @@ import AuthorCard from '../../components/AuthorCard.astro';
 import AvatarSlot from '../../components/AvatarSlot.astro';
 import Icon from '../../components/Icon.astro';
 import PostTags from '../../components/PostTags.astro';
-import { formatDate, getSortedPosts, type EnrichedPost } from '../../lib/posts';
+import { formatDate, getPostAgentPrompt, getSortedPosts, type EnrichedPost } from '../../lib/posts';
 import { getPostBackdrops } from '../../lib/backdrops';
-import { siteProfile } from '../../lib/site';
 import '../../styles/post.css';
 
 export async function getStaticPaths() {
@@ -18,6 +17,7 @@ export async function getStaticPaths() {
         props: {
             post,
             postIndex: index,
+            totalPosts: posts.length,
             newerPost: index > 0 ? posts[index - 1] : null,
             olderPost: index < posts.length - 1 ? posts[index + 1] : null,
         },
@@ -27,49 +27,90 @@ export async function getStaticPaths() {
 interface Props {
     post: EnrichedPost;
     postIndex: number;
+    totalPosts: number;
     newerPost: EnrichedPost | null;
     olderPost: EnrichedPost | null;
 }
 
-interface TocItem {
+interface ChapterItem {
     slug: string;
-    text: string;
+    num: string;
+    numInt: number;
+    fullText: string;
+    shortText: string;
+    optional: boolean;
+    view: 'practical' | 'deep';
 }
 
-interface TocSection extends TocItem {
-    children: TocItem[];
+function makeShortChapterLabel(raw: string, fallbackIdx: number): { num: string; numInt: number; shortText: string; fullText: string } {
+    const trimmed = raw.trim();
+    const numMatch = trimmed.match(/^(\d+)[\.、\s]+(.*)$/);
+    const numInt = numMatch ? Number(numMatch[1]) : fallbackIdx + 1;
+    const num = String(numInt);
+    const body = (numMatch ? numMatch[2] : trimmed).trim();
+
+    let short = body
+        .replace(/[（(][^）)]*[）)]/g, '')
+        .split(/[：:]/)[0]
+        .split(/[，,、？?]/)[0]
+        .trim();
+
+    if (!short) short = body;
+    if (short.length > 9 && /[\u4e00-\u9fff]/.test(short)) {
+        short = short.slice(0, 8).replace(/[的与和及]$/, '') + '…';
+    }
+    return { num, numInt, shortText: short, fullText: body };
 }
 
-const { post, postIndex, newerPost, olderPost } = Astro.props;
+const { post, postIndex, totalPosts, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post.entry);
-const { title, description, published, updated, author, tags } = post.data;
+const {
+    title,
+    description,
+    published,
+    updated,
+    author,
+    tags,
+    category,
+    solves,
+    prerequisites,
+    notFor,
+    osAware,
+    deepDive,
+    agentPromptScope,
+} = post.data;
+
+const agentPrompt = getPostAgentPrompt(post.id);
+const agentPromptLines = agentPrompt ? agentPrompt.split(/\r?\n/).length : 0;
+
 const backdrops = await getPostBackdrops();
 const assignedBackdrop = backdrops.length > 0 ? backdrops[postIndex % backdrops.length] : null;
-const primaryTag = tags[0] ?? '';
+const deepSet = new Set<number>(deepDive ?? []);
 
-const plainBody = (post.entry.body ?? '')
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/`[^`]*`/g, ' ')
-    .replace(/[#>*_\-\[\]()]/g, ' ');
-const wordCount =
-    (plainBody.match(/[\u4e00-\u9fff]/g)?.length ?? 0) +
-    (plainBody.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g)?.length ?? 0);
+const chapters: ChapterItem[] = headings
+    .filter((h) => h.depth === 2)
+    .map((h, idx) => {
+        const { num, numInt, shortText, fullText } = makeShortChapterLabel(h.text, idx);
+        const optional = /[（(]\s*可选[^）)]*[）)]|^可选[：:]/.test(fullText);
+        const view: 'practical' | 'deep' = deepSet.has(numInt) ? 'deep' : 'practical';
+        return { slug: h.slug, num, numInt, fullText, shortText, optional, view };
+    });
 
-const tocSections: TocSection[] = [];
-for (const h of headings) {
-    if (h.depth === 2) {
-        tocSections.push({ slug: h.slug, text: h.text, children: [] });
-    } else if (h.depth === 3) {
-        const parent = tocSections.at(-1);
-        if (parent) {
-            parent.children.push({ slug: h.slug, text: h.text });
-        } else {
-            tocSections.push({ slug: h.slug, text: h.text, children: [] });
-        }
-    }
-}
+const practicalChapters = chapters.filter((c) => c.view === 'practical');
+const deepChapters = chapters.filter((c) => c.view === 'deep');
+const hasDualView = practicalChapters.length > 0 && deepChapters.length > 0;
+// Keep practical view links first in DOM order so default visible anchors come first for keyboard & tests.
+const orderedChapters = hasDualView ? [...practicalChapters, ...deepChapters] : chapters;
+const firstVisibleChapter = orderedChapters[0];
+const hasBrief = Boolean(solves || (prerequisites && prerequisites.length > 0) || notFor);
+const deepNumsCsv = [...deepSet].join(',');
 ---
-<BaseLayout {title} {description}>
+<BaseLayout
+    {title}
+    {description}
+    scene={assignedBackdrop?.name}
+    preloadImages={assignedBackdrop ? [assignedBackdrop.day, assignedBackdrop.night] : []}
+>
     {assignedBackdrop && (
         <div
             class="post-backdrop"
@@ -77,6 +118,8 @@ for (const h of headings) {
             data-scene={assignedBackdrop.name}
             data-day={assignedBackdrop.day}
             data-night={assignedBackdrop.night}
+            data-day-luma={assignedBackdrop.dayLuma}
+            data-night-luma={assignedBackdrop.nightLuma}
             style={`--backdrop-day: url("${assignedBackdrop.day}"); --backdrop-night: url("${assignedBackdrop.night}");`}
         >
             <div class="post-backdrop-stage">
@@ -87,20 +130,23 @@ for (const h of headings) {
         </div>
     )}
 
-    <article class="post">
+    <article
+        class="post post-axis"
+        data-dual-view={hasDualView ? 'true' : 'false'}
+        data-deep-nums={deepNumsCsv}
+        data-active-view="practical"
+    >
         <div class="post-topbar">
-            <div class="post-topbar-left">
-                <a class="lake-back back-link" href="/"><Icon name="back" /> 返回首页</a>
-                {primaryTag && <span class="post-crumb">/　{primaryTag}</span>}
-            </div>
-            <span class="post-progress-meta" data-read-meta>阅读进度 0% · 约 {post.readingMinutes} 分钟</span>
+            <a class="lake-back back-link" href="/"><Icon name="back" /> 返回首页</a>
         </div>
 
-        <header class="pane-reader post-header">
+        <header class="pane-glass post-header">
             <div class="post-hero-top">
                 <div class="post-status-row">
                     <span class="post-status-dot" aria-hidden="true"></span>
-                    <span>原创手记</span>
+                    <span class:list={['post-hero-cat', category === 'tool' ? 'is-tool' : 'is-concept']}>
+                        {category === 'tool' ? '工具实战' : '概念科普'}
+                    </span>
                     <span class="post-meta-sep" aria-hidden="true"></span>
                     <time datetime={published.toISOString()}>{formatDate(published)} 发布</time>
                     {updated && (
@@ -110,108 +156,268 @@ for (const h of headings) {
                         </>
                     )}
                     <span class="post-meta-sep" aria-hidden="true"></span>
-                    <span class="meta-text">约 {post.readingMinutes} 分钟阅读</span>
+                    <span class="meta-text">约 {post.readingMinutes} 分钟</span>
                 </div>
-                <div class="reader-tools">
-                    <button type="button" class="reader-tool-btn" data-font-toggle aria-pressed="false">标准字号</button>
-                    <button type="button" class="reader-tool-btn" data-focus-toggle aria-pressed="false">专注模式</button>
+                <div class="post-author-mini">
+                    <AvatarSlot size="sm" />
+                    <AuthorName name={author} />
                 </div>
             </div>
 
             <h1>{title}</h1>
             {description && <p class="post-lead">{description}</p>}
 
-            <div class="byline">
-                <div class="post-author-inline">
-                    <AvatarSlot size="sm" />
-                    <AuthorName name={author} />
-                    <span>·　{siteProfile.role}</span>
+            {tags.length > 0 && (
+                <div class="post-hero-tags">
+                    <PostTags tags={tags} />
                 </div>
-                <PostTags tags={tags} />
-            </div>
+            )}
         </header>
 
-        <div class="reading-layout">
-            <div class="reading-main">
-                <div class="pane-reader reading-column">
-                    <div class="article-body"><Content /></div>
+        {(hasBrief || osAware || agentPrompt) && (
+            <section class="pane-glass post-brief" aria-label="实用速览与环境选择">
+                {hasBrief && (
+                    <div class="brief-grid">
+                        {solves && (
+                            <div class="brief-item brief-solve">
+                                <span class="brief-label">解决什么问题</span>
+                                <p>{solves}</p>
+                            </div>
+                        )}
+                        {prerequisites && prerequisites.length > 0 && (
+                            <div class="brief-item brief-prereq">
+                                <span class="brief-label">技术与工具前提</span>
+                                <ul class="brief-chips">
+                                    {prerequisites.map((item) => <li>{item}</li>)}
+                                </ul>
+                            </div>
+                        )}
+                        {notFor && (
+                            <div class="brief-item brief-notfor">
+                                <span class="brief-label">什么情况不用看</span>
+                                <p>{notFor}</p>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {(osAware || agentPrompt) && (
+                    <div class="brief-foot-wrap" data-agent-prompt-box={agentPrompt ? '' : undefined}>
+                        <div class="brief-foot-bar">
+                            {osAware ? (
+                                <div class="brief-os-inline" data-post-os-bar>
+                                    <span class="brief-foot-label">本机系统</span>
+                                    <div class="brief-os-pills" role="group" aria-label="选择本机操作系统">
+                                        <button type="button" class="brief-os-btn" data-global-os="macos" aria-pressed="false">macOS</button>
+                                        <button type="button" class="brief-os-btn" data-global-os="windows" aria-pressed="false">Windows</button>
+                                        <button type="button" class="brief-os-btn" data-global-os="linux" aria-pressed="false">Linux</button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <span class="brief-foot-label">
+                                    Agent Prompt{agentPromptScope ? ` · ${agentPromptScope}` : ''}
+                                </span>
+                            )}
+
+                            {agentPrompt && (
+                                <div class="brief-prompt-actions">
+                                    <button
+                                        type="button"
+                                        class="brief-prompt-preview-btn"
+                                        data-prompt-preview-toggle
+                                        aria-expanded="false"
+                                    >
+                                        预览
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="brief-prompt-copy-btn"
+                                        data-prompt-copy
+                                    >
+                                        <svg class="ico-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                        <svg class="ico-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                        <span data-prompt-copy-label>复制 Prompt</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        {agentPrompt && (
+                            <div class="brief-prompt-preview" data-prompt-preview hidden>
+                                <div class="prompt-preview-head">
+                                    <span>agent-prompt.md</span>
+                                    <span>{agentPromptLines} 行</span>
+                                </div>
+                                <pre class="prompt-preview-code" data-prompt-source>{agentPrompt}</pre>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </section>
+        )}
+
+        {hasDualView && (
+            <div class="view-switch-wrap">
+                <div class="view-switch pane-pill" role="tablist" aria-label="文章阅读视角">
+                    <button
+                        type="button"
+                        role="tab"
+                        class="view-switch-btn is-active"
+                        aria-selected="true"
+                        data-view-tab="practical"
+                    >
+                        <span>实用与上手</span>
+                        <small>{practicalChapters.length} 章</small>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        class="view-switch-btn"
+                        aria-selected="false"
+                        data-view-tab="deep"
+                    >
+                        <span>原理与路线</span>
+                        <small>{deepChapters.length} 章</small>
+                    </button>
                 </div>
-
-                <AuthorCard />
-
-                {(newerPost || olderPost) && (
-                    <nav aria-label="文章翻页" class="post-nav-grid">
-                        {newerPost && (
-                            <a class="pane post-nav-card" href={`/posts/${newerPost.id}/`}>
-                                <span class="post-nav-dir">← 上一篇</span>
-                                <span class="post-nav-title">{newerPost.data.title}</span>
-                                <span class="post-nav-meta">{formatDate(newerPost.data.published)} · 约 {newerPost.readingMinutes} 分钟</span>
-                            </a>
-                        )}
-                        {olderPost && (
-                            <a class="pane post-nav-card is-next" href={`/posts/${olderPost.id}/`}>
-                                <span class="post-nav-dir">下一篇 →</span>
-                                <span class="post-nav-title">{olderPost.data.title}</span>
-                                <span class="post-nav-meta">{formatDate(olderPost.data.published)} · 约 {olderPost.readingMinutes} 分钟</span>
-                            </a>
-                        )}
-                    </nav>
-                )}
             </div>
+        )}
 
-            <div class="reading-side">
-                {tocSections.length > 0 && (
-                    <aside class="toc" aria-label="文章目录">
-                        <details open>
-                            <summary>
-                                <span>本篇目录</span>
-                                <span class="toc-pct" data-toc-pct>0%</span>
-                            </summary>
-                            <div class="toc-progress" aria-hidden="true"><span></span></div>
-                            <ul class="toc-list">
-                                {tocSections.map((section) => (
-                                    <li class="toc-section" data-toc-section>
-                                        <div class="toc-row">
-                                            {section.children.length > 0 ? (
-                                                <button
-                                                    type="button"
-                                                    class="toc-toggle"
-                                                    aria-expanded="false"
-                                                    aria-label={`展开「${section.text}」的小节`}
-                                                    data-toc-toggle
-                                                >&gt;</button>
-                                            ) : (
-                                                <span class="toc-spacer" aria-hidden="true"></span>
-                                            )}
-                                            <a class="toc-link" href={`#${section.slug}`}>{section.text}</a>
-                                        </div>
-                                        {section.children.length > 0 && (
-                                            <ul class="toc-children" hidden data-toc-children>
-                                                {section.children.map((sub) => (
-                                                    <li class="toc-depth-3">
-                                                        <a href={`#${sub.slug}`}>{sub.text}</a>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        </details>
-                    </aside>
-                )}
+        {orderedChapters.length > 0 && (
+            <nav
+                class="toc chapter-capsule-nav"
+                aria-label="章节导览"
+                data-chapter-count={hasDualView ? practicalChapters.length : orderedChapters.length}
+            >
+                <details open class="chapter-capsule-details pane-pill">
+                    <summary class="chapter-capsule-summary">
+                        <span class="chapter-capsule-current" data-chapter-current>
+                            目录 · {firstVisibleChapter.num}. {firstVisibleChapter.shortText}
+                        </span>
+                        <span class="chapter-capsule-meta">
+                            <span data-chapter-pos>1 / {hasDualView ? practicalChapters.length : orderedChapters.length}</span>
+                            <span class="chapter-capsule-caret" aria-hidden="true">切换 ▾</span>
+                        </span>
+                    </summary>
+                    <div class="chapter-capsule-list">
+                        {orderedChapters.map((chap, i) => (
+                            <a
+                                class="chap-link"
+                                href={`#${chap.slug}`}
+                                title={chap.fullText}
+                                data-chap-slug={chap.slug}
+                                data-chap-view={chap.view}
+                                data-chap-label={`${chap.num}. ${chap.shortText}`}
+                                hidden={hasDualView && chap.view === 'deep'}
+                                aria-current={i === 0 ? 'location' : undefined}
+                            >
+                                <span class="chap-link-num">{chap.num}.</span> {chap.shortText}
+                            </a>
+                        ))}
+                    </div>
+                </details>
+            </nav>
+        )}
 
-                <section class="pane side-info" aria-label="文章信息">
-                    <h2>文章信息</h2>
-                    <dl>
-                        <div><dt>字数统计</dt><dd>约 {wordCount.toLocaleString('zh-CN')} 字</dd></div>
-                        <div><dt>发布日期</dt><dd>{formatDate(published)}</dd></div>
-                        <div><dt>预计阅读</dt><dd>约 {post.readingMinutes} 分钟</dd></div>
-                    </dl>
-                </section>
-            </div>
+        <div class="article-body">
+            <Content />
         </div>
+
+        {hasDualView && (
+            <aside class="pane-glass view-bridge" data-view-bridge>
+                <div class="view-bridge-pane" data-bridge-for="practical">
+                    <div>
+                        <strong>想深入了解底层链路与技术取舍？</strong>
+                        <p>当前展示的是精简后的「实用与上手」路线；其余 {deepChapters.length} 章架构原理与实现细节收纳在「原理与路线」视角中。</p>
+                    </div>
+                    <button type="button" class="view-bridge-btn" data-switch-view="deep">查看原理与路线 →</button>
+                </div>
+                <div class="view-bridge-pane" data-bridge-for="deep" hidden>
+                    <div>
+                        <strong>看完原理，准备直接动手配置？</strong>
+                        <p>切回「实用与上手」视角，按你的本机系统查看最短安装、启动与故障排查步骤。</p>
+                    </div>
+                    <button type="button" class="view-bridge-btn" data-switch-view="practical">← 回到实用与上手</button>
+                </div>
+            </aside>
+        )}
+
+        <section class="end-twin" aria-label="作者与继续阅读">
+            <AuthorCard />
+
+            <nav class="pane-glass continue-card" aria-label="继续阅读">
+                <div class="continue-head">
+                    <h2>继续阅读</h2>
+                    <span class="continue-count">{totalPosts} 篇手记</span>
+                </div>
+                <div class="continue-list">
+                    {newerPost && (
+                        <a class="continue-row" href={`/posts/${newerPost.id}/`}>
+                            <span class="continue-dir">← 上一篇</span>
+                            <span class="continue-title">{newerPost.data.title}</span>
+                            <span class="continue-meta">{formatDate(newerPost.data.published)} · 约 {newerPost.readingMinutes} 分钟</span>
+                        </a>
+                    )}
+                    {olderPost && (
+                        <a class="continue-row" href={`/posts/${olderPost.id}/`}>
+                            <span class="continue-dir">下一篇 →</span>
+                            <span class="continue-title">{olderPost.data.title}</span>
+                            <span class="continue-meta">{formatDate(olderPost.data.published)} · 约 {olderPost.readingMinutes} 分钟</span>
+                        </a>
+                    )}
+                    <a class="continue-row is-archive" href="/posts/">
+                        <span class="continue-dir">归档索引 →</span>
+                        <span class="continue-title">按标签浏览全部技术手记与项目更新</span>
+                    </a>
+                </div>
+            </nav>
+        </section>
     </article>
+
+    {orderedChapters.length > 0 && (
+        <aside class="chapter-rail" aria-label="章节进度导航" data-chapter-rail>
+            <div class="rail-popover" role="region" aria-label="章节目录">
+                <div class="rail-pop-head">
+                    <span data-rail-title>{hasDualView ? '实用与上手' : '章节导航'}</span>
+                    <span class="rail-pop-pct" data-rail-pct>0%</span>
+                </div>
+                <ol class="rail-pop-list">
+                    {orderedChapters.map((chap, i) => (
+                        <li data-rail-view={chap.view} hidden={hasDualView && chap.view === 'deep'}>
+                            <a
+                                class="rail-pop-link"
+                                href={`#${chap.slug}`}
+                                title={chap.fullText}
+                                data-rail-slug={chap.slug}
+                                aria-current={i === 0 ? 'location' : undefined}
+                            >
+                                <span class="rail-pop-num">{chap.num}.</span>
+                                <span class="rail-pop-text">{chap.fullText}</span>
+                                {chap.optional && <span class="rail-pop-opt">可选</span>}
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+            <button
+                type="button"
+                class="rail-ticks"
+                aria-label="展开或收起章节导航"
+                aria-expanded="false"
+                data-rail-trigger
+            >
+                {orderedChapters.map((chap, i) => (
+                    <span
+                        class:list={['rail-tick', { 'is-on': i === 0 }]}
+                        data-rail-tick={chap.slug}
+                        data-rail-view={chap.view}
+                        hidden={hasDualView && chap.view === 'deep'}
+                        title={`${chap.num}. ${chap.fullText}`}
+                    ></span>
+                ))}
+            </button>
+        </aside>
+    )}
 
     <script is:inline>
         (() => {
@@ -224,86 +430,811 @@ for (const h of headings) {
                 const body = document.body;
                 if (!body.classList.contains('post-page')) return;
 
-                // Reader font size & focus mode toggles
-                const fontBtn = document.querySelector('[data-font-toggle]');
-                const focusBtn = document.querySelector('[data-focus-toggle]');
-                try {
-                    if (localStorage.getItem('post-font-size') === 'large') {
-                        body.dataset.font = 'large';
-                        if (fontBtn) {
-                            fontBtn.setAttribute('aria-pressed', 'true');
-                            fontBtn.textContent = '舒朗字号';
-                        }
+                const postEl = document.querySelector('article.post-axis');
+                const hasDualView = postEl?.dataset.dualView === 'true';
+                const deepNums = new Set(
+                    (postEl?.dataset.deepNums || '')
+                        .split(',')
+                        .map((s) => Number(s.trim()))
+                        .filter((n) => Number.isFinite(n) && n > 0),
+                );
+
+                // 0. Plan A + Dual-View + Complete OS Enhancement (idempotent, synchronous before paint)
+                function detectOsSpec(rawLabel) {
+                    const label = (rawLabel || '').trim().replace(/[：:]\s*$/, '');
+                    if (/^远端/.test(label)) return null; // Keep remote server OS lists untouched
+                    if (/^(macOS\s*\/\s*Linux|Linux\s*\/\s*macOS)/i.test(label)) {
+                        return { key: 'macos', aliases: ['linux'], short: 'macOS / Linux', full: label, order: 0 };
                     }
-                } catch {}
-                fontBtn?.addEventListener('click', () => {
-                    const large = body.dataset.font !== 'large';
-                    if (large) body.dataset.font = 'large';
-                    else delete body.dataset.font;
-                    fontBtn.setAttribute('aria-pressed', String(large));
-                    fontBtn.textContent = large ? '舒朗字号' : '标准字号';
-                    try { localStorage.setItem('post-font-size', large ? 'large' : 'standard'); } catch {}
-                }, { signal });
-                focusBtn?.addEventListener('click', () => {
-                    const focused = body.dataset.focus !== 'true';
-                    if (focused) body.dataset.focus = 'true';
-                    else delete body.dataset.focus;
-                    focusBtn.setAttribute('aria-pressed', String(focused));
-                    focusBtn.textContent = focused ? '退出专注' : '专注模式';
-                }, { signal });
-
-                // TOC collapse & active heading highlight
-                const toc = document.querySelector('.toc details');
-                if (toc) {
-                    const narrow = matchMedia('(max-width: 930px)');
-                    toc.open = !narrow.matches;
-                    narrow.addEventListener('change', () => { toc.open = !narrow.matches; }, { signal });
-
-                    for (const btn of toc.querySelectorAll('[data-toc-toggle]')) {
-                        btn.addEventListener('click', () => {
-                            const section = btn.closest('[data-toc-section]');
-                            const list = section?.querySelector('[data-toc-children]');
-                            if (!list) return;
-                            const expanded = btn.getAttribute('aria-expanded') === 'true';
-                            btn.setAttribute('aria-expanded', String(!expanded));
-                            list.hidden = expanded;
-                            markSection();
-                        }, { signal });
+                    if (/^macOS\b/i.test(label)) {
+                        return { key: 'macos', aliases: [], short: 'macOS', full: label, order: 0 };
                     }
-
-                    const links = [...toc.querySelectorAll('a')];
-                    const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
-                    let activeLink = null;
-
-                    function resolveVisibleLink(link) {
-                        if (!link) return null;
-                        const hiddenGroup = link.closest('[data-toc-children][hidden]');
-                        if (hiddenGroup) {
-                            return hiddenGroup.closest('[data-toc-section]')?.querySelector('.toc-link') ?? link;
-                        }
-                        return link;
+                    if (/^Windows\b/i.test(label)) {
+                        return { key: 'windows', aliases: [], short: 'Windows', full: label, order: 1 };
                     }
-
-                    function markSection() {
-                        if (!toc.open) return;
-                        const current = headings.findLastIndex(h => h && h.getBoundingClientRect().top <= 136);
-                        const target = resolveVisibleLink(links[current]);
-                        if (target === activeLink) return;
-                        activeLink?.removeAttribute('aria-current');
-                        target?.setAttribute('aria-current', 'location');
-                        activeLink = target;
+                    if (/^Linux\b/i.test(label)) {
+                        return { key: 'linux', aliases: [], short: 'Linux', full: label, order: 2 };
                     }
-
-                    toc.addEventListener('toggle', markSection, { signal });
-                    markSection();
-                    document.addEventListener('scroll', markSection, { passive: true, signal });
+                    return null;
                 }
 
-                // Non-linear viewport-proportional backdrop parallax & reading progress
+                function buildOsTabsDom(tabs) {
+                    const sorted = [...tabs].sort((a, b) => a.spec.order - b.spec.order);
+                    const root = document.createElement('div');
+                    root.className = 'os-tabs';
+                    root.setAttribute('data-os-tabs', '');
+
+                    const bar = document.createElement('div');
+                    bar.className = 'os-tabs-bar';
+                    const pills = document.createElement('div');
+                    pills.className = 'os-tab-pills';
+                    pills.setAttribute('role', 'tablist');
+                    pills.setAttribute('aria-label', '操作系统切换');
+
+                    sorted.forEach((tab, idx) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.setAttribute('role', 'tab');
+                        btn.className = 'os-tab-btn' + (idx === 0 ? ' is-active' : '');
+                        btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+                        btn.setAttribute('data-os-tab', tab.spec.key);
+                        if (tab.spec.aliases.length) btn.setAttribute('data-os-aliases', tab.spec.aliases.join(','));
+                        btn.textContent = tab.spec.short;
+                        pills.append(btn);
+                    });
+
+                    const hint = document.createElement('span');
+                    hint.className = 'os-sync-hint';
+                    hint.textContent = '↻ 与全局系统联动';
+                    bar.append(pills, hint);
+                    root.append(bar);
+
+                    sorted.forEach((tab, idx) => {
+                        const panel = document.createElement('div');
+                        panel.className = 'os-tab-panel';
+                        panel.setAttribute('role', 'tabpanel');
+                        panel.setAttribute('data-os-panel', tab.spec.key);
+                        if (tab.spec.aliases.length) panel.setAttribute('data-os-aliases', tab.spec.aliases.join(','));
+                        if (idx > 0) panel.hidden = true;
+                        if (tab.contextNote) {
+                            const ctx = document.createElement('div');
+                            ctx.className = 'os-panel-ctx';
+                            ctx.textContent = tab.contextNote;
+                            panel.append(ctx);
+                        }
+                        for (const node of tab.nodes) panel.append(node);
+                        root.append(panel);
+                    });
+                    return root;
+                }
+
+                function extractLeadingStrongEl(li) {
+                    const firstEl = [...li.childNodes].find((n) => !(n.nodeType === 3 && /^\s*$/.test(n.textContent || '')));
+                    if (!firstEl || firstEl.nodeType !== 1) return null;
+                    if (firstEl.tagName === 'STRONG') return { strong: firstEl, container: li };
+                    if (firstEl.tagName === 'P') {
+                        const pFirst = [...firstEl.childNodes].find((n) => !(n.nodeType === 3 && /^\s*$/.test(n.textContent || '')));
+                        if (pFirst && pFirst.nodeType === 1 && pFirst.tagName === 'STRONG') {
+                            return { strong: pFirst, container: firstEl };
+                        }
+                    }
+                    return null;
+                }
+
+                function tryUpgradeOsList(ul) {
+                    const items = [...ul.children].filter((el) => el.tagName === 'LI');
+                    if (items.length < 2 || items.length > 4) return null;
+
+                    const tabs = [];
+                    const seen = new Set();
+                    for (const li of items) {
+                        const lead = extractLeadingStrongEl(li);
+                        if (!lead) return null;
+                        const spec = detectOsSpec(lead.strong.textContent);
+                        if (!spec || seen.has(spec.key)) return null;
+                        seen.add(spec.key);
+                        tabs.push({ li, lead, spec });
+                    }
+
+                    const hasCode = items.some((li) => li.querySelector('pre'));
+                    if (hasCode) {
+                        return buildOsTabsDom(
+                            tabs.map(({ li, lead, spec }) => {
+                                const nextNode = lead.strong.nextSibling;
+                                lead.strong.remove();
+                                if (nextNode && nextNode.nodeType === 3) {
+                                    nextNode.textContent = (nextNode.textContent || '').replace(/^\s*[：:]\s*/, '');
+                                }
+                                if (lead.container !== li && /^\s*$/.test(lead.container.textContent || '') && !lead.container.querySelector('*')) {
+                                    lead.container.remove();
+                                }
+                                const contextNote = spec.full !== spec.short ? spec.full : '';
+                                return { spec, contextNote, nodes: [...li.childNodes] };
+                            }),
+                        );
+                    }
+
+                    // Pure-text local OS path / instruction list -> compact OS-filtered path card with "show all" toggle
+                    const sorted = [...tabs].sort((a, b) => a.spec.order - b.spec.order);
+                    const card = document.createElement('div');
+                    card.className = 'os-path-card';
+                    card.setAttribute('data-os-paths', '');
+
+                    const head = document.createElement('div');
+                    head.className = 'os-path-head';
+                    const badge = document.createElement('span');
+                    badge.className = 'os-path-badge';
+                    badge.setAttribute('data-os-path-label', '');
+                    badge.textContent = sorted[0].spec.short;
+                    const toggleAll = document.createElement('button');
+                    toggleAll.type = 'button';
+                    toggleAll.className = 'os-path-all-btn';
+                    toggleAll.setAttribute('data-os-path-toggle', '');
+                    toggleAll.setAttribute('aria-pressed', 'false');
+                    toggleAll.textContent = '查看全部系统';
+                    head.append(badge, toggleAll);
+                    card.append(head);
+
+                    const list = document.createElement('div');
+                    list.className = 'os-path-rows';
+                    sorted.forEach(({ li, lead, spec }, idx) => {
+                        const nextNode = lead.strong.nextSibling;
+                        lead.strong.remove();
+                        if (nextNode && nextNode.nodeType === 3) {
+                            nextNode.textContent = (nextNode.textContent || '').replace(/^\s*[：:]\s*/, '');
+                        }
+                        const row = document.createElement('div');
+                        row.className = 'os-path-row';
+                        row.setAttribute('data-os-panel', spec.key);
+                        if (spec.aliases.length) row.setAttribute('data-os-aliases', spec.aliases.join(','));
+                        if (idx > 0) row.hidden = true;
+                        const tag = document.createElement('span');
+                        tag.className = 'os-row-tag';
+                        tag.textContent = spec.short;
+                        const bodySpan = document.createElement('div');
+                        bodySpan.className = 'os-row-body';
+                        while (li.firstChild) bodySpan.append(li.firstChild);
+                        row.append(tag, bodySpan);
+                        list.append(row);
+                    });
+                    card.append(list);
+                    return card;
+                }
+
+                function tryUpgradeDualSemList(ul) {
+                    const items = [...ul.children].filter((el) => el.tagName === 'LI');
+                    if (items.length !== 2) return null;
+                    if (items.some((li) => li.querySelector('pre, ul, ol'))) return null;
+                    const leads = items.map(extractLeadingStrongEl);
+                    if (leads.some((l) => !l)) return null;
+
+                    const t0 = (leads[0].strong.textContent || '').trim();
+                    const t1 = (leads[1].strong.textContent || '').trim();
+                    const posRe = /^(优点|优势|适合|推荐|正常|路线\s*A)/;
+                    const warnRe = /^(局限|缺点|不足|注意|前提|不适合|容易忽略|风险|路线\s*B)/;
+                    if (!posRe.test(t0) || !warnRe.test(t1)) return null;
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'dual-sem-cards';
+                    items.forEach((li, idx) => {
+                        const lead = leads[idx];
+                        const titleText = (lead.strong.textContent || '').trim().replace(/[：:]$/, '');
+                        const nextNode = lead.strong.nextSibling;
+                        lead.strong.remove();
+                        if (nextNode && nextNode.nodeType === 3) {
+                            nextNode.textContent = (nextNode.textContent || '').replace(/^\s*[：:]\s*/, '');
+                        }
+                        const card = document.createElement('div');
+                        card.className = `sem-card ${idx === 0 ? 'sem-pine' : 'sem-warn'}`;
+                        const head = document.createElement('div');
+                        head.className = 'sem-title';
+                        const mark = document.createElement('span');
+                        mark.className = 'sem-mark';
+                        mark.setAttribute('aria-hidden', 'true');
+                        mark.textContent = idx === 0 ? '✓' : '!';
+                        const lbl = document.createElement('span');
+                        lbl.textContent = titleText;
+                        head.append(mark, lbl);
+                        const p = document.createElement('p');
+                        p.className = 'sem-body';
+                        while (lead.container.firstChild) p.append(lead.container.firstChild);
+                        card.append(head, p);
+                        wrap.append(card);
+                    });
+                    return wrap;
+                }
+
+                function buildFlowGroup(steps, caption) {
+                    const group = document.createElement('div');
+                    group.className = 'post-flow-group';
+                    if (caption) {
+                        const cap = document.createElement('div');
+                        cap.className = 'post-flow-caption';
+                        cap.textContent = caption;
+                        group.append(cap);
+                    }
+                    const ol = document.createElement('ol');
+                    ol.className = 'post-flow-steps';
+                    ol.setAttribute('data-steps', String(steps.length));
+                    steps.forEach((rawStep, idx) => {
+                        const li = document.createElement('li');
+                        li.className = 'post-flow-node';
+                        const m = rawStep.trim().match(/^(.+?)（([^）]+)）$/);
+                        const title = m ? m[1].trim() : rawStep.trim();
+                        const desc = m ? m[2].trim() : '';
+
+                        const head = document.createElement('div');
+                        head.className = 'post-flow-head';
+                        const num = document.createElement('span');
+                        num.className = 'post-flow-num';
+                        num.setAttribute('aria-hidden', 'true');
+                        num.textContent = String(idx + 1);
+                        const strong = document.createElement('strong');
+                        strong.className = 'post-flow-title';
+                        strong.textContent = title;
+                        head.append(num, strong);
+                        li.append(head);
+
+                        if (desc) {
+                            const p = document.createElement('p');
+                            p.className = 'post-flow-desc';
+                            p.textContent = desc;
+                            li.append(p);
+                        }
+                        ol.append(li);
+                    });
+                    group.append(ol);
+                    return group;
+                }
+
+                function tryUpgradeFlowPre(pre) {
+                    const lang = (
+                        pre.getAttribute('data-language') ||
+                        pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] ||
+                        ''
+                    ).toLowerCase();
+                    if (lang !== 'text' && lang !== 'plaintext') return null;
+
+                    const raw = (pre.textContent || '').trim();
+                    if (!raw || /[├│]/.test(raw) || /└──/.test(raw)) return null;
+                    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+                    const arrowRe = /(?:──+→|---+>|─+→)/;
+                    const arrowLines = lines.filter((l) => arrowRe.test(l));
+                    if (arrowLines.length > 0 && arrowLines.length <= 2) {
+                        const box = document.createElement('div');
+                        box.className = 'post-flow-box';
+                        let pendingCaption = '';
+                        for (const line of lines) {
+                            if (arrowRe.test(line)) {
+                                const steps = line.split(/\s*(?:──+→|---+>|─+→)\s*/).map((s) => s.trim()).filter(Boolean);
+                                if (steps.length >= 2 && steps.length <= 4) {
+                                    box.append(buildFlowGroup(steps, pendingCaption));
+                                    pendingCaption = '';
+                                } else {
+                                    return null;
+                                }
+                            } else if (/[：:]$/.test(line) && line.length <= 24) {
+                                pendingCaption = line.replace(/[：:]$/, '');
+                            } else {
+                                return null;
+                            }
+                        }
+                        if (box.childElementCount > 0) return box;
+                    }
+
+                    if (lines.length >= 3 && lines.length <= 5 && lines.slice(1).every((l) => l.startsWith('└─'))) {
+                        const steps = [lines[0], ...lines.slice(1).map((l) => l.replace(/^└─\s*/, ''))];
+                        const box = document.createElement('div');
+                        box.className = 'post-flow-box';
+                        box.append(buildFlowGroup(steps, ''));
+                        return box;
+                    }
+                    return null;
+                }
+
+                function isOsLeadParagraph(el) {
+                    if (!el || el.tagName !== 'P') return null;
+                    const text = (el.textContent || '').trim();
+                    if (!text || text.length > 44 || !/[：:]$/.test(text)) return null;
+                    return detectOsSpec(text);
+                }
+
+                function enhanceContainerContent(container) {
+                    // Pattern A: Consecutive OS H4 subsections (e.g., 5.2 LaunchAgent / Scheduled Task / systemd)
+                    const h4Snapshot = [...container.children];
+                    for (const el of h4Snapshot) {
+                        if (el.tagName !== 'H4' || !el.parentElement) continue;
+                        const firstSpec = detectOsSpec(el.textContent);
+                        if (!firstSpec) continue;
+                        const group = [];
+                        const seen = new Set();
+                        let cur = el;
+                        while (cur && cur.tagName === 'H4') {
+                            const fullText = (cur.textContent || '').trim();
+                            const spec = detectOsSpec(fullText);
+                            if (!spec || seen.has(spec.key)) break;
+                            seen.add(spec.key);
+                            const subtitle = fullText.replace(/^[^：:]+[：:]\s*/, '').trim();
+                            const h4Node = cur;
+                            const bodyNodes = [];
+                            let next = h4Node.nextElementSibling;
+                            while (next && !['H2', 'H3', 'H4'].includes(next.tagName)) {
+                                bodyNodes.push(next);
+                                next = next.nextElementSibling;
+                            }
+                            group.push({
+                                spec,
+                                h4Node,
+                                contextNote: subtitle ? `${spec.short} · ${subtitle}` : '',
+                                nodes: bodyNodes,
+                            });
+                            cur = next;
+                        }
+                        if (group.length >= 2) {
+                            const tabsEl = buildOsTabsDom(group);
+                            group[0].h4Node.before(tabsEl);
+                            for (const g of group) g.h4Node.remove();
+                        }
+                    }
+
+                    // Pattern B: Consecutive <p>OS Label：</p> + <pre> blocks (e.g., 3.3 local verification!)
+                    const pSnapshot = [...container.children];
+                    for (const el of pSnapshot) {
+                        if (!el.parentElement) continue;
+                        const firstSpec = isOsLeadParagraph(el);
+                        if (!firstSpec) continue;
+                        const group = [];
+                        const seen = new Set();
+                        let cur = el;
+                        while (cur) {
+                            const spec = isOsLeadParagraph(cur);
+                            if (!spec || seen.has(spec.key)) break;
+                            const leadP = cur;
+                            const bodyNodes = [];
+                            let next = leadP.nextElementSibling;
+                            while (next && (next.tagName === 'PRE' || next.classList.contains('code-block'))) {
+                                bodyNodes.push(next);
+                                next = next.nextElementSibling;
+                            }
+                            if (bodyNodes.length === 0) break;
+                            seen.add(spec.key);
+                            group.push({
+                                spec,
+                                leadP,
+                                contextNote: spec.full !== spec.short ? spec.full : '',
+                                nodes: bodyNodes,
+                            });
+                            cur = next;
+                        }
+                        if (group.length >= 2) {
+                            const tabsEl = buildOsTabsDom(group);
+                            group[0].leadP.before(tabsEl);
+                            for (const g of group) g.leadP.remove();
+                        }
+                    }
+
+                    // Pattern C: OS Lists (with code -> Tabs, pure paths -> OS-filtered path card) & Dual Semantic Lists
+                    for (const ul of [...container.querySelectorAll(':scope > ul')]) {
+                        const osEl = tryUpgradeOsList(ul);
+                        if (osEl) { ul.replaceWith(osEl); continue; }
+                        const dual = tryUpgradeDualSemList(ul);
+                        if (dual) ul.replaceWith(dual);
+                    }
+
+                    // Pattern D: Linear ASCII FlowCharts -> Horizontal Step Cards
+                    for (const pre of [...container.querySelectorAll(':scope > pre')]) {
+                        const flow = tryUpgradeFlowPre(pre);
+                        if (flow) pre.replaceWith(flow);
+                    }
+
+                    // Pattern E: Semantic Blockquotes
+                    for (const bq of container.querySelectorAll('blockquote')) {
+                        const t = (bq.textContent || '').trim();
+                        const isWarn = /^(注意|切勿|警告|重要前提|容易忽略|提醒|提示[：:]?\s*若)/.test(t);
+                        bq.classList.add(isWarn ? 'sem-warn' : 'sem-pine');
+                    }
+
+                    while (container.lastElementChild?.tagName === 'HR') {
+                        container.lastElementChild.remove();
+                    }
+                }
+
+                function enhancePlanAChapters() {
+                    const articleBody = document.querySelector('.article-body');
+                    if (!articleBody || articleBody.dataset.planAEnhanced === '1') return;
+                    const h2s = [...articleBody.children].filter((el) => el.tagName === 'H2');
+                    if (h2s.length === 0) {
+                        articleBody.dataset.planAEnhanced = '1';
+                        return;
+                    }
+
+                    const rawNodes = [...articleBody.childNodes];
+                    const introNodes = [];
+                    const chaptersData = [];
+                    let currentChap = null;
+
+                    for (const node of rawNodes) {
+                        if (node.nodeType === 1 && node.tagName === 'H2') {
+                            currentChap = { h2: node, nodes: [] };
+                            chaptersData.push(currentChap);
+                        } else if (currentChap) {
+                            currentChap.nodes.push(node);
+                        } else if (!(node.nodeType === 3 && /^\s*$/.test(node.textContent || '')) && !(node.nodeType === 1 && node.tagName === 'HR')) {
+                            introNodes.push(node);
+                        }
+                    }
+
+                    articleBody.textContent = '';
+
+                    if (introNodes.length > 0) {
+                        const introSec = document.createElement('section');
+                        introSec.className = 'chapter-card chapter-intro pane-glass';
+                        introSec.setAttribute('data-chapter-view', 'practical');
+                        introNodes.forEach((n) => introSec.append(n));
+                        enhanceContainerContent(introSec);
+                        articleBody.append(introSec);
+                    }
+
+                    chaptersData.forEach((chap, idx) => {
+                        const fullText = (chap.h2.textContent || '').trim();
+                        const isOptional = /[（(]\s*可选[^）)]*[）)]|^可选[：:]/.test(fullText);
+
+                        let numInt = idx + 1;
+                        const firstTxt = [...chap.h2.childNodes].find((n) => n.nodeType === 3 && !/^\s*$/.test(n.textContent || ''));
+                        if (firstTxt) {
+                            const m = (firstTxt.textContent || '').match(/^\s*(\d+)[\.、\s]+/);
+                            if (m) {
+                                numInt = Number(m[1]);
+                                firstTxt.textContent = (firstTxt.textContent || '').slice(m[0].length);
+                            }
+                        }
+                        const numStr = String(numInt);
+                        const view = hasDualView && deepNums.has(numInt) ? 'deep' : 'practical';
+
+                        if (isOptional) {
+                            const details = document.createElement('details');
+                            details.className = 'chapter-card chapter-drawer pane-glass';
+                            details.setAttribute('data-optional-chapter', '');
+                            details.setAttribute('data-chapter-index', String(idx));
+                            details.setAttribute('data-chapter-view', view);
+                            if (hasDualView && view === 'deep') details.hidden = true;
+
+                            const summary = document.createElement('summary');
+                            summary.className = 'chapter-drawer-summary';
+                            const badge = document.createElement('span');
+                            badge.className = 'chap-num';
+                            badge.setAttribute('aria-hidden', 'true');
+                            badge.textContent = numStr;
+                            const tag = document.createElement('span');
+                            tag.className = 'drawer-tag';
+                            tag.textContent = '可选章节';
+                            const copy = document.createElement('div');
+                            copy.className = 'drawer-summary-copy';
+                            chap.h2.classList.add('chapter-drawer-heading');
+                            const hint = document.createElement('small');
+                            hint.className = 'drawer-hint';
+                            hint.textContent = '按需展开查看本章节完整步骤';
+                            copy.append(chap.h2, hint);
+                            const cta = document.createElement('span');
+                            cta.className = 'drawer-cta';
+                            cta.setAttribute('aria-hidden', 'true');
+                            cta.innerHTML = '<span class="cta-open">展开 ▾</span><span class="cta-close">收起 ▴</span>';
+                            summary.append(badge, tag, copy, cta);
+
+                            const drawerBody = document.createElement('div');
+                            drawerBody.className = 'chapter-drawer-body';
+                            chap.nodes.forEach((n) => drawerBody.append(n));
+                            enhanceContainerContent(drawerBody);
+
+                            details.append(summary, drawerBody);
+                            articleBody.append(details);
+                        } else {
+                            const sec = document.createElement('section');
+                            sec.className = 'chapter-card pane-glass';
+                            sec.setAttribute('data-chapter-index', String(idx));
+                            sec.setAttribute('data-chapter-view', view);
+                            if (hasDualView && view === 'deep') sec.hidden = true;
+
+                            const titleWrap = document.createElement('span');
+                            titleWrap.className = 'chap-title-text';
+                            while (chap.h2.firstChild) titleWrap.append(chap.h2.firstChild);
+                            const badge = document.createElement('span');
+                            badge.className = 'chap-num';
+                            badge.setAttribute('aria-hidden', 'true');
+                            badge.textContent = numStr;
+                            chap.h2.classList.add('chapter-heading');
+                            chap.h2.append(badge, titleWrap);
+
+                            sec.append(chap.h2);
+                            chap.nodes.forEach((n) => sec.append(n));
+                            enhanceContainerContent(sec);
+                            articleBody.append(sec);
+                        }
+                    });
+
+                    articleBody.dataset.planAEnhanced = '1';
+                }
+
+                enhancePlanAChapters();
+
+                // 1. Responsive chapter capsule (<details> open on desktop, compact collapsed bar on mobile)
+                const tocDetails = document.querySelector('.toc details');
+                const narrow = matchMedia('(max-width: 930px)');
+                if (tocDetails) {
+                    tocDetails.open = !narrow.matches;
+                    narrow.addEventListener('change', () => {
+                        tocDetails.open = !narrow.matches;
+                    }, { signal });
+                }
+
+                // 2. Dual-View Mode Switching ("实用与上手" <-> "原理与路线")
+                const viewTabBtns = [...document.querySelectorAll('[data-view-tab]')];
+                const allCapsuleLinks = [...document.querySelectorAll('.chapter-capsule-nav a[href^="#"]')];
+                const allRailLinks = [...document.querySelectorAll('.chapter-rail a[href^="#"]')];
+                const allRailItems = [...document.querySelectorAll('.chapter-rail li[data-rail-view]')];
+                const allRailTicks = [...document.querySelectorAll('[data-rail-tick]')];
+                const currentLabelEl = document.querySelector('[data-chapter-current]');
+                const currentPosEl = document.querySelector('[data-chapter-pos]');
+                const railTitleEl = document.querySelector('[data-rail-title]');
+                const capsuleNavEl = document.querySelector('.chapter-capsule-nav');
+
+                let activeView = 'practical';
+
+                function getVisibleNavSet() {
+                    const caps = allCapsuleLinks.filter((a) => !a.hidden);
+                    const rails = allRailLinks.filter((a) => !a.closest('li')?.hidden);
+                    const ticks = allRailTicks.filter((t) => !t.hidden);
+                    return { caps, rails, ticks };
+                }
+
+                function setActiveView(view, scrollToSwitch) {
+                    if (!hasDualView) return;
+                    if (view !== 'practical' && view !== 'deep') return;
+                    activeView = view;
+                    if (postEl) postEl.dataset.activeView = view;
+
+                    viewTabBtns.forEach((btn) => {
+                        const on = btn.getAttribute('data-view-tab') === view;
+                        btn.classList.toggle('is-active', on);
+                        btn.setAttribute('aria-selected', String(on));
+                    });
+
+                    document.querySelectorAll('[data-chapter-view]').forEach((sec) => {
+                        sec.hidden = sec.getAttribute('data-chapter-view') !== view;
+                    });
+
+                    allCapsuleLinks.forEach((a) => {
+                        a.hidden = a.getAttribute('data-chap-view') !== view;
+                    });
+                    allRailItems.forEach((li) => {
+                        li.hidden = li.getAttribute('data-rail-view') !== view;
+                    });
+                    allRailTicks.forEach((t) => {
+                        t.hidden = t.getAttribute('data-rail-view') !== view;
+                    });
+
+                    document.querySelectorAll('[data-bridge-for]').forEach((pane) => {
+                        pane.hidden = pane.getAttribute('data-bridge-for') !== view;
+                    });
+
+                    const { caps } = getVisibleNavSet();
+                    if (capsuleNavEl) capsuleNavEl.setAttribute('data-chapter-count', String(caps.length));
+                    if (railTitleEl) railTitleEl.textContent = view === 'deep' ? '原理与路线' : '实用与上手';
+
+                    setActiveChapter(0);
+                    syncPostScroll(true);
+
+                    if (scrollToSwitch) {
+                        const anchor = document.querySelector('.view-switch-wrap');
+                        if (anchor) {
+                            const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 82);
+                            window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                        }
+                    }
+                }
+
+                for (const btn of viewTabBtns) {
+                    btn.addEventListener('click', () => {
+                        setActiveView(btn.getAttribute('data-view-tab'), false);
+                    }, { signal });
+                }
+                for (const btn of document.querySelectorAll('[data-switch-view]')) {
+                    btn.addEventListener('click', () => {
+                        setActiveView(btn.getAttribute('data-switch-view'), true);
+                    }, { signal });
+                }
+
+                // 3. Auto-switch view & auto-open optional drawer when jumping via any #hash
+                function revealTargetForHash(rawHash) {
+                    if (!rawHash || rawHash === '#') return;
+                    const id = decodeURIComponent(rawHash.replace(/^#/, ''));
+                    const target = document.getElementById(id);
+                    if (!target) return;
+                    const chapterEl = target.closest('[data-chapter-view]');
+                    const neededView = chapterEl?.getAttribute('data-chapter-view');
+                    if (hasDualView && neededView && neededView !== activeView) {
+                        setActiveView(neededView, false);
+                    }
+                    const drawer = target.closest('details.chapter-drawer');
+                    if (drawer && !drawer.open) drawer.open = true;
+                }
+                if (location.hash) revealTargetForHash(location.hash);
+                window.addEventListener('hashchange', () => revealTargetForHash(location.hash), { signal });
+
+                // 4. Active chapter tracking (Capsule + Mobile Summary + Right Minimal Rail)
+                let activeIdx = -1;
+                function setActiveChapter(idx) {
+                    const { caps, rails, ticks } = getVisibleNavSet();
+                    const total = caps.length;
+                    if (total === 0) return;
+                    const safeIdx = Math.max(0, Math.min(total - 1, idx));
+                    if (safeIdx === activeIdx && caps[safeIdx]?.getAttribute('aria-current') === 'location') {
+                        return;
+                    }
+                    activeIdx = safeIdx;
+                    allCapsuleLinks.forEach((a) => a.removeAttribute('aria-current'));
+                    allRailLinks.forEach((a) => a.removeAttribute('aria-current'));
+                    allRailTicks.forEach((t) => t.classList.remove('is-on'));
+
+                    caps[safeIdx]?.setAttribute('aria-current', 'location');
+                    rails[safeIdx]?.setAttribute('aria-current', 'location');
+                    ticks[safeIdx]?.classList.add('is-on');
+
+                    const activeLink = caps[safeIdx];
+                    if (activeLink && currentLabelEl) {
+                        currentLabelEl.textContent = `目录 · ${activeLink.dataset.chapLabel || activeLink.textContent?.trim() || ''}`;
+                    }
+                    if (currentPosEl) {
+                        currentPosEl.textContent = `${safeIdx + 1} / ${total}`;
+                    }
+                }
+
+                function syncActiveChapter() {
+                    const { caps } = getVisibleNavSet();
+                    if (caps.length === 0) return;
+                    let idx = 0;
+                    for (let i = 0; i < caps.length; i++) {
+                        const h = document.getElementById(decodeURIComponent(caps[i].hash.slice(1)));
+                        if (h && h.getBoundingClientRect().top <= 170) idx = i;
+                    }
+                    setActiveChapter(idx);
+                }
+
+                for (const a of [...allCapsuleLinks, ...allRailLinks]) {
+                    a.addEventListener('click', () => {
+                        revealTargetForHash(a.hash);
+                        if (tocDetails && narrow.matches) tocDetails.open = false;
+                        const rail = document.querySelector('[data-chapter-rail]');
+                        if (rail) {
+                            rail.classList.remove('is-pinned');
+                            rail.querySelector('[data-rail-trigger]')?.setAttribute('aria-expanded', 'false');
+                        }
+                        const { caps } = getVisibleNavSet();
+                        const i = caps.findIndex((c) => c.hash === a.hash);
+                        if (i >= 0) setActiveChapter(i);
+                    }, { signal });
+                }
+
+                // Right-margin minimal rail click-to-pin + Escape/outside close
+                const railEl = document.querySelector('[data-chapter-rail]');
+                const railTrigger = railEl?.querySelector('[data-rail-trigger]');
+                if (railEl && railTrigger) {
+                    railTrigger.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const pinned = railEl.classList.toggle('is-pinned');
+                        railTrigger.setAttribute('aria-expanded', String(pinned));
+                    }, { signal });
+                    document.addEventListener('click', (e) => {
+                        if (!railEl.contains(e.target) && railEl.classList.contains('is-pinned')) {
+                            railEl.classList.remove('is-pinned');
+                            railTrigger.setAttribute('aria-expanded', 'false');
+                        }
+                    }, { signal });
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape' && railEl.classList.contains('is-pinned')) {
+                            railEl.classList.remove('is-pinned');
+                            railTrigger.setAttribute('aria-expanded', 'false');
+                        }
+                    }, { signal });
+                }
+
+                // 5. Global & Inline OS Sync (Tabs + Path Cards + Top Bar + Homepage Widget)
+                const tabGroups = [...document.querySelectorAll('[data-os-tabs]')];
+                const pathCards = [...document.querySelectorAll('[data-os-paths]')];
+
+                function matchesOs(el, osKey) {
+                    const key = el.getAttribute('data-os-tab') || el.getAttribute('data-os-panel');
+                    if (key === osKey) return true;
+                    const aliases = (el.getAttribute('data-os-aliases') || '').split(',').filter(Boolean);
+                    return aliases.includes(osKey);
+                }
+
+                function osDisplayName(osKey) {
+                    if (osKey === 'windows') return 'Windows';
+                    if (osKey === 'linux') return 'Linux';
+                    return 'macOS';
+                }
+
+                function applyOsToArticle(osKey, anchorEl) {
+                    const beforeTop = anchorEl ? anchorEl.getBoundingClientRect().top : null;
+
+                    for (const group of tabGroups) {
+                        const btns = [...group.querySelectorAll('[data-os-tab]')];
+                        const panels = [...group.querySelectorAll('[data-os-panel]')];
+                        let matchedIdx = btns.findIndex((b) => matchesOs(b, osKey));
+                        if (matchedIdx < 0) matchedIdx = 0;
+
+                        btns.forEach((b, i) => {
+                            const on = i === matchedIdx;
+                            b.classList.toggle('is-active', on);
+                            b.setAttribute('aria-selected', String(on));
+                        });
+                        panels.forEach((p, i) => {
+                            p.hidden = i !== matchedIdx;
+                        });
+                    }
+
+                    for (const card of pathCards) {
+                        const showAll = card.dataset.showAll === 'true';
+                        const rows = [...card.querySelectorAll('[data-os-panel]')];
+                        const labelEl = card.querySelector('[data-os-path-label]');
+                        let matchedIdx = rows.findIndex((r) => matchesOs(r, osKey));
+                        if (matchedIdx < 0) matchedIdx = 0;
+                        if (labelEl) {
+                            labelEl.textContent = showAll ? '全部系统路径' : `${osDisplayName(osKey)} 路径`;
+                        }
+                        rows.forEach((r, i) => {
+                            r.hidden = !showAll && i !== matchedIdx;
+                            r.classList.toggle('is-cur-os', i === matchedIdx);
+                        });
+                    }
+
+                    if (anchorEl && beforeTop !== null) {
+                        const delta = anchorEl.getBoundingClientRect().top - beforeTop;
+                        if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+                    }
+                }
+
+                const initialOs = document.documentElement.dataset.os || 'macos';
+                applyOsToArticle(initialOs, null);
+                document.querySelectorAll('[data-global-os]').forEach((btn) => {
+                    const on = btn.getAttribute('data-global-os') === initialOs;
+                    btn.classList.toggle('is-active', on);
+                    btn.setAttribute('aria-pressed', String(on));
+                });
+
+                window.addEventListener('blog:os-change', (e) => {
+                    const os = e.detail?.os || document.documentElement.dataset.os || 'macos';
+                    applyOsToArticle(os, null);
+                }, { signal });
+
+                for (const group of tabGroups) {
+                    for (const btn of group.querySelectorAll('[data-os-tab]')) {
+                        btn.addEventListener('click', () => {
+                            const key = btn.getAttribute('data-os-tab') || 'macos';
+                            if (typeof window.setBlogOs === 'function') {
+                                window.setBlogOs(key);
+                            }
+                            applyOsToArticle(key, group);
+                        }, { signal });
+                    }
+                }
+
+                for (const card of pathCards) {
+                    const btn = card.querySelector('[data-os-path-toggle]');
+                    btn?.addEventListener('click', () => {
+                        const next = card.dataset.showAll !== 'true';
+                        card.dataset.showAll = String(next);
+                        btn.setAttribute('aria-pressed', String(next));
+                        btn.textContent = next ? '仅看当前系统' : '查看全部系统';
+                        applyOsToArticle(document.documentElement.dataset.os || 'macos', card);
+                    }, { signal });
+                }
+
+                // 6. Non-linear viewport-proportional backdrop parallax & reading progress
                 const stage = document.querySelector('.post-backdrop-stage');
-                const pctEl = document.querySelector('[data-toc-pct]');
-                const metaEl = document.querySelector('[data-read-meta]');
-                const totalMinutes = Number(metaEl?.textContent?.match(/(\d+)\s*分钟/)?.[1] || 0);
+                const railPctEl = document.querySelector('[data-rail-pct]');
                 let currentShift = 0;
                 let rafId = 0;
 
@@ -312,13 +1243,9 @@ for (const h of headings) {
                     const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
                     const pct = Math.round(p * 100);
                     document.documentElement.style.setProperty('--read-p', p.toFixed(4));
-                    if (pctEl) pctEl.textContent = `${pct}%`;
-                    if (metaEl && totalMinutes > 0) {
-                        const remain = Math.max(1, Math.ceil(totalMinutes * (1 - p)));
-                        metaEl.textContent = pct >= 98
-                            ? `阅读进度 100% · 已读完`
-                            : `阅读进度 ${pct}% · 预计还需 ${remain} 分钟`;
-                    }
+                    if (railPctEl) railPctEl.textContent = `${pct}%`;
+
+                    syncActiveChapter();
 
                     if (!stage) return;
                     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -357,7 +1284,7 @@ for (const h of headings) {
                     document.documentElement.style.removeProperty('--read-p');
                 });
 
-                // Code block header bar + copy button
+                // 7. Code block header bar + copy button (for every <pre> in .article-body)
                 for (const pre of document.querySelectorAll('.article-body pre')) {
                     if (pre.closest('.code-block')) continue;
                     const wrapper = document.createElement('div');
@@ -392,6 +1319,70 @@ for (const h of headings) {
                     head.append(left, button);
                     wrapper.append(head, pre);
                 }
+                // 8. Minimal Agent Prompt Copy + Preview Toggle (in-place quiet feedback)
+                const promptBox = document.querySelector('[data-agent-prompt-box]');
+                if (promptBox) {
+                    const previewToggle = promptBox.querySelector('[data-prompt-preview-toggle]');
+                    const previewPane = promptBox.querySelector('[data-prompt-preview]');
+                    const copyBtn = promptBox.querySelector('[data-prompt-copy]');
+                    const copyLabel = promptBox.querySelector('[data-prompt-copy-label]');
+                    const sourceEl = promptBox.querySelector('[data-prompt-source]');
+                    let copyResetTimer = 0;
+
+                    previewToggle?.addEventListener('click', () => {
+                        if (!previewPane) return;
+                        const opening = previewPane.hidden;
+                        previewPane.hidden = !opening;
+                        previewToggle.setAttribute('aria-expanded', String(opening));
+                        previewToggle.textContent = opening ? '收起' : '预览';
+                    }, { signal });
+
+                    async function copyTextReliable(text) {
+                        if (navigator.clipboard?.writeText) {
+                            try {
+                                await navigator.clipboard.writeText(text);
+                                return true;
+                            } catch {}
+                        }
+                        try {
+                            const ta = document.createElement('textarea');
+                            ta.value = text;
+                            ta.setAttribute('readonly', '');
+                            ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+                            document.body.append(ta);
+                            ta.select();
+                            const ok = document.execCommand('copy');
+                            ta.remove();
+                            return ok;
+                        } catch {
+                            return false;
+                        }
+                    }
+
+                    copyBtn?.addEventListener('click', async () => {
+                        const text = sourceEl?.textContent ?? '';
+                        if (!text) return;
+                        const ok = await copyTextReliable(text);
+                        clearTimeout(copyResetTimer);
+                        if (ok) {
+                            copyBtn.classList.add('is-copied');
+                            if (copyLabel) copyLabel.textContent = '已复制';
+                            copyResetTimer = window.setTimeout(() => {
+                                copyBtn.classList.remove('is-copied');
+                                if (copyLabel) copyLabel.textContent = '复制 Prompt';
+                            }, 1600);
+                        } else {
+                            if (copyLabel) copyLabel.textContent = '复制失败';
+                            copyResetTimer = window.setTimeout(() => {
+                                if (copyLabel) copyLabel.textContent = '复制 Prompt';
+                            }, 1800);
+                        }
+                    }, { signal });
+
+                    signal.addEventListener('abort', () => {
+                        clearTimeout(copyResetTimer);
+                    });
+                }
             }
 
             if (!window.__postPageBound) {
@@ -402,23 +1393,17 @@ for (const h of headings) {
         })();
     </script>
     <script>
-        // Preload both day & night tones of the assigned scene so theme switching crossfades seamlessly.
-        function prepareBackdrop() {
+        // Preload secondary theme tone in the background so day/night toggle crossfades instantly.
+        function preloadAlternateTone() {
             const el = document.querySelector<HTMLElement>('.post-backdrop');
             if (!el) return;
             const day = el.dataset.day;
             const night = el.dataset.night;
             if (!day || !night) return;
-
             const isDark = document.documentElement.dataset.theme === 'dark';
-            const primary = new Image();
-            primary.onload = () => el.classList.add('is-ready');
-            primary.src = isDark ? night : day;
-            if (primary.complete) el.classList.add('is-ready');
-
             const secondary = new Image();
             secondary.src = isDark ? day : night;
         }
-        document.addEventListener('astro:page-load', prepareBackdrop);
+        document.addEventListener('astro:page-load', preloadAlternateTone);
     </script>
 </BaseLayout>

@@ -1,0 +1,93 @@
+/* Page transitions C / D / G (logic in src/lib/transitions/). Temporary layers only exist while a
+   transition runs; reduced motion never creates them. */
+
+/* ---------- G · 暮色渐变 ---------- */
+/* A frozen copy of the previous backdrop sits just above the live one and fades out. */
+.g-ghost { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; height: 100lvh }
+.lake .g-ghost::before { filter: var(--g-before-filter) !important }
+.lake .g-ghost::after { background: var(--g-after-bg) !important }
+.hills .g-ghost.village { position: absolute; inset: auto 0; top: auto; height: inherit }
+
+/* Foreground and backing swap as pairs over 30-270 ms of the 320 ms window, so text never sits on a
+   same-grey midpoint. Only colour, border, shadow and fill change; size, blur, radius and type stay. */
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme-fading] :is(body, .pane, .pane-reader, .pane-glass, .pane-pill, .post-header, .post-brief, .brief-prompt-preview-btn, .brief-prompt-copy-btn, .view-switch, .view-bridge, .reading-column, .chapter-card, .continue-card, .rail-popover, .os-tabs, .os-path-card, .os-widget, .sem-card, .toc, .author-card,
+        .masthead, .masthead-inner, .search-masthead, .find label, .search-results, .floating-player, .player-shell,
+        .radio, .deck, .lake-dialog, .post-nav-card, .reader-tool-btn, .post-tags a, .lake .post-tags a,
+        #navigation a, .project-card, .project-button, .sections, .flowchart, .tag-tiles a, .post-row,
+        .article-body :is(pre, code, table, th, td, blockquote, a), .toc a, .lake-heading, .lake-back, .lake-title,
+        .lake-foot, .site-footer, button, kbd) {
+        transition-property: color, background-color, border-color, box-shadow, fill, stroke, text-decoration-color !important;
+        transition-duration: calc(var(--g-duration, 320ms) * .75) !important;
+        transition-delay: calc(var(--g-duration, 320ms) * .094) !important;
+        transition-timing-function: ease-in-out !important;
+    }
+    /* Sun and moon swap in place inside the fixed button over the first 140 ms. */
+    html[data-theme-fading] #theme-toggle svg :is(.sun, .moon) { animation: g-icon 140ms ease-out both }
+}
+@keyframes g-icon { from { opacity: 0 } }
+
+/* ---------- C · 雾中换景 ---------- */
+/* The incoming backdrop is masked by a luminance-guided noise field; the outgoing backdrop is a
+   frozen copy underneath. The haze canvas adds the light mist at the reveal edge. */
+/* Stacking inside body: old backdrop (-3) < new masked backdrop (-2) < haze (-1) < content.
+   The old page copy sits above content only while it fades out (0-154 ms). */
+.c-old-backdrop, .c-haze { position: fixed; inset: 0; pointer-events: none; height: 100lvh }
+.c-old-backdrop { z-index: -3; overflow: hidden }
+html[data-transition=C] :is(.lake .landscape, .post-page .post-backdrop) { z-index: -2 }
+.c-haze { z-index: -1; width: 100vw; image-rendering: auto; mix-blend-mode: screen }
+.c-old-page { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden }
+/* Inside the old-page copy only the foreground shows: no backdrop, body tint or fixed player. */
+.c-old-page > div, .d-old-page > div { background: none !important; isolation: auto !important; min-height: 0 !important }
+html[data-transition=C] :is(.landscape, .post-backdrop) { -webkit-mask-size: 100% 100%; mask-size: 100% 100% }
+html[data-transition=C], html[data-transition=D] { overflow-x: clip }
+/* C and D own the entry of the new page. The mark stays on that page's body after the transition
+   ends; keying this on the transition flag would restart page-enter the moment the flag is removed. */
+.lake .page-body[data-entered] { animation: none !important }
+
+/* ---------- D · 玻璃卡片展开 ---------- */
+/* One decorative glass outline travels from the source rect to the target rect; the real content
+   fades in on its own and never stretches with it. */
+.d-glass {
+    position: fixed; z-index: 3; pointer-events: none; box-sizing: border-box;
+    border: 1px solid var(--edge, rgba(255, 255, 255, .64));
+    background: linear-gradient(135deg, var(--glass-highlight, rgba(255, 255, 255, .42)), transparent 58%), var(--frost, rgba(255, 250, 236, .54));
+    -webkit-backdrop-filter: blur(26px) saturate(1.28); backdrop-filter: blur(26px) saturate(1.28);
+    transform-origin: 0 0; will-change: transform, border-radius;
+}
+.d-card-copy { position: fixed; z-index: 4; pointer-events: none; overflow: hidden; transform-origin: 0 0 }
+.d-card-copy > div { isolation: auto !important }
+.d-title { position: fixed; z-index: 4; pointer-events: none; margin: 0; white-space: nowrap; transform-origin: 0 0 }
+.d-old-page { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden }
+.d-tab {
+    position: fixed; z-index: 120; pointer-events: none; border-radius: 999px;
+    background: rgba(255, 210, 156, .16); box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .28);
+}
+html[data-transition=D] #navigation a[aria-current] { background: transparent !important; box-shadow: none !important }
+
+/* Between the swap and astro:page-load (a few ms) the new page content is held at its first-frame
+   state, so it does not flash in full before the transition takes over. */
+html[data-transition-hold][data-transition=D] main .page-body > *:not(.post-backdrop) { opacity: 0 }
+html[data-transition-hold][data-transition=C] main .page-body > *:not(.post-backdrop) { visibility: hidden }
+/* The profile, player and footer sit outside .page-body. Reserve their geometry
+   without starting the quiet-mode opacity transition underneath the cover. */
+html[data-transition-hold][data-transition=C] body.lake-home > :is(main, .lake-foot) {
+    visibility: hidden;
+}
+html[data-transition=C] body.lake-home :is(.intro, .lake-player, .journal, .recent-project, .lake-foot, .song-tail, .motto, .hero-search label) {
+    transition: none;
+}
+html[data-transition=C] body.lake-home .hero-search { z-index: 7 }
+/* While C waits for its target image, the new backdrop stays hidden under the old one. */
+html[data-transition-hold][data-transition=C] :is(.lake .landscape, .post-page .post-backdrop) { opacity: 0 }
+
+/* Temporary layers are decoration: hidden from assistive tech, never clickable. */
+:is(.g-ghost, .c-old-backdrop, .c-haze, .c-old-page, .d-glass, .d-card-copy, .d-title, .d-old-page, .d-tab) { pointer-events: none }
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.g-ghost, .c-old-backdrop, .c-haze, .c-old-page, .d-glass, .d-card-copy, .d-title, .d-old-page, .d-tab) { display: none !important }
+}
+
+
+/* Static picture of the old page between the swap and astro:page-load (see router.ts). */
+.transition-cover { position: fixed; inset: 0; z-index: 6; pointer-events: none }

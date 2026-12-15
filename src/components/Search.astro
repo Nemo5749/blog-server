@@ -37,7 +37,7 @@ const items = [
         <Icon name="search" size={20} />
         <input
             type="search" autocomplete="off" placeholder={placeholder} aria-label={placeholder}
-            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={results}
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={results} aria-keyshortcuts="Enter Tab Escape"
         />
         <span class="search-count" aria-hidden="true"></span>
         <kbd>/</kbd>
@@ -58,7 +58,7 @@ const items = [
             ))}
         </div>
         <p hidden>没有匹配的结果，换个关键词试试。</p>
-        <footer class="search-keys" aria-hidden="true"><span>↑↓ 选择</span><span>↵ 打开</span><span>Esc 关闭</span></footer>
+        <footer class="search-keys" aria-hidden="true"><span>↑↓ 选择</span><span>Tab / ↵ 打开</span><span>Esc 关闭</span></footer>
     </div>
     <span class="sr-only" role="status" aria-live="polite"></span>
 </div>

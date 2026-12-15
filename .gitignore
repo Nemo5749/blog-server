@@ -64,3 +64,9 @@ node_modules/
 /.claude/skills/frontend-design
 /.claude/skills/frontend-testing-debugging
 /.claude/skills/impeccable
+/.agents/reading/
+/.agents/skills/article-logic-review
+/.claude/skills/article-logic-review
+/.cursor/
+# agent replies saved by formula-view, for reading only
+/terminal/
