@@ -52,3 +52,15 @@ node_modules/
 
 # Local lossless music masters (serve only web copies)
 /assets/music/originals/
+
+# Third-party AI skills installed locally; never committed. Project skills in
+# .agents/skills/ and .claude/skills/ (blog-*, code-review, ...) stay tracked.
+/.agents/design/
+/.agents/skills/frontend-app-builder
+/.agents/skills/frontend-design
+/.agents/skills/frontend-testing-debugging
+/.agents/skills/impeccable
+/.claude/skills/frontend-app-builder
+/.claude/skills/frontend-design
+/.claude/skills/frontend-testing-debugging
+/.claude/skills/impeccable

@@ -3,9 +3,13 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AuthorName from '../../components/AuthorName.astro';
 import AuthorCard from '../../components/AuthorCard.astro';
+import AvatarSlot from '../../components/AvatarSlot.astro';
+import Icon from '../../components/Icon.astro';
 import PostTags from '../../components/PostTags.astro';
 import { formatDate, getSortedPosts, type EnrichedPost } from '../../lib/posts';
 import { getPostBackdrops } from '../../lib/backdrops';
+import { siteProfile } from '../../lib/site';
+import '../../styles/post.css';
 
 export async function getStaticPaths() {
     const posts = await getSortedPosts();
@@ -13,6 +17,7 @@ export async function getStaticPaths() {
         params: { slug: post.id },
         props: {
             post,
+            postIndex: index,
             newerPost: index > 0 ? posts[index - 1] : null,
             olderPost: index < posts.length - 1 ? posts[index + 1] : null,
         },
@@ -21,6 +26,7 @@ export async function getStaticPaths() {
 
 interface Props {
     post: EnrichedPost;
+    postIndex: number;
     newerPost: EnrichedPost | null;
     olderPost: EnrichedPost | null;
 }
@@ -34,10 +40,20 @@ interface TocSection extends TocItem {
     children: TocItem[];
 }
 
-const { post, newerPost, olderPost } = Astro.props;
+const { post, postIndex, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post.entry);
 const { title, description, published, updated, author, tags } = post.data;
 const backdrops = await getPostBackdrops();
+const assignedBackdrop = backdrops.length > 0 ? backdrops[postIndex % backdrops.length] : null;
+const primaryTag = tags[0] ?? '';
+
+const plainBody = (post.entry.body ?? '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/[#>*_\-\[\]()]/g, ' ');
+const wordCount =
+    (plainBody.match(/[\u4e00-\u9fff]/g)?.length ?? 0) +
+    (plainBody.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g)?.length ?? 0);
 
 const tocSections: TocSection[] = [];
 for (const h of headings) {
@@ -54,25 +70,104 @@ for (const h of headings) {
 }
 ---
 <BaseLayout {title} {description}>
-    {backdrops.length > 0 && <div class="post-backdrop" aria-hidden="true" data-backdrops={JSON.stringify(backdrops)}></div>}
+    {assignedBackdrop && (
+        <div
+            class="post-backdrop"
+            aria-hidden="true"
+            data-scene={assignedBackdrop.name}
+            data-day={assignedBackdrop.day}
+            data-night={assignedBackdrop.night}
+            style={`--backdrop-day: url("${assignedBackdrop.day}"); --backdrop-night: url("${assignedBackdrop.night}");`}
+        >
+            <div class="post-backdrop-stage">
+                <div class="post-backdrop-layer post-backdrop-day"></div>
+                <div class="post-backdrop-layer post-backdrop-night"></div>
+            </div>
+            <div class="post-backdrop-scrim"></div>
+        </div>
+    )}
+
     <article class="post">
-        <a class="btn-link back-link" href="/">←　返回首页</a>
-        <div class="reading-layout">
-            <header class="post-header">
-                <h1>{title}</h1>
-                <div class="byline">
-                    <time datetime={published.toISOString()}>{formatDate(published)}</time>
-                    {updated && <time datetime={updated.toISOString()}>更新于 {formatDate(updated)}</time>}
-                    <span>· 约 {post.readingMinutes} 分钟</span>
-                    <span>· <AuthorName name={author} /></span>
-                    <PostTags tags={tags} />
+        <div class="post-topbar">
+            <div class="post-topbar-left">
+                <a class="lake-back back-link" href="/"><Icon name="back" /> 返回首页</a>
+                {primaryTag && <span class="post-crumb">/　{primaryTag}</span>}
+            </div>
+            <span class="post-progress-meta" data-read-meta>阅读进度 0% · 约 {post.readingMinutes} 分钟</span>
+        </div>
+
+        <header class="pane-reader post-header">
+            <div class="post-hero-top">
+                <div class="post-status-row">
+                    <span class="post-status-dot" aria-hidden="true"></span>
+                    <span>原创手记</span>
+                    <span class="post-meta-sep" aria-hidden="true"></span>
+                    <time datetime={published.toISOString()}>{formatDate(published)} 发布</time>
+                    {updated && (
+                        <>
+                            <span class="post-meta-sep" aria-hidden="true"></span>
+                            <time datetime={updated.toISOString()}>更新于 {formatDate(updated)}</time>
+                        </>
+                    )}
+                    <span class="post-meta-sep" aria-hidden="true"></span>
+                    <span class="meta-text">约 {post.readingMinutes} 分钟阅读</span>
                 </div>
-            </header>
+                <div class="reader-tools">
+                    <button type="button" class="reader-tool-btn" data-font-toggle aria-pressed="false">标准字号</button>
+                    <button type="button" class="reader-tool-btn" data-focus-toggle aria-pressed="false">专注模式</button>
+                </div>
+            </div>
+
+            <h1>{title}</h1>
+            {description && <p class="post-lead">{description}</p>}
+
+            <div class="byline">
+                <div class="post-author-inline">
+                    <AvatarSlot size="sm" />
+                    <AuthorName name={author} />
+                    <span>·　{siteProfile.role}</span>
+                </div>
+                <PostTags tags={tags} />
+            </div>
+        </header>
+
+        <div class="reading-layout">
+            <div class="reading-main">
+                <div class="pane-reader reading-column">
+                    <div class="article-body"><Content /></div>
+                </div>
+
+                <AuthorCard />
+
+                {(newerPost || olderPost) && (
+                    <nav aria-label="文章翻页" class="post-nav-grid">
+                        {newerPost && (
+                            <a class="pane post-nav-card" href={`/posts/${newerPost.id}/`}>
+                                <span class="post-nav-dir">← 上一篇</span>
+                                <span class="post-nav-title">{newerPost.data.title}</span>
+                                <span class="post-nav-meta">{formatDate(newerPost.data.published)} · 约 {newerPost.readingMinutes} 分钟</span>
+                            </a>
+                        )}
+                        {olderPost && (
+                            <a class="pane post-nav-card is-next" href={`/posts/${olderPost.id}/`}>
+                                <span class="post-nav-dir">下一篇 →</span>
+                                <span class="post-nav-title">{olderPost.data.title}</span>
+                                <span class="post-nav-meta">{formatDate(olderPost.data.published)} · 约 {olderPost.readingMinutes} 分钟</span>
+                            </a>
+                        )}
+                    </nav>
+                )}
+            </div>
+
             <div class="reading-side">
                 {tocSections.length > 0 && (
                     <aside class="toc" aria-label="文章目录">
                         <details open>
-                            <summary>本篇目录</summary>
+                            <summary>
+                                <span>本篇目录</span>
+                                <span class="toc-pct" data-toc-pct>0%</span>
+                            </summary>
+                            <div class="toc-progress" aria-hidden="true"><span></span></div>
                             <ul class="toc-list">
                                 {tocSections.map((section) => (
                                     <li class="toc-section" data-toc-section>
@@ -105,16 +200,15 @@ for (const h of headings) {
                         </details>
                     </aside>
                 )}
-            </div>
-            <div class="reading-column">
-                <div class="article-body"><Content /></div>
-                <AuthorCard />
-                {(newerPost || olderPost) && (
-                    <nav aria-label="文章翻页" class="mt-8 flex justify-between gap-6 text-sm">
-                        {newerPost && <a href={`/posts/${newerPost.id}/`}>← 上一篇　{newerPost.data.title}</a>}
-                        {olderPost && <a class="ml-auto" href={`/posts/${olderPost.id}/`}>下一篇　{olderPost.data.title} →</a>}
-                    </nav>
-                )}
+
+                <section class="pane side-info" aria-label="文章信息">
+                    <h2>文章信息</h2>
+                    <dl>
+                        <div><dt>字数统计</dt><dd>约 {wordCount.toLocaleString('zh-CN')} 字</dd></div>
+                        <div><dt>发布日期</dt><dd>{formatDate(published)}</dd></div>
+                        <div><dt>预计阅读</dt><dd>约 {post.readingMinutes} 分钟</dd></div>
+                    </dl>
+                </section>
             </div>
         </div>
     </article>
@@ -127,6 +221,38 @@ for (const h of headings) {
                 window.__postPageAbort = ac;
                 const { signal } = ac;
 
+                const body = document.body;
+                if (!body.classList.contains('post-page')) return;
+
+                // Reader font size & focus mode toggles
+                const fontBtn = document.querySelector('[data-font-toggle]');
+                const focusBtn = document.querySelector('[data-focus-toggle]');
+                try {
+                    if (localStorage.getItem('post-font-size') === 'large') {
+                        body.dataset.font = 'large';
+                        if (fontBtn) {
+                            fontBtn.setAttribute('aria-pressed', 'true');
+                            fontBtn.textContent = '舒朗字号';
+                        }
+                    }
+                } catch {}
+                fontBtn?.addEventListener('click', () => {
+                    const large = body.dataset.font !== 'large';
+                    if (large) body.dataset.font = 'large';
+                    else delete body.dataset.font;
+                    fontBtn.setAttribute('aria-pressed', String(large));
+                    fontBtn.textContent = large ? '舒朗字号' : '标准字号';
+                    try { localStorage.setItem('post-font-size', large ? 'large' : 'standard'); } catch {}
+                }, { signal });
+                focusBtn?.addEventListener('click', () => {
+                    const focused = body.dataset.focus !== 'true';
+                    if (focused) body.dataset.focus = 'true';
+                    else delete body.dataset.focus;
+                    focusBtn.setAttribute('aria-pressed', String(focused));
+                    focusBtn.textContent = focused ? '退出专注' : '专注模式';
+                }, { signal });
+
+                // TOC collapse & active heading highlight
                 const toc = document.querySelector('.toc details');
                 if (toc) {
                     const narrow = matchMedia('(max-width: 930px)');
@@ -173,12 +299,79 @@ for (const h of headings) {
                     document.addEventListener('scroll', markSection, { passive: true, signal });
                 }
 
+                // Non-linear viewport-proportional backdrop parallax & reading progress
+                const stage = document.querySelector('.post-backdrop-stage');
+                const pctEl = document.querySelector('[data-toc-pct]');
+                const metaEl = document.querySelector('[data-read-meta]');
+                const totalMinutes = Number(metaEl?.textContent?.match(/(\d+)\s*分钟/)?.[1] || 0);
+                let currentShift = 0;
+                let rafId = 0;
+
+                function syncPostScroll(immediate) {
+                    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                    const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+                    const pct = Math.round(p * 100);
+                    document.documentElement.style.setProperty('--read-p', p.toFixed(4));
+                    if (pctEl) pctEl.textContent = `${pct}%`;
+                    if (metaEl && totalMinutes > 0) {
+                        const remain = Math.max(1, Math.ceil(totalMinutes * (1 - p)));
+                        metaEl.textContent = pct >= 98
+                            ? `阅读进度 100% · 已读完`
+                            : `阅读进度 ${pct}% · 预计还需 ${remain} 分钟`;
+                    }
+
+                    if (!stage) return;
+                    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    const overscanRatio = window.innerWidth <= 930 ? 0.10 : 0.18;
+                    const maxShift = window.innerHeight * overscanRatio;
+                    const targetShift = reduce ? 0 : -p * maxShift;
+
+                    if (immediate || reduce) {
+                        currentShift = targetShift;
+                    } else {
+                        currentShift += (targetShift - currentShift) * 0.12;
+                        if (Math.abs(targetShift - currentShift) < 0.25) currentShift = targetShift;
+                    }
+                    stage.style.setProperty('--post-parallax', `${currentShift.toFixed(2)}px`);
+
+                    if (!immediate && !reduce && currentShift !== targetShift) {
+                        rafId = requestAnimationFrame(() => {
+                            rafId = 0;
+                            syncPostScroll(false);
+                        });
+                    }
+                }
+
+                syncPostScroll(true);
+                window.addEventListener('scroll', () => {
+                    if (!rafId) {
+                        rafId = requestAnimationFrame(() => {
+                            rafId = 0;
+                            syncPostScroll(false);
+                        });
+                    }
+                }, { passive: true, signal });
+                window.addEventListener('resize', () => syncPostScroll(true), { passive: true, signal });
+                signal.addEventListener('abort', () => {
+                    cancelAnimationFrame(rafId);
+                    document.documentElement.style.removeProperty('--read-p');
+                });
+
+                // Code block header bar + copy button
                 for (const pre of document.querySelectorAll('.article-body pre')) {
                     if (pre.closest('.code-block')) continue;
                     const wrapper = document.createElement('div');
                     wrapper.className = 'code-block';
                     pre.parentNode?.insertBefore(wrapper, pre);
-                    wrapper.appendChild(pre);
+
+                    const head = document.createElement('div');
+                    head.className = 'code-head';
+                    const lang = pre.getAttribute('data-language') ||
+                        pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] ||
+                        'code';
+                    const left = document.createElement('span');
+                    left.className = 'code-head-left';
+                    left.innerHTML = `<span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${lang}</span>`;
 
                     const button = document.createElement('button');
                     button.type = 'button';
@@ -195,7 +388,9 @@ for (const h of headings) {
                             setTimeout(() => { button.textContent = '复制'; }, 1800);
                         }
                     }, { signal });
-                    wrapper.appendChild(button);
+
+                    head.append(left, button);
+                    wrapper.append(head, pre);
                 }
             }
 
@@ -207,26 +402,23 @@ for (const h of headings) {
         })();
     </script>
     <script>
-        // Each visit to an article draws one scene at random; both tones load so the theme switch is instant.
-        function pickBackdrop() {
+        // Preload both day & night tones of the assigned scene so theme switching crossfades seamlessly.
+        function prepareBackdrop() {
             const el = document.querySelector<HTMLElement>('.post-backdrop');
             if (!el) return;
-            const scenes: { name: string; day: string; night: string }[] = JSON.parse(el.dataset.backdrops || '[]');
-            if (!scenes.length) return;
-            let last = '';
-            try { last = sessionStorage.getItem('post-backdrop') || ''; } catch {}
-            // Avoid showing the same scene twice in a row when there is a choice.
-            const pool = scenes.length > 1 ? scenes.filter(s => s.name !== last) : scenes;
-            const scene = pool[Math.floor(Math.random() * pool.length)];
-            try { sessionStorage.setItem('post-backdrop', scene.name); } catch {}
-            el.dataset.scene = scene.name;
-            el.style.setProperty('--backdrop-day', `url("${scene.day}")`);
-            el.style.setProperty('--backdrop-night', `url("${scene.night}")`);
-            const img = new Image();
-            img.onload = () => el.classList.add('is-ready');
-            img.src = document.documentElement.dataset.theme === 'dark' ? scene.night : scene.day;
-            if (img.complete) el.classList.add('is-ready');
+            const day = el.dataset.day;
+            const night = el.dataset.night;
+            if (!day || !night) return;
+
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const primary = new Image();
+            primary.onload = () => el.classList.add('is-ready');
+            primary.src = isDark ? night : day;
+            if (primary.complete) el.classList.add('is-ready');
+
+            const secondary = new Image();
+            secondary.src = isDark ? day : night;
         }
-        document.addEventListener('astro:page-load', pickBackdrop);
+        document.addEventListener('astro:page-load', prepareBackdrop);
     </script>
 </BaseLayout>

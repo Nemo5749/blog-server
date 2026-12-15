@@ -25,6 +25,7 @@ const path = Astro.url.pathname;
 const hills = path === '/projects/hills/';
 const isHome = path === '/' || path === '/lake/';
 const archive = path.startsWith('/tags/') || path === '/posts/';
+const isPost = path.startsWith('/posts/') && path !== '/posts/';
 const projects = path.startsWith('/projects/') && !hills;
 const lake = isHome || archive || projects;
 const navItems = [
@@ -71,7 +72,7 @@ const posts = searchBar ? await getSortedPosts() : [];
             });
         </script>
     </head>
-    <body id="top" class:list={{ hills, lake, 'lake-home': isHome, archive, projects, 'project-page': path === '/projects/blog-server/' }}>
+    <body id="top" class:list={{ hills, lake, 'lake-home': isHome, archive, projects, 'project-page': path === '/projects/blog-server/', 'post-page': isPost }}>
         <header class:list={['masthead', { 'search-masthead': searchBar }]}>
             <div class="wrap masthead-inner">
                 {searchBar
@@ -97,6 +98,7 @@ const posts = searchBar ? await getSortedPosts() : [];
                     ))}
                     {isHome && <button class="quiet-toggle" type="button">静景模式</button>}
                 </nav>
+                {isPost && <div class="read-progress" aria-hidden="true"><span></span></div>}
             </div>
         </header>
         {hills && <div class="village" aria-hidden="true"></div>}
@@ -116,7 +118,7 @@ const posts = searchBar ? await getSortedPosts() : [];
             </div>
             <div class="page-body min-w-0"><slot /></div>
         </main>
-        {lake ? (
+        {lake || isPost ? (
             <footer class="wrap lake-foot">
                 <a href="/about/">2026　Nemo</a>
                 {isHome && <a href="#top">返回顶部　↑</a>}
