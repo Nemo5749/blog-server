@@ -104,7 +104,7 @@ main { flex: 1; padding-block: 36px 48px }
 }
 .masthead:not(.search-masthead) .masthead-inner { min-height: 83px; gap: 24px }
 .brand { font: bold 29px var(--serif); gap: 15px; color: inherit; margin-right: auto }
-.portrait { border-radius: 14px; aspect-ratio: 1; height: auto; object-fit: cover; background: white; border: 3px solid #fffdf6eb; box-shadow: 0 0 0 1px var(--rule) }
+.portrait { border-radius: 14px; aspect-ratio: 1; height: auto; object-fit: cover; background: white; box-shadow: 0 0 0 1px var(--rule) }
 .portrait-sm { width: 46px }
 .portrait-hero { width: 114px; margin-inline: auto }
 .portrait-card { width: 72px; flex-shrink: 0 }

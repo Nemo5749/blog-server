@@ -37,6 +37,13 @@
 html[data-transition=C] :is(.lake .landscape, .post-page .post-backdrop) { z-index: -2 }
 .c-haze { z-index: -1; width: 100vw; image-rendering: auto; mix-blend-mode: screen }
 .c-old-page { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden }
+@media (prefers-reduced-motion: no-preference) {
+    .lake-home .lake-posts .post-row:active:not(:has(.post-tags a:active)) {
+        translate: 0 1px;
+        border-color: var(--edge);
+        transition: translate 100ms ease-out, border-color 100ms ease-out;
+    }
+}
 /* Inside the old-page copy only the foreground shows: no backdrop, body tint or fixed player. */
 .c-old-page > div, .d-old-page > div { background: none !important; isolation: auto !important; min-height: 0 !important }
 html[data-transition=C] :is(.landscape, .post-backdrop) { -webkit-mask-size: 100% 100%; mask-size: 100% 100% }
@@ -69,6 +76,8 @@ html[data-transition=D] #navigation a[aria-current] { background: transparent !i
    state, so it does not flash in full before the transition takes over. */
 html[data-transition-hold][data-transition=D] main .page-body > *:not(.post-backdrop) { opacity: 0 }
 html[data-transition-hold][data-transition=C] main .page-body > *:not(.post-backdrop) { visibility: hidden }
+/* The homepage copy still owns the search and player until the article is ready. */
+html[data-transition-hold=reading] .post-page :is(.nav-search, .floating-player, .lake-foot) { visibility: hidden }
 /* The profile, player and footer sit outside .page-body. Reserve their geometry
    without starting the quiet-mode opacity transition underneath the cover. */
 html[data-transition-hold][data-transition=C] body.lake-home > :is(main, .lake-foot) {

@@ -207,7 +207,6 @@ body.post-page .post-author-mini .portrait {
     width: 24px;
     height: 24px;
     border-radius: 7px;
-    border: 1.5px solid #fffdf6;
 }
 body.post-page .post-author-mini .author-name { color: var(--muted) }
 

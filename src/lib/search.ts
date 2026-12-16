@@ -9,6 +9,12 @@ interface Box { find: HTMLElement; input: HTMLInputElement; results: HTMLElement
 // stays inert until the hero search scrolls out of view).
 const usable = (box: Box) => box.find.offsetParent !== null && !box.find.closest('[inert]');
 
+// The slash key as Chinese input methods report it: full-width "／" in English mode with
+// full-width punctuation, "、" in Chinese mode. Shift+/ ("?") and modifier chords are left alone.
+const isSlash = (e: KeyboardEvent) =>
+    !e.ctrlKey && !e.metaKey && !e.altKey
+    && (e.key === '/' || e.key === '／' || (e.code === 'Slash' && e.key === '、'));
+
 function setupBox(find: HTMLElement, signal: AbortSignal): Box {
     const input = find.querySelector('input')!;
     const results = find.querySelector<HTMLElement>('.search-results')!;
@@ -159,21 +165,24 @@ export function setupSearch() {
         }, { signal });
     }
     document.addEventListener('keydown', e => {
-        if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open], :popover-open')) return;
+        if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open]')) return;
         const focused = all.find(box => box.find.contains(document.activeElement));
         if (e.key === 'Escape') {
+            // An open popover (song list, ambient panel) takes Escape first.
+            if (document.querySelector(':popover-open')) return;
             const open = focused ?? all.find(box => !box.results.hidden);
             if (!open) return;
             // Native search fields otherwise discard the query on Escape.
             e.preventDefault();
             open.close();
             open.input.blur();
-        } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !focused) {
+        } else if (isSlash(e) && !focused) {
             const target = all.find(usable);
             if (!target) return;
             const editing = (e.target as Element).closest?.('input, textarea, select, [contenteditable]');
             if (editing) return;
             e.preventDefault();
+            for (const panel of document.querySelectorAll<HTMLElement>(':popover-open')) panel.hidePopover();
             target.input.focus();
         }
     }, { signal });

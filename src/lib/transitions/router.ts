@@ -84,8 +84,11 @@ export function install() {
         // A theme switch that is still dimming finishes now; the transition uses the final theme.
         settle();
         if (kind === 'C') {
+            // Only a homepage article card gets the longer reading transition.
+            const row = !traverse && event.newDocument.body.classList.contains('post-page')
+                ? trigger?.closest<HTMLElement>('.lake-home .lake-posts .post-row') : null;
             // The full image decides when C may start (a ready backdrop); the small copy feeds the mask.
-            pending = { kind, snap: snapScene(), image: Promise.all([decoded(targetBackdropSrc(event.newDocument)), decoded(lumaSrc(event.newDocument))]) };
+            pending = { kind, snap: snapScene(row), image: Promise.all([decoded(targetBackdropSrc(event.newDocument)), decoded(lumaSrc(event.newDocument))]) };
         } else {
             pending = { kind, snap: snapCard(trigger, traverse) };
         }
@@ -105,7 +108,7 @@ export function install() {
         // The new page is hidden behind the transition's first frame until page scripts have bound
         // (astro:page-load), so no snapshot copy is ever seen by them.
         const root = document.documentElement;
-        root.toggleAttribute('data-transition-hold', true);
+        root.setAttribute('data-transition-hold', job.kind === 'C' && job.snap.reading ? 'reading' : '');
         // C/D own this page's entry. The mark lives on the swapped-in body, so the lake pages' own
         // page-enter animation never replays when the transition ends, and the next page starts clean.
         document.querySelector('main .page-body')?.setAttribute('data-entered', '');
