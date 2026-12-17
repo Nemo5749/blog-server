@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import Search from './Search.astro';
 import '../styles/quiet.css';
+import '../styles/depth.css';
 import PostRow from './PostRow.astro';
 import PostTags from './PostTags.astro';
 import AvatarSlot from './AvatarSlot.astro';
@@ -103,12 +104,14 @@ const tags = getAllTags(posts);
 <script>
     import { setupQuiet } from '../lib/quiet';
     import { setupRipples } from '../lib/ripples';
+    import { setupDepth } from '../lib/depth';
     document.addEventListener('astro:page-load', () => {
         const canvas = document.querySelector<HTMLCanvasElement>('.ripple-plane canvas');
         if (canvas) setupRipples(canvas);
         const clock = document.querySelector<HTMLTimeElement>('.local-clock');
         if (!clock) return;
         setupQuiet();
+        setupDepth();
         const draw = () => {
             const now = new Date();
             const time = now.toTimeString().slice(0,5);

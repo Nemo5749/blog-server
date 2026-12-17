@@ -79,10 +79,22 @@ const posts = searchBar ? await getSortedPosts() : [];
                 if (ua.includes('linux') && !ua.includes('android')) return 'linux';
                 return 'macos';
             }
+            function preferredDepth(fallback) {
+                try {
+                    const saved = localStorage.getItem('blog-depth');
+                    if (saved === 'on' || saved === 'off') return saved;
+                } catch {}
+                if (fallback === 'on' || fallback === 'off') return fallback;
+                try {
+                    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 'off';
+                } catch {}
+                return 'on';
+            }
             function restoreTheme() {
                 const root = document.documentElement;
                 root.dataset.theme = preferredTheme(root.dataset.theme);
                 root.dataset.os = preferredOs();
+                root.dataset.depth = preferredDepth(root.dataset.depth);
             }
             restoreTheme();
             window.setBlogOs = function (os) {
@@ -104,6 +116,7 @@ const posts = searchBar ? await getSortedPosts() : [];
 
                 next.dataset.theme = preferredTheme(document.documentElement.dataset.theme);
                 next.dataset.os = preferredOs();
+                next.dataset.depth = preferredDepth(document.documentElement.dataset.depth);
                 next.classList.add('js');
             });
         </script>
@@ -115,6 +128,15 @@ const posts = searchBar ? await getSortedPosts() : [];
                     ? <Search posts={posts} projects name="nav-search" class="nav-search" />
                     : <a class="brand" href="/"><AvatarSlot size="sm" />{siteProfile.siteName}</a>}
                 {isHome && <WaterSwitch />}
+                {isHome && (
+                    <button type="button" id="depth-toggle" aria-label="景深模式" aria-pressed="true" title="景深模式：已开启（点击关闭）">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16 3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94" />
+                            <path class="depth-slash" d="M4 20 20 4" stroke-width="1.8" />
+                        </svg>
+                    </button>
+                )}
                 <button type="button" id="theme-toggle" aria-label="切换明暗主题">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                         <path class="moon" d="M15 3a9 9 0 1 0 0 18A10 10 0 0 1 15 3Z" />
@@ -183,6 +205,14 @@ const posts = searchBar ? await getSortedPosts() : [];
                 document.getElementById('theme-toggle')?.setAttribute('aria-label',
                     document.documentElement.dataset.theme === 'dark' ? '切换到日间' : '切换到夜间');
             }
+            function syncDepthButton() {
+                const btn = document.getElementById('depth-toggle');
+                if (!btn) return;
+                const on = document.documentElement.dataset.depth === 'on';
+                btn.setAttribute('aria-pressed', String(on));
+                btn.title = on ? '景深模式：已开启（点击关闭）' : '景深模式：已关闭（点击开启）';
+            }
+            syncDepthButton();
             function syncThemeColor() {
                 const meta = document.querySelector('meta[name="theme-color"]');
                 if (!meta) return;
@@ -299,6 +329,7 @@ const posts = searchBar ? await getSortedPosts() : [];
             }
             document.addEventListener('astro:page-load', () => {
                 labelTheme();
+                syncDepthButton();
                 syncOverscrollEdge();
                 syncThemeColor();
                 syncBackToTop();
@@ -338,6 +369,7 @@ const posts = searchBar ? await getSortedPosts() : [];
             window.addEventListener('pageshow', event => {
                 if (event.persisted) restoreTheme();
                 labelTheme();
+                syncDepthButton();
                 syncOverscrollEdge();
                 syncThemeColor();
                 syncBackToTop();

@@ -45,19 +45,51 @@ body:not(.lake):not(.post-page) .search-masthead[data-capsule] { --cap-ink: #fff
 .lake-home .search-masthead:not([data-search-ready]) .nav-search { opacity: 0; visibility: hidden; translate: 0 -4px }
 
 .search-masthead #navigation { display: flex; gap: 6px; font-size: 15px }
-.search-masthead #navigation a, .search-masthead #theme-toggle, .search-masthead #menu-toggle {
+.search-masthead #navigation a, .search-masthead #depth-toggle, .search-masthead #theme-toggle, .search-masthead #menu-toggle {
     display: inline-flex; align-items: center; justify-content: center;
     color: var(--cap-ink); background: transparent; border: 0; min-width: 44px; min-height: 0; padding: 0 14px;
     height: 36px; border-radius: 999px; font-weight: 500; text-decoration: none;
     text-shadow: 0 1px 10px rgba(15, 22, 18, calc(.55 * (1 - var(--nav-p, 0))));
 }
-body:not(.lake):not(.post-page) .search-masthead :is(#navigation a, #theme-toggle, #menu-toggle) { text-shadow: none }
+body:not(.lake):not(.post-page) .search-masthead :is(#navigation a, #depth-toggle, #theme-toggle, #menu-toggle) { text-shadow: none }
 body:not(.lake):not(.post-page) .search-masthead[data-capsule] #navigation a[aria-current] { background: rgba(255, 210, 156, .16); box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .28) }
-.search-masthead #theme-toggle, .search-masthead #menu-toggle { padding: 0 10px }
+.search-masthead #depth-toggle, .search-masthead #theme-toggle, .search-masthead #menu-toggle { padding: 0 10px }
 .search-masthead #menu-toggle { display: none }
+html:not(.js) .search-masthead #depth-toggle,
 html:not(.js) .search-masthead #theme-toggle { display: none }
+.js .search-masthead #depth-toggle {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    order: 2;
+    width: 44px;
+    padding: 0;
+}
 .search-masthead #theme-toggle { color: var(--cap-accent) }
-.search-masthead :is(#navigation a, #theme-toggle, #menu-toggle):hover { color: var(--cap-accent); background: rgba(255, 245, 224, .10) }
+.search-masthead :is(#navigation a, #depth-toggle, #theme-toggle, #menu-toggle):hover { color: var(--cap-accent); background: rgba(255, 245, 224, .10) }
+html[data-depth="on"] .search-masthead #depth-toggle {
+    color: var(--cap-accent);
+    background: rgba(255, 210, 156, .16);
+    box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .30);
+}
+html[data-depth="on"] .search-masthead #depth-toggle:hover {
+    background: rgba(255, 210, 156, .24);
+}
+html[data-depth="on"] .search-masthead #depth-toggle::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    pointer-events: none;
+}
+html[data-depth="on"] .search-masthead #depth-toggle .depth-slash { display: none }
+html[data-depth="off"] .search-masthead #depth-toggle svg { opacity: .72 }
+html[data-depth="off"] .search-masthead #depth-toggle:is(:hover, :focus-visible) svg { opacity: 1 }
+.search-masthead #depth-toggle:focus-visible { outline: 2px solid var(--cap-accent); outline-offset: 2px }
 .search-masthead #navigation a[aria-current] {
     color: var(--cap-accent); background: rgba(255, 210, 156, .16); box-shadow: inset 0 0 0 1px rgba(255, 210, 156, .28);
 }
@@ -91,6 +123,7 @@ body:not(.lake):not(.post-page) .search-masthead #navigation a[aria-current] { b
     .nav-search .search-results { width: 100%; max-height: min(64svh, 460px) }
     .search-masthead:has(.nav-search:focus-within) .nav-search { flex-basis: 100% }
     .search-masthead .water-switch { order: 1 }
+    .search-masthead #depth-toggle { order: 2 }
     .search-masthead #theme-toggle { order: 2 }
     .search-masthead #menu-toggle { display: grid; place-items: center; order: 3 }
     .search-masthead #navigation {
@@ -106,6 +139,6 @@ body:not(.lake):not(.post-page) .search-masthead #navigation a[aria-current] { b
     [data-theme=dark] .search-masthead #navigation { background: rgba(8, 18, 30, .88); border-color: rgba(255, 210, 156, .20) }
     .js .search-masthead #menu-toggle[aria-expanded="false"] + #navigation { display: none }
     /* While typing, the other controls step aside and the field spans the row. */
-    .search-masthead:has(.nav-search:focus-within) :is(.water-switch, #theme-toggle, #menu-toggle) { display: none }
+    .search-masthead:has(.nav-search:focus-within) :is(.water-switch, #depth-toggle, #theme-toggle, #menu-toggle) { display: none }
     .search-masthead:has(.nav-search:focus-within) .nav-search { margin-right: 0 }
 }

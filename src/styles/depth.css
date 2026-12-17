@@ -1,0 +1,61 @@
+/* Homepage-only vertical depth of field (景深模式).
+   Applied directly to leaf card elements so ancestor wrappers never create Backdrop Roots
+   that would suppress backdrop-filter on glass panes. */
+html[data-depth="on"] body.lake-home:not([data-quiet]) :is(
+    .intro,
+    .lake-posts > li.post-row,
+    .widgets .activity,
+    .widgets .tag-panel,
+    .recent-project .project-card
+):not(.card-pending):not(:hover):not(:focus-within):not(:active):not([data-depth-selected]):not([data-depth-engaged]) {
+    filter: var(--depth-filter, none);
+    opacity: var(--depth-opacity, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Smoothly recover clarity when hovering, focusing, selecting text, or actively pressing a card. */
+    html[data-depth="on"][data-depth-ready] body.lake-home:not([data-quiet]) :is(
+        .intro,
+        .lake-posts > li.post-row,
+        .widgets .activity,
+        .widgets .tag-panel,
+        .recent-project .project-card
+    ):is(:hover, :focus-within, :active, [data-depth-selected], [data-depth-engaged]) {
+        transition: transform .28s cubic-bezier(.22, 1, .36, 1),
+            border-color .22s ease,
+            background-color .22s ease,
+            box-shadow .28s ease,
+            opacity .18s ease-out,
+            filter .18s ease-out;
+    }
+
+    /* Keep scroll-driven blur and opacity responsive with zero lag while preserving .card-revealed fade-in. */
+    html[data-depth="on"][data-depth-ready] body.lake-home:not([data-quiet]) :is(
+        .intro,
+        .lake-posts > li.post-row,
+        .widgets .activity,
+        .widgets .tag-panel,
+        .recent-project .project-card
+    ):not(.card-pending):not(.card-revealed):not(:hover):not(:focus-within):not(:active):not([data-depth-selected]):not([data-depth-engaged]) {
+        transition: transform .28s cubic-bezier(.22, 1, .36, 1),
+            border-color .22s ease,
+            background-color .22s ease,
+            box-shadow .28s ease;
+    }
+
+    /* Ease smoothly when toggling depth mode on/off from the masthead button. */
+    html[data-depth-toggling] body.lake-home:not([data-quiet]) :is(
+        .intro,
+        .lake-posts > li.post-row,
+        .widgets .activity,
+        .widgets .tag-panel,
+        .recent-project .project-card
+    ):not(.card-pending) {
+        transition: transform .28s cubic-bezier(.22, 1, .36, 1),
+            border-color .22s ease,
+            background-color .22s ease,
+            box-shadow .28s ease,
+            opacity .2s ease-out,
+            filter .2s ease-out;
+    }
+}

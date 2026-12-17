@@ -110,7 +110,7 @@ _OVERFLOW_JS = """
 
     // Check masthead controls do not overlap each other.
     if (header) {
-        const items = [...header.querySelectorAll('.brand, .nav-search, #theme-toggle, #menu-toggle, #navigation a')]
+        const items = [...header.querySelectorAll('.brand, .nav-search, #depth-toggle, #theme-toggle, #menu-toggle, #navigation a')]
             .filter(el => {
                 const st = getComputedStyle(el);
                 const r = el.getBoundingClientRect();
@@ -1028,6 +1028,350 @@ def _run_core_suite(
             )
     finally:
         rm_ctx.close()
+
+    # 4. Homepage depth-of-field mode: toggle, persistence, scroll curve, clarity recovery,
+    #    mobile half-strength, reduced-motion default off, storage fault tolerance, ClientRouter round-trip.
+    depth_details: dict[str, Any] = {}
+    depth_ok = False
+    depth_error: str | None = None
+    d_ctx = session.new_context(desktop, deterministic=False)
+    try:
+        d_page = d_ctx.new_page()
+        d_page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+        wait_for_page_ready(d_page, deterministic=False)
+
+        toggle = d_page.locator("#depth-toggle")
+        assert toggle.count() == 1 and toggle.is_visible(), "首页缺少可见的 #depth-toggle 光圈按钮"
+        assert d_page.evaluate("() => document.documentElement.dataset.depth") == "on"
+        assert toggle.get_attribute("aria-pressed") == "true"
+        assert (toggle.get_attribute("aria-label") or "").strip() != ""
+        title_on = toggle.get_attribute("title") or ""
+        assert "已开启" in title_on or "关闭" in title_on, f"开启态标题不清晰：{title_on}"
+
+        # Position button next to #theme-toggle
+        btn_gap = d_page.evaluate("""() => {
+            const d = document.getElementById('depth-toggle')?.getBoundingClientRect();
+            const t = document.getElementById('theme-toggle')?.getBoundingClientRect();
+            return d && t ? { dx: Math.round(t.left - d.right), dy: Math.round(Math.abs(t.top - d.top)) } : null;
+        }""")
+        assert btn_gap is not None and -2 <= btn_gap["dx"] <= 24 and btn_gap["dy"] <= 4, (
+            f"按钮位置异常：{btn_gap}"
+        )
+
+        # Helper to parse filter blur px and opacity
+        read_card_js = """(sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return null;
+            const cs = getComputedStyle(el);
+            const m = cs.filter.match(/blur\\(([\\d.]+)px\\)/);
+            return {
+                filter: cs.filter,
+                blur: m ? parseFloat(m[1]) : 0,
+                opacity: parseFloat(cs.opacity),
+                backdrop: cs.backdropFilter || cs.webkitBackdropFilter || '',
+            };
+        }"""
+
+        # Scroll first article card to viewport center -> completely sharp (blur=0, opacity=1)
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.lake-posts > li.post-row');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(120)
+        center_state = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert center_state["blur"] == 0 and center_state["opacity"] == 1, (
+            f"视口中央卡片未保持完全清晰：{center_state}"
+        )
+        assert "blur(" in center_state["backdrop"], f"玻璃效果缺失：{center_state}"
+
+        # Scroll first article card so its center is near top edge -> blurred up to 1.2px and opacity >= 0.75
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.lake-posts > li.post-row');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - 40;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(160)
+        edge_state = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert 0.5 <= edge_state["blur"] <= 1.21, f"视口边缘文章卡片模糊度异常：{edge_state}"
+        assert 0.74 <= edge_state["opacity"] < 0.92, f"视口边缘文章卡片不透明度异常：{edge_state}"
+        assert "blur(" in edge_state["backdrop"], f"模糊态玻璃效果缺失：{edge_state}"
+
+        # Non-interference: masthead, search, player, os-widget, song-tail stay completely sharp
+        untouched = d_page.evaluate("""() => {
+            const sels = ['.masthead', '.hero-search', '.lake-player', '.os-widget', '.song-tail'];
+            return sels.map(sel => {
+                const el = document.querySelector(sel);
+                if (!el) return { sel, missing: true };
+                const cs = getComputedStyle(el);
+                return { sel, filter: cs.filter, opacity: parseFloat(cs.opacity) };
+            });
+        }""")
+        for item in untouched:
+            assert not item.get("missing"), f"未找到元素 {item['sel']}"
+            assert item["filter"] == "none" and item["opacity"] == 1, (
+                f"非目标组件受景深影响：{item}"
+            )
+
+        # Hover recovery on edge card (use mouse.move directly so Playwright does not scroll the card to center)
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.recent-project .project-card');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - (window.innerHeight - 60);
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(260)
+        proj_edge = d_page.evaluate(read_card_js, ".recent-project .project-card")
+        assert 0.4 <= proj_edge["blur"] <= 1.21 and 0.74 <= proj_edge["opacity"] < 0.94, (
+            f"项目卡片边缘景深异常：{proj_edge}"
+        )
+
+        proj_box = d_page.evaluate("""() => {
+            const r = document.querySelector('.recent-project .project-card').getBoundingClientRect();
+            return { x: r.left + 80, y: Math.min(window.innerHeight - 10, r.top + 30) };
+        }""")
+        d_page.mouse.move(proj_box["x"], proj_box["y"])
+        d_page.wait_for_timeout(240)
+        proj_hover = d_page.evaluate(read_card_js, ".recent-project .project-card")
+        assert proj_hover["blur"] == 0 and proj_hover["opacity"] == 1, (
+            f"悬停未恢复清晰：{proj_hover}"
+        )
+
+        # Move pointer away, then test keyboard focus recovery
+        d_page.mouse.move(10, 10)
+        d_page.wait_for_timeout(160)
+        proj_unhover = d_page.evaluate(read_card_js, ".recent-project .project-card")
+        assert proj_unhover["blur"] > 0.3, f"移开鼠标未恢复景深：{proj_unhover}"
+
+        d_page.evaluate(
+            "() => document.querySelector('.recent-project .project-card h2 a')?.focus({ preventScroll: true })"
+        )
+        d_page.wait_for_timeout(240)
+        proj_focus = d_page.evaluate(read_card_js, ".recent-project .project-card")
+        assert proj_focus["blur"] == 0 and proj_focus["opacity"] == 1, (
+            f"键盘聚焦未恢复清晰：{proj_focus}"
+        )
+
+        d_page.evaluate("() => document.activeElement?.blur()")
+        d_page.wait_for_timeout(160)
+
+        # Text selection recovery
+        d_page.evaluate("""() => {
+            const p = document.querySelector('.recent-project .project-card p');
+            const range = document.createRange();
+            range.selectNodeContents(p);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }""")
+        d_page.wait_for_timeout(240)
+        proj_sel = d_page.evaluate(read_card_js, ".recent-project .project-card")
+        assert proj_sel["blur"] == 0 and proj_sel["opacity"] == 1, f"选中文字未恢复清晰：{proj_sel}"
+        d_page.evaluate("() => window.getSelection()?.removeAllRanges()")
+        d_page.wait_for_timeout(160)
+
+        # Active interaction (pointerdown) recovery
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.recent-project .project-card');
+            card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+        }""")
+        d_page.wait_for_timeout(240)
+        proj_engaged = d_page.evaluate(read_card_js, ".recent-project .project-card")
+        assert proj_engaged["blur"] == 0 and proj_engaged["opacity"] == 1, (
+            f"主动交互未恢复清晰：{proj_engaged}"
+        )
+        d_page.evaluate(
+            "() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))"
+        )
+        d_page.wait_for_timeout(160)
+
+        # Secondary cards (intro / activity / tag-panel) at half strength (<= 0.6px, >= 0.875)
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.intro');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - 10;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(160)
+        intro_edge = d_page.evaluate(read_card_js, ".intro")
+        assert 0.2 <= intro_edge["blur"] <= 0.61 and 0.87 <= intro_edge["opacity"] < 0.97, (
+            f"个人介绍减弱一半异常：{intro_edge}"
+        )
+
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.widgets .tag-panel');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - (window.innerHeight - 20);
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(160)
+        tag_edge = d_page.evaluate(read_card_js, ".widgets .tag-panel")
+        assert tag_edge["blur"] <= 0.61 and tag_edge["opacity"] >= 0.87, (
+            f"侧栏标签减弱一半异常：{tag_edge}"
+        )
+
+        # Toggle OFF & persistence across reload
+        toggle.click()
+        d_page.wait_for_timeout(260)
+        assert d_page.evaluate("() => document.documentElement.dataset.depth") == "off"
+        assert toggle.get_attribute("aria-pressed") == "false"
+        assert d_page.evaluate("() => localStorage.getItem('blog-depth')") == "off"
+        title_off = toggle.get_attribute("title") or ""
+        assert "已关闭" in title_off or "开启" in title_off, f"关闭态标题不清晰：{title_off}"
+        intro_off = d_page.evaluate(read_card_js, ".intro")
+        assert intro_off["blur"] == 0 and intro_off["opacity"] == 1, (
+            f"关闭景深后仍有模糊：{intro_off}"
+        )
+
+        d_page.reload(wait_until="load")
+        wait_for_page_ready(d_page, deterministic=False)
+        assert d_page.evaluate("() => document.documentElement.dataset.depth") == "off"
+        assert d_page.locator("#depth-toggle").get_attribute("aria-pressed") == "false"
+
+        # Toggle back ON and verify /lake/ + ClientRouter round-trip (/ -> article -> /)
+        d_page.locator("#depth-toggle").click()
+        d_page.wait_for_timeout(120)
+        assert d_page.evaluate("() => localStorage.getItem('blog-depth')") == "on"
+
+        d_page.goto(f"{base_url}/lake/", wait_until="load", timeout=20000)
+        wait_for_page_ready(d_page, deterministic=False)
+        assert (
+            d_page.locator("#depth-toggle").count() == 1
+            and d_page.locator("#depth-toggle").is_visible()
+        )
+
+        # ClientRouter navigation to article and back
+        d_page.locator(".lake-posts h2 a").first.click()
+        d_page.wait_for_function(
+            "() => location.pathname.startsWith('/posts/') && location.pathname !== '/posts/'",
+            timeout=10000,
+        )
+        d_page.locator("article.post").wait_for(state="visible", timeout=5000)
+        d_page.wait_for_function(
+            "() => !document.documentElement.hasAttribute('data-transition')", timeout=5000
+        )
+        assert d_page.locator("#depth-toggle").count() == 0, "文章页不应出现景深按钮"
+
+        d_page.go_back()
+        d_page.wait_for_url(f"{base_url}/lake/", timeout=5000)
+        d_page.locator("body.lake-home #depth-toggle").wait_for(state="visible", timeout=5000)
+        d_page.wait_for_function(
+            "() => !document.documentElement.hasAttribute('data-transition')", timeout=5000
+        )
+        assert d_page.locator("#depth-toggle").count() == 1
+        assert d_page.locator("#depth-toggle").get_attribute("aria-pressed") == "true"
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.lake-posts > li.post-row');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - 40;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(160)
+        back_edge = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert 0.4 <= back_edge["blur"] <= 1.21, f"往返返回首页后景深未重新生效：{back_edge}"
+
+        # Non-home pages must not render #depth-toggle
+        for non_home in ("/tags/", "/projects/"):
+            d_page.goto(f"{base_url}{non_home}", wait_until="load", timeout=20000)
+            wait_for_page_ready(d_page, deterministic=False)
+            assert d_page.locator("#depth-toggle").count() == 0, f"{non_home} 不应出现景深按钮"
+
+        # Mobile half-strength & toggle
+        dm_ctx = session.new_context(mobile, deterministic=False)
+        try:
+            dm_page = dm_ctx.new_page()
+            dm_page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+            wait_for_page_ready(dm_page, deterministic=False)
+            assert dm_page.locator("#depth-toggle").is_visible(), "移动端缺少可见的景深按钮"
+            dm_page.evaluate("""() => {
+                const card = document.querySelector('.lake-posts > li.post-row');
+                const r = card.getBoundingClientRect();
+                const targetY = window.scrollY + r.top + r.height / 2 - 20;
+                window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+            }""")
+            dm_page.wait_for_timeout(160)
+            mob_edge = dm_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+            assert 0.2 <= mob_edge["blur"] <= 0.61 and 0.87 <= mob_edge["opacity"] < 0.97, (
+                f"移动端景深未减弱一半：{mob_edge}"
+            )
+            dm_page.locator("#depth-toggle").tap()
+            dm_page.wait_for_timeout(150)
+            assert dm_page.locator("#depth-toggle").get_attribute("aria-pressed") == "false"
+        finally:
+            dm_ctx.close()
+
+        # Reduced motion defaults OFF, manual toggle still works
+        drm_ctx = session.new_context(desktop, deterministic=False, reduced_motion="reduce")
+        try:
+            drm_page = drm_ctx.new_page()
+            drm_page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+            wait_for_page_ready(drm_page, deterministic=False)
+            assert drm_page.evaluate("() => document.documentElement.dataset.depth") == "off", (
+                "减少动态效果下未默认关闭"
+            )
+            assert drm_page.locator("#depth-toggle").get_attribute("aria-pressed") == "false"
+            drm_page.locator("#depth-toggle").click()
+            drm_page.wait_for_timeout(100)
+            assert drm_page.evaluate("() => document.documentElement.dataset.depth") == "on"
+            assert drm_page.locator("#depth-toggle").get_attribute("aria-pressed") == "true"
+        finally:
+            drm_ctx.close()
+
+        # Storage unavailable fault tolerance
+        ds_ctx = session.new_context(desktop, deterministic=False)
+        try:
+            ds_ctx.add_init_script("""() => {
+                Object.defineProperty(window, 'localStorage', {
+                    get() { throw new DOMException('Blocked', 'SecurityError'); },
+                    configurable: true,
+                });
+            }""")
+            ds_page = ds_ctx.new_page()
+            page_errors: list[str] = []
+            ds_page.on("pageerror", lambda err: page_errors.append(str(err)))
+            ds_page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+            wait_for_page_ready(ds_page, deterministic=False)
+            assert ds_page.evaluate("() => document.documentElement.dataset.depth") == "on"
+            ds_page.locator("#depth-toggle").click()
+            ds_page.wait_for_timeout(100)
+            assert ds_page.evaluate("() => document.documentElement.dataset.depth") == "off"
+            assert not page_errors, f"存储不可用时抛出页面异常：{page_errors}"
+        finally:
+            ds_ctx.close()
+
+        depth_details = {
+            "center": center_state,
+            "edge": edge_state,
+            "project_edge": proj_edge,
+            "intro_edge": intro_edge,
+            "mobile_edge": mob_edge,
+        }
+        depth_ok = True
+    except Exception as exc:  # noqa: BLE001
+        tb = exc.__traceback__
+        while tb and tb.tb_next:
+            tb = tb.tb_next
+        lineno = tb.tb_lineno if tb else "?"
+        depth_error = f"{type(exc).__name__}@L{lineno}: {exc}"
+    finally:
+        d_ctx.close()
+
+    checks.append(
+        {
+            "name": "core:depth_mode",
+            "status": "passed" if depth_ok else "failed",
+            **depth_details,
+        }
+    )
+    if not depth_ok:
+        errors.append(
+            {
+                "check": "core:depth_mode",
+                "message": f"首页景深模式验证失败：{depth_error}",
+            }
+        )
 
     return checks, errors, artifacts
 
