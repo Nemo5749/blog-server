@@ -35,6 +35,9 @@ node_modules/
 # Google Drive draft/media staging
 /drive-staging/
 
+# Local essay kept off the public site.
+/src/content/posts/ai-painting-layers/
+
 # Keep art references and frame exports local. Track the source notes only.
 /assets/staging/*
 !/assets/staging/soup-pot-ref/

@@ -1,7 +1,7 @@
 ---
 title: 本机运行 LiteLLM（可选 SSH 反向隧道）：统一管理模型密钥、MCP 与跨机器代发
 shortTitle: 用 LiteLLM 统一管理模型调用
-description: 用 LiteLLM 在本机统一保管各家 API Key、自定义模型路由与 MCP 入口；如需让远端服务器上的 Agent 借道本地网络代发，再按需叠加 SSH 反向隧道。
+description: 在本机用 LiteLLM 管理模型密钥、别名和 MCP，按需通过 SSH 为远端服务器代发请求。
 published: 2026-12-11
 author: Nemo
 tags:
@@ -9,88 +9,37 @@ tags:
   - SSH
 featured: true
 category: tool
-solves: 把多个本地 AI Agent 的 API Key、模型别名与 MCP 统一收口到本机 4000 端口；若远端服务器无法直连上游，再按需叠加 SSH 反向隧道借道代发。
+solves: 多个 Agent 共用本机 LiteLLM，统一管理上游密钥、模型别名和 MCP。
 prerequisites:
   - Python 3.11+
   - 自备上游 API Key
   - macOS / Windows / Linux
   - 可选：OpenSSH（仅跨机器代发）
-notFor: 如果只用单个官方订阅客户端、且不需要统一管密钥或远端借道，直接官方登录即可，不必多搭一层代理。
+notFor: 只用官方客户端登录订阅账号的用户。
 osAware: true
-deepDive: [2]
+deepDive: [7]
 ---
 
-## 1. 这套工具能做什么，适合什么场景？
+### 这套工具能做什么？
 
-如果你平时会在本地同时用多个 AI 编程工具（Agent），或者还会在远端服务器上跑开发任务，通常会遇到三个痛点：各家大模型的 API Key 散落在不同配置里、每个工具重复配置一套外部工具进程既占内存又难同步、以及远端主机不便存放明文密钥或无法直连上游模型接口。
+LiteLLM 是一个运行在本机的大模型 API 代理。配合 SSH 反向隧道，它还可以为远端服务器代发请求。
 
-把 **LiteLLM（一个跑在本机的轻量模型转发代理）** 用起来，再按需配合 **SSH 反向隧道**，可以解决下面四件事：
-
-1. **统一保管所有 API Key，不再四处粘贴明文密钥**
-   所有上游服务商的真实 API Key 只留在你自己本机的环境变量里；无论本机还是远端的 AI 工具，都只使用你自己设定的本地访问口令，不接触真实上游密钥。
-2. **让任何 AI Agent 统一指向本机指定端口**
-   不管是 Claude Code、Codex、Cline、Cursor 还是自写脚本，只要在各自的配置文件（如 `settings.json` 或 API Base URL 设置项）里把请求地址指向 LiteLLM 监听的本机端口（本机直接填 `http://127.0.0.1:4000/v1`；远端经 SSH 隧道映射后填 `http://127.0.0.1:14000/v1`），就能立刻接通。
-3. **通过自定义模型名，一处决定所有 Agent 底层用哪家大模型**
-   你可以在 LiteLLM 配置里定义自己的模型名称（例如 `my-claude`、`my-gpt`），所有 Agent 统一填这个自定义名字。以后想切换底层模型版本或换一家模型服务商，只需改 LiteLLM 这一份配置，不必逐个去改每个 Agent。
-4. **统一管理 MCP 服务，不需要每个 Agent 单独起一套进程**
-   MCP（Model Context Protocol，给 AI 接入数据库、文档或外部工具的标准接口）如果分别配在多个 Agent 里，每开一个工具就会各自拉起一份重复的 MCP 后台进程。把常用 MCP 集中挂到 LiteLLM 上后，各个 Agent 共用这一个入口即可，省内存也省维护。
+- **统一管理 API Key**，上游密钥只保存在本机，各个 Agent 共用代理口令。
+- **统一模型调用入口**，Claude Code、Codex、Cursor 等工具都能接入本机代理。
+- **自定义模型别名**，更换模型版本或服务商时，只需修改一份配置。
+- **统一管理 MCP 服务**，多个 Agent 共用同一套工具服务，减少重复配置和进程开销。
+- **跨机器请求代发**，远端任务可以使用本机的网络出口，无需在服务器上保存上游密钥。
 
 ### 典型适用场景
 
-- **仅本机使用（无需 SSH）**：本地同时用多个 AI Agent，希望集中管好全部 API Key、随时切换底层模型并共用同一套 MCP 服务。
-- **远端服务器借道本地（按需叠加 SSH）**：手头已有上游 API Key，但任务跑在远端服务器上，希望密钥不出本机、且让远端请求走你本地电脑或局域网的网络出口代发。
+- **仅本机使用（无需 SSH）**
+- **远端服务器借道本地（按需叠加 SSH）**
 
-### 容易被忽略的前提：SSH 转发并不是必须的
+## 1. 安装依赖
 
-先说一个容易被忽略的前提：**在这套方案里，SSH 转发其实并不是必须的。**
+### 1.1 在本机安装 Python 和 LiteLLM
 
-如果你的 AI Agent 和 LiteLLM 都在同一台本地电脑上运行，只装好 LiteLLM 就已经能用上全部核心功能，完全不需要折腾 SSH。**只有当你希望把远端服务器上的 Agent 请求，转到本地电脑（或本地局域网出口）来代发时，才需要把 SSH 转发加上。**
-
-这一点其实很好理解：同一台电脑上跑着的两个服务之间通信，和远端服务器与你本机之间通信，本质上并没有什么不同——它们不会因为都在本地就“推心置腹”，照样得老老实实按同样的 HTTP 协议和端口通道发请求、拿响应。区别只在于，本地走的本机回环通道更快、天然隔离、不用额外铺路；一旦跨出这台机器到了远端服务器，就需要通过 SSH 临时拉一条加密的可信连接，把这条通道延伸过去。
-
-因此，读下文时可以把整篇文章拆成两块来看：**LiteLLM 是核心底座，单靠它就能解决本地多 Agent 管理问题；SSH 反向隧道则是按需选配的“跨机器可信延长线”。**
-
----
-
-## 2. 实现原理、两条路线的依赖关系与安装清单
-
-### 2.1 整体链路与解耦关系
-
-需要远端借道时，整条请求链路如下：
-
-```text
-远端程序 / AI Agent
-  └─ 请求远端本机地址 http://127.0.0.1:14000/v1
-       └─ 经过 SSH 反向隧道（加密转发）
-            └─ 抵达本地电脑 http://127.0.0.1:4000/v1（LiteLLM 代理）
-                 └─ LiteLLM 按自定义模型名读取本机 API Key，代发到上游大模型接口
-```
-
-![远端应用从 14000 经 SSH 隧道访问本地 4000 端口的 LiteLLM，再由代理请求上游](./workspace.png)
-
-这里有两个基础概念先用大白话说清：
-- **回环地址 `127.0.0.1`**：代表“当前这台机器自己”，只有本机内部的程序能访问，外网扫不到，天然安全。
-- **SSH 反向隧道**：普通 SSH 是“本机连上远端操作”；反向隧道是在这条连接里顺便告诉远端——“凡是发往你（远端）`127.0.0.1:14000` 的流量，请通过这条加密通道原样送回我（本机）的 `127.0.0.1:4000`”。
-
-**最关键的依赖关系：SSH 和 LiteLLM 是完全独立的两条技术路线。**
-- **路线 A（LiteLLM 代理）** 只负责在本机 `127.0.0.1:4000` 接收请求、按配置选模型并代发上游。它不关心请求是本机直接发的，还是远端传过来的。
-- **路线 B（SSH 反向隧道）** 只负责把远端 `14000` 端口的流量搬运到本机 `4000` 端口。它不关心 `4000` 端口后面跑的是不是 LiteLLM。
-
-因此，**路线 A 和路线 B 可以同时安装和配置，各自独立测试通过后再合在一起联调**。如果你只在本地电脑使用，完成路线 A（第 2、3 章与第 5 章第 1 步）即可结束；需要远端借道再继续路线 B（第 4 章与第 5 章第 2 步）。
-
-### 2.2 工具安装清单
-
-| 所属路线 | 运行位置 | 需要安装的工具 | 作用 |
-| --- | --- | --- | --- |
-| 路线 A：LiteLLM | 本地电脑（保管 API Key） | Python 3.11 + `litellm[proxy]==1.110.2` | 提供 `127.0.0.1:4000` 代理、模型路由与统一 MCP 入口 |
-| 路线 B：SSH 服务端（可选） | 远端服务器（运行程序） | OpenSSH Server（`sshd`） | 允许本机主动连入并开启端口转发 |
-| 路线 B：SSH 客户端（可选） | 本地电脑 | OpenSSH Client（`ssh`） | 发起加密连接并建立 `-R` 反向隧道 |
-
-### 2.3 分操作系统安装命令
-
-#### 路线 A 安装（本地电脑安装 Python 与 LiteLLM）
-
-为了不污染系统全局 Python，下面都会在用户目录下建立一个独立文件夹（虚拟环境 `.venv`），所有依赖都只装在里面：
+按本机系统选择一组命令。LiteLLM 安装在用户目录下的 `litellm-proxy/.venv` 虚拟环境中。
 
 - **Windows 10 / 11（普通 PowerShell）**：
   安装包与配置目录在系统盘路径：`C:\Users\<你的用户名>\litellm-proxy\`（资源管理器地址栏可直接粘贴 `%USERPROFILE%\litellm-proxy` 跳转）。
@@ -129,7 +78,9 @@ deepDive: [2]
 
 看到输出版本号为 `1.110.2` 即安装完成。[LiteLLM 安装文档](https://docs.litellm.ai/docs/proxy/quick_start)
 
-#### 路线 B 安装（可选：远端开启 SSH 服务 + 本机确认 SSH 客户端）
+### 1.2 安装 OpenSSH（仅跨机器代发）
+
+只在本机使用时，直接进入第 2 章。需要远端代发时，在本机运行 `ssh 用户名@服务器地址`，能登录也可以跳过本节。
 
 **远端服务器**（如果已经能用 SSH 登录，直接跳过）：
 
@@ -154,9 +105,9 @@ Get-Service sshd
 
 ---
 
-## 3. 路线 A 配置：编写 LiteLLM 配置文件并本机验收
+## 2. 配置模型和密钥
 
-### 3.1 配置文件路径（相对系统盘）
+### 2.1 创建 `config.yaml`
 
 请将配置文件保存为 UTF-8 编码的 `config.yaml`，具体位置如下：
 - **Windows**：`C:\Users\<你的用户名>\litellm-proxy\config.yaml`
@@ -164,9 +115,9 @@ Get-Service sshd
 - **macOS**：`/Users/<你的用户名>/litellm-proxy/config.yaml`（可用 `nano ~/litellm-proxy/config.yaml` 编辑）
 - **Linux**：`/home/<你的用户名>/litellm-proxy/config.yaml`（可用 `nano ~/litellm-proxy/config.yaml` 编辑）
 
-### 3.2 `config.yaml` 模板
+### 2.2 设置模型别名
 
-下面以接入两条常用 API 路由（Anthropic 协议 + OpenAI 协议）并预留统一 MCP 挂载位置为例。所有真实密钥都通过环境变量名引用，**不把任何明文 API Key 写进文件**：
+下面的模板配置了两个模型。只用一家服务时，保留对应的模型条目和环境变量，后续测试也只用该别名。
 
 ```yaml
 model_list:
@@ -184,11 +135,6 @@ model_list:
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
 
-# 可选：需要统一管理 MCP 服务时，按 LiteLLM 文档在此段集中声明，
-# 各个 AI Agent 统一连接本机 LiteLLM 的 MCP 入口即可，无需各自重复启动 MCP 进程。
-# mcp_servers:
-#   example_mcp:
-#     url: "http://127.0.0.1:8001/mcp"
 ```
 
 字段说明：
@@ -197,9 +143,88 @@ general_settings:
 - `api_base`：上游 API 的基础地址（例如中转网关地址，需保留原有 `/v1` 等路径；如果直连官方默认域名，这一行可以直接删掉）。末尾的 `/chat/completions` 或 `/messages` 会由 LiteLLM 自动补全。
 - `master_key`：你自己设定的**本地代理口令**（建议用密码管理器生成 `sk-` 开头、至少 32 位随机字符），用来给 Agent 连接 LiteLLM 时鉴权，和上游真实 `api_key` 彻底分开。[LiteLLM YAML 配置文档](https://docs.litellm.ai/docs/proxy/configs)
 
-### 3.3 先在本机单独验证 LiteLLM
+### 2.3 在本机保存密钥
 
-先按第 5 章的 5.1 节建好 `.env` 与一键启动脚本，把本机 `127.0.0.1:4000` 跑起来，然后**另开一个本机终端**测试模型列表和一次真实对话：
+在 `litellm-proxy` 目录下新建 `.env` 文件，具体系统盘路径如下：
+- **Windows**：`C:\Users\<你的用户名>\litellm-proxy\.env`（PowerShell 可运行 `notepad.exe "$HOME\litellm-proxy\.env"`，另存为时文件类型选“所有文件”）
+- **macOS**：`/Users/<你的用户名>/litellm-proxy/.env`（终端运行 `nano ~/litellm-proxy/.env`）
+- **Linux**：`/home/<你的用户名>/litellm-proxy/.env`（终端运行 `nano ~/litellm-proxy/.env`）
+
+填入你的真实地址与密钥（**切勿提交到 Git 仓库或上传到公开网盘**）：
+
+```ini
+ANTHROPIC_API_BASE=你的Anthropic上游基础地址
+OPENAI_API_BASE=你的OpenAI上游基础地址
+ANTHROPIC_API_KEY=你的Anthropic上游APIKey
+OPENAI_API_KEY=你的OpenAI上游APIKey
+LITELLM_MASTER_KEY=你自定义的sk-开头代理口令
+```
+
+macOS / Linux 保存后顺手收紧文件权限，只允许当前用户读取：
+
+```sh
+chmod 600 ~/litellm-proxy/.env
+```
+
+### 2.4 接入 MCP 服务（可选）
+
+如果已有运行中的 MCP 服务，在 `config.yaml` 顶层添加以下配置，把示例地址换成服务的实际地址。
+
+```yaml
+mcp_servers:
+  example_mcp:
+    url: "http://127.0.0.1:8001/mcp"
+```
+
+这里的 `8001` 是 MCP 服务的端口。Agent 端还需单独配置 LiteLLM 的 MCP 入口，模型的 Base URL 只用于模型请求。
+
+---
+
+## 3. 启动 LiteLLM 并接入本机 Agent
+
+### 3.1 创建启动脚本
+
+- **macOS / Linux**：新建 `/Users/<你的用户名>/litellm-proxy/start-litellm.sh`（Linux 为 `/home/<你的用户名>/litellm-proxy/start-litellm.sh`）：
+  ```sh
+  #!/usr/bin/env bash
+  set -euo pipefail
+  dir="$(cd "$(dirname "$0")" && pwd)"
+  set -a
+  source "$dir/.env"
+  set +a
+  exec "$dir/.venv/bin/litellm" --config "$dir/config.yaml" --host 127.0.0.1 --port 4000
+  ```
+  赋予执行权限：
+  ```sh
+  chmod +x ~/litellm-proxy/start-litellm.sh
+  ```
+
+- **Windows（PowerShell）**：新建 `C:\Users\<你的用户名>\litellm-proxy\start-litellm.ps1`（执行 `notepad.exe "$HOME\litellm-proxy\start-litellm.ps1"`）：
+  ```powershell
+  $ErrorActionPreference = 'Stop'
+  $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
+  Get-Content "$dir\.env" | ForEach-Object {
+      if ($_ -match '^\s*([^#=\s]+)\s*=\s*(.*)\s*$') {
+          Set-Item -Path "Env:$($matches[1])" -Value $matches[2].Trim('"').Trim("'")
+      }
+  }
+  & "$dir\.venv\Scripts\litellm.exe" --config "$dir\config.yaml" --host 127.0.0.1 --port 4000
+  ```
+
+### 3.2 启动本机代理
+
+- **macOS / Linux**：
+  ```sh
+  ~/litellm-proxy/start-litellm.sh
+  ```
+- **Windows（PowerShell）**：
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File "$HOME\litellm-proxy\start-litellm.ps1"
+  ```
+
+### 3.3 测试模型列表和对话
+
+保持启动窗口运行，另开一个本机终端。输入 `.env` 中的 `LITELLM_MASTER_KEY`，先检查模型列表，再发起对话。
 
 **Windows（PowerShell）**：
 ```powershell
@@ -216,7 +241,7 @@ foreach ($model in 'my-gpt', 'my-claude') {
 
 **macOS / Linux（Bash / Zsh）**：
 ```sh
-read -rsp 'Proxy master key: ' key; echo
+printf 'Proxy master key: '; read -rs key; echo
 base=http://127.0.0.1:4000/v1
 curl -fsS -H "Authorization: Bearer $key" "$base/models"
 curl -fsS -H "Authorization: Bearer $key" -H 'Content-Type: application/json' \
@@ -225,11 +250,112 @@ curl -fsS -H "Authorization: Bearer $key" -H 'Content-Type: application/json' \
 unset key
 ```
 
-能列出自定义模型名并收到模型回复 `OK`，说明**路线 A 已独立跑通**。
+模型列表应包含你配置的别名。收到模型回复后，就可以接入本机 Agent。
+
+### 3.4 配置本机 Agent
+
+下面以两个客户端直连本机 LiteLLM 为例。选择你使用的客户端，启动时输入第 2.3 节的代理口令。模型名要与 `config.yaml` 中的 `model_name` 一致。
+
+如果已经用 Magpie 等工具管理客户端，先检查现有地址和模型名。例如 `127.0.0.1:3425` 可能是另一层代理的入口，`litellm/` 前缀也可能由它解析。保留这层代理时，在代理里检查上游配置，跳过下方直连设置。
+
+#### Codex CLI
+
+打开用户配置文件。
+
+- **macOS**：`~/.codex/config.toml`
+- **Linux**：`~/.codex/config.toml`
+- **Windows**：`%USERPROFILE%\.codex\config.toml`
+
+在文件末尾添加以下两段。如果已有同名配置段，直接更新其中的字段。
+
+```toml
+[model_providers.litellm]
+name = "LiteLLM"
+base_url = "http://127.0.0.1:4000/v1"
+env_key = "LITELLM_PROXY_KEY"
+wire_api = "responses"
+
+[profiles.local-gpt]
+model_provider = "litellm"
+model = "my-gpt"
+```
+
+在终端运行下面的命令，输入代理口令后按回车。以后直接运行 `codex` 仍使用默认配置。
+
+- **macOS**：
+  ```sh
+  printf 'LiteLLM master key: '
+  read -rs key
+  echo
+  LITELLM_PROXY_KEY="$key" codex --profile local-gpt
+  unset key
+  ```
+- **Linux**：
+  ```sh
+  printf 'LiteLLM master key: '
+  read -rs key
+  echo
+  LITELLM_PROXY_KEY="$key" codex --profile local-gpt
+  unset key
+  ```
+- **Windows**：
+  ```powershell
+  $secret = Read-Host 'LiteLLM master key' -AsSecureString
+  $env:LITELLM_PROXY_KEY = [System.Net.NetworkCredential]::new('', $secret).Password
+  codex --profile local-gpt
+  ```
+
+输入 `只回复 OK`，在 LiteLLM 日志中检查 `POST /v1/responses`。如果第 3.3 节对话成功，这里却报错，先确认 `my-gpt` 对应的路由支持 Responses API 和流式输出。第 3.3 节测试的是 Chat Completions。[Codex 自定义模型提供方配置](https://developers.openai.com/codex/config-advanced/)
+
+#### Claude Code
+
+打开用户配置文件。只想在一个项目中使用时，改用项目目录下的 `.claude/settings.local.json`。
+
+- **macOS**：`~/.claude/settings.json`
+- **Linux**：`~/.claude/settings.json`
+- **Windows**：`%USERPROFILE%\.claude\settings.json`
+
+文件不存在时可以新建。已有配置时，将下面两项合并到现有的 `env` 对象中。
+
+```json
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://127.0.0.1:4000",
+    "ANTHROPIC_MODEL": "my-claude"
+  }
+}
+```
+
+Claude Code 会自动拼接 `/v1/messages`，所以地址只写到端口号。保存后，在终端运行下面的命令，输入代理口令后按回车。
+
+- **macOS**：
+  ```sh
+  printf 'LiteLLM master key: '
+  read -rs key
+  echo
+  ANTHROPIC_AUTH_TOKEN="$key" claude
+  unset key
+  ```
+- **Linux**：
+  ```sh
+  printf 'LiteLLM master key: '
+  read -rs key
+  echo
+  ANTHROPIC_AUTH_TOKEN="$key" claude
+  unset key
+  ```
+- **Windows**：
+  ```powershell
+  $secret = Read-Host 'LiteLLM master key' -AsSecureString
+  $env:ANTHROPIC_AUTH_TOKEN = [System.Net.NetworkCredential]::new('', $secret).Password
+  claude
+  ```
+
+输入 `只回复 OK`，确认 LiteLLM 日志中出现 `POST /v1/messages` 并收到回复。如果提示凭据冲突，检查当前终端和 Claude Code 设置里是否还保留了上游的 `ANTHROPIC_API_KEY`。[Claude Code 网关配置](https://code.claude.com/docs/en/llm-gateway)
 
 ---
 
-## 4. 路线 B 配置（可选）：配置 SSH 免密登录与反向隧道
+## 4. 通过 SSH 为远端服务器代发请求（可选）
 
 ### 4.1 生成专用 SSH 密钥（在本机执行）
 
@@ -277,82 +403,43 @@ Host llm-bridge
     ExitOnForwardFailure yes
 ```
 
-macOS / Linux 保存后执行 `chmod 600 ~/.ssh/config`。运行 `ssh llm-bridge` 测试免密登录，首次连接核对主机指纹后输入 `exit` 退出，说明**路线 B 基础连通已跑通**。
+macOS / Linux 保存后执行 `chmod 600 ~/.ssh/config`。在本机运行 `ssh llm-bridge`，首次连接时核对主机指纹。登录成功后输入 `exit` 回到本机。
+
+### 4.4 建立反向隧道并测试
+
+保持本机 LiteLLM 运行，在本机另开终端执行以下命令。
+
+```sh
+ssh -NT -R 127.0.0.1:14000:127.0.0.1:4000 llm-bridge
+```
+
+- `-R 127.0.0.1:14000:127.0.0.1:4000`：把远端 `14000` 端口映射到本机 `4000` 端口。
+- `-N` 表示只转发不打开远端命令行，`-T` 不分配交互终端；**连上后窗口保持空白安静即代表正常**。
+- 如果常用该隧道，也可以在 `~/.ssh/config` 的 `Host llm-bridge` 下加一行 `RemoteForward 127.0.0.1:14000 127.0.0.1:4000`，以后只需执行更短的 `ssh -NT llm-bridge`（注意不要在配置文件和命令行同时重复写同一条转发规则）。
+
+另开终端 `ssh llm-bridge` 登录远端，在远端测试访问 `127.0.0.1:14000`：
+
+```sh
+printf 'Proxy master key: '; read -rs key; echo
+base=http://127.0.0.1:14000/v1
+curl -fsS -H "Authorization: Bearer $key" "$base/models"
+curl -fsS -H "Authorization: Bearer $key" -H 'Content-Type: application/json' \
+  -d '{"model":"my-gpt","messages":[{"role":"user","content":"Reply OK"}]}' \
+  "$base/chat/completions"
+unset key
+```
+
+远端收到回复后，在远端按第 3.4 节配置并启动 Agent。Codex 的 `base_url` 改为 `http://127.0.0.1:14000/v1`，Claude Code 的 `ANTHROPIC_BASE_URL` 改为 `http://127.0.0.1:14000`。只在可信的远端环境中使用代理主密钥。
+
+> 若使用场景正好相反（LiteLLM 跑在远端、调用程序跑在本机），只需把 `-R` 改为 `-L`：`ssh -NT -L 127.0.0.1:14000:127.0.0.1:4000 llm-bridge`，本机程序访问 `http://127.0.0.1:14000/v1`。
 
 ---
 
-## 5. 日常一键启动、开机自启与注意事项
+## 5. 自动启动与日常维护
 
-前面第 2–4 章都是一次性环境搭建。为了以后不用每次重复输入一长串环境变量和启动参数，下面先准备一个仅自己可读的 `.env` 密钥文件和一键启动脚本；如果希望彻底省心，还可以顺手配置开机自动在后台运行。
+### 5.1 登录后自动启动 LiteLLM（可选）
 
-### 5.1 准备本地 `.env` 文件与一键启动脚本（只需做一次）
-
-#### 第一步：把密钥存进 `.env`
-
-在 `litellm-proxy` 目录下新建 `.env` 文件，具体系统盘路径如下：
-- **Windows**：`C:\Users\<你的用户名>\litellm-proxy\.env`（PowerShell 可运行 `notepad.exe "$HOME\litellm-proxy\.env"`，另存为时文件类型选“所有文件”）
-- **macOS**：`/Users/<你的用户名>/litellm-proxy/.env`（终端运行 `nano ~/litellm-proxy/.env`）
-- **Linux**：`/home/<你的用户名>/litellm-proxy/.env`（终端运行 `nano ~/litellm-proxy/.env`）
-
-填入你的真实地址与密钥（**切勿提交到 Git 仓库或上传到公开网盘**）：
-
-```ini
-ANTHROPIC_API_BASE=你的Anthropic上游基础地址
-OPENAI_API_BASE=你的OpenAI上游基础地址
-ANTHROPIC_API_KEY=你的Anthropic上游APIKey
-OPENAI_API_KEY=你的OpenAI上游APIKey
-LITELLM_MASTER_KEY=你自定义的sk-开头代理口令
-```
-
-macOS / Linux 保存后顺手收紧文件权限，只允许当前用户读取：
-
-```sh
-chmod 600 ~/litellm-proxy/.env
-```
-
-#### 第二步：创建一键启动脚本
-
-- **macOS / Linux**：新建 `/Users/<你的用户名>/litellm-proxy/start-litellm.sh`（Linux 为 `/home/<你的用户名>/litellm-proxy/start-litellm.sh`）：
-  ```sh
-  #!/usr/bin/env bash
-  set -euo pipefail
-  dir="$(cd "$(dirname "$0")" && pwd)"
-  set -a
-  source "$dir/.env"
-  set +a
-  exec "$dir/.venv/bin/litellm" --config "$dir/config.yaml" --host 127.0.0.1 --port 4000
-  ```
-  赋予执行权限：
-  ```sh
-  chmod +x ~/litellm-proxy/start-litellm.sh
-  ```
-
-- **Windows（PowerShell）**：新建 `C:\Users\<你的用户名>\litellm-proxy\start-litellm.ps1`（执行 `notepad.exe "$HOME\litellm-proxy\start-litellm.ps1"`）：
-  ```powershell
-  $ErrorActionPreference = 'Stop'
-  $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
-  Get-Content "$dir\.env" | ForEach-Object {
-      if ($_ -match '^\s*([^#=\s]+)\s*=\s*(.*)\s*$') {
-          Set-Item -Path "Env:$($matches[1])" -Value $matches[2].Trim('"').Trim("'")
-      }
-  }
-  & "$dir\.venv\Scripts\litellm.exe" --config "$dir\config.yaml" --host 127.0.0.1 --port 4000
-  ```
-
-#### 以后日常手动启动只需一行命令
-
-- **macOS / Linux**：
-  ```sh
-  ~/litellm-proxy/start-litellm.sh
-  ```
-- **Windows（PowerShell）**：
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File "$HOME\litellm-proxy\start-litellm.ps1"
-  ```
-
-### 5.2 配置开机后台自启（可选，推荐）
-
-如果你每天都要用本地 LiteLLM，直接设为登录系统后自动在后台启动，平时完全不用再开终端窗口：
+先在启动窗口按 `Ctrl+C` 停止手动启动的代理，避免两个进程占用同一端口。
 
 #### macOS：使用 `LaunchAgent`
 
@@ -427,68 +514,45 @@ Restart=on-failure
 WantedBy=default.target
 ```
 
-### 5.3 按需开启 SSH 反向隧道与远端验收
-
-如果只在本地电脑使用 AI Agent，到这里就可以直接在 Agent 配置里填 `http://127.0.0.1:4000/v1` 开始使用；**需要让远端服务器借道本地时**，再新开一个终端执行一行隧道命令（Windows / macOS / Linux 完全一致）：
-
-```sh
-ssh -NT -R 127.0.0.1:14000:127.0.0.1:4000 llm-bridge
-```
-
-- `-R 127.0.0.1:14000:127.0.0.1:4000`：把远端 `14000` 端口映射到本机 `4000` 端口。
-- `-N` 表示只转发不打开远端命令行，`-T` 不分配交互终端；**连上后窗口保持空白安静即代表正常**。
-- 如果常用该隧道，也可以在 `~/.ssh/config` 的 `Host llm-bridge` 下加一行 `RemoteForward 127.0.0.1:14000 127.0.0.1:4000`，以后只需执行更短的 `ssh -NT llm-bridge`（注意不要在配置文件和命令行同时重复写同一条转发规则）。
-
-另开终端 `ssh llm-bridge` 登录远端，在远端测试访问 `127.0.0.1:14000`：
-
-```sh
-read -rsp 'Proxy master key: ' key; echo
-base=http://127.0.0.1:14000/v1
-curl -fsS -H "Authorization: Bearer $key" "$base/models"
-curl -fsS -H "Authorization: Bearer $key" -H 'Content-Type: application/json' \
-  -d '{"model":"my-gpt","messages":[{"role":"user","content":"Reply OK"}]}' \
-  "$base/chat/completions"
-unset key
-```
-
-验收通过后，在任意 AI Agent 的配置（如 `settings.json`）中填入：
-- **Base URL**：本机填 `http://127.0.0.1:4000/v1`；远端服务器填 `http://127.0.0.1:14000/v1`
-- **API Key**：你的 `LITELLM_MASTER_KEY`
-- **Model**：你在 `config.yaml` 中自定义的别名（如 `my-gpt` / `my-claude`）
-
-> 若使用场景正好相反（LiteLLM 跑在远端、调用程序跑在本机），只需把 `-R` 改为 `-L`：`ssh -NT -L 127.0.0.1:14000:127.0.0.1:4000 llm-bridge`，本机程序访问 `http://127.0.0.1:14000/v1`。
-
-### 5.4 日常运行注意事项
+### 5.2 日常维护
 
 1. **保护好 `.env` 文件**：`.env` 里存着明文上游 API Key，只放在本机用户目录下，切勿提交进 Git 仓库或同步到公开云盘。
-2. **改完 `config.yaml` 或 `.env` 必须重启服务**：前台脚本运行的按 `Ctrl+C` 后重跑一次脚本；配置了开机自启的按 5.2 节对应的重启命令重载即可。
+2. **改完 `config.yaml` 或 `.env` 必须重启服务**：前台脚本运行的按 `Ctrl+C` 后重跑一次脚本；配置了开机自启的按 5.1 节对应的重启命令重载即可。
 3. **电脑休眠或切网会断 SSH 隧道**：休眠醒来后如果远端连不上 `14000`，只需在隧道终端按 `Ctrl+C` 再重跑 `ssh -NT ...` 即可，LiteLLM 本身不受影响、不用重启。
 4. **坚持只绑定 `127.0.0.1`**：切勿把 `--host` 改成 `0.0.0.0`，避免局域网或公网其他机器访问你的本地代理端口。
-5. **远端 Docker 容器内注意网络隔离**：容器里的 `127.0.0.1` 指的是容器自己而不是宿主机，以上地址适用于直接跑在远端宿主机的程序。
+5. **远端 Docker 容器内注意网络隔离**：容器里的 `127.0.0.1` 指的是容器自己而不是宿主机，以上地址适用于直接跑在远端宿主机的程序。（如果你不知道docker是什么忽略掉这条就好）
 
 ---
 
-## 6. 故障排查：先分清“链路不通”还是“上游报错”
+## 6. 故障排查
 
-### 重要前提：收到 `400`、`429`、`500/502/503` 不代表你的路由转发失效！
+先在本机测试 `4000`，再在远端测试 `14000`。如果两边都能列出模型，但对话失败，查看本机 LiteLLM 日志和响应正文，确认错误来自代理还是上游。
 
-当你调用 `http://127.0.0.1:14000/v1`（或本机 `4000`）收到下面这些 HTTP 状态码和 JSON 报错时，**恰恰证明你的 SSH 反向隧道与本机 LiteLLM 路由转发已经完全通了**——请求已经顺利穿过远端 → SSH → 本机 LiteLLM 并送达了上游大模型服务商，只是上游拒绝了这次请求：
-
-- **`HTTP 429 Too Many Requests`**：上游接口触发了速率限制（请求频率/Token 速率超限）、并发超限，或当前账号余额/配额不足。属于上游限流或额度问题，**不是隧道断了，也不是 LiteLLM 转发失效**，无需重配 SSH 或 LiteLLM。
-- **`HTTP 400 Bad Request`**：上游拒绝了请求内容（例如客户端传了该模型不支持的参数、上下文超长、工具调用格式不兼容，或 `litellm_params.model` 写成了上游不存在的模型 ID）。属于请求参数或上游模型名问题，**路由本身是通的**。
-- **`HTTP 500 / 502 / 503 / 504`**：上游模型服务商或中转网关自身临时故障或超时，稍后重试或切换另一条模型路由即可。
-
-遇到上述状态码时，直接看本机 LiteLLM 的运行日志（前台窗口输出，或 macOS 自启日志 `/Users/<你的用户名>/litellm-proxy/litellm.err.log`）打印的上游原始错误详情来调整参数、模型 ID 或等待限流恢复即可，**不要误以为隧道坏了去重折腾 SSH**。
-
-### 真正属于本地配置或隧道问题的排查对照
-
-| 现象 | 属于哪条路线 | 优先检查步骤 |
+| 现象 | 检查位置 | 优先检查步骤 |
 | --- | --- | --- |
-| 本机 `127.0.0.1:4000` 连接被拒（`Connection refused`） | 路线 A（LiteLLM） | 看 LiteLLM 启动输出或日志首条报错；核对配置文件路径是否误存成 `config.yaml.txt`、YAML 缩进是否正确、`.env` 变量是否漏填。Windows 可用 `Test-NetConnection 127.0.0.1 -Port 4000` 检查监听。 |
-| 请求 `/models` 就返回 `401 Unauthorized` | 路线 A（代理鉴权） | 客户端填的 API Key 和 `.env` 中的 `LITELLM_MASTER_KEY` 不一致；先确保 `/models` 返回 `200`，再测对话。 |
-| 本机 `4000` 正常，但远端连 `127.0.0.1:14000` 被拒 | 路线 B（SSH 隧道） | 确认本机 `ssh -NT ...` 隧道窗口仍在运行；检查电脑是否刚休眠/断网，重跑一次隧道命令。 |
-| `ssh llm-bridge` 超时或提示 `Permission denied (publickey)` | 路线 B（SSH 连通） | 先测远端 SSH 端口可达性（Windows 用 `Test-NetConnection 远端IP -Port 22`），再用 `ssh -v llm-bridge` 核对用户名、本机私钥路径与远端 `authorized_keys` 路径及权限。 |
-| SSH 登录成功，但带 `-R` 时报错退出 | 路线 B（端口转发） | 检查远端 `14000` 端口是否已被占用，或检查远端 `sshd_config` 是否禁用了 TCP 转发；若端口冲突，把 `14000` 换成 `14001` 并同步修改客户端 Base URL。 |
+| 本机 `127.0.0.1:4000` 连接被拒（`Connection refused` | LiteLLM | 看 LiteLLM 启动输出或日志首条报错；核对配置文件路径是否误存成 `config.yaml.txt`、YAML 缩进是否正确、`.env` 变量是否漏填。Windows 可用 `Test-NetConnection 127.0.0.1 -Port 4000` 检查监听。 |
+| 请求 `/models` 就返回 `401 Unauthorized` | 代理鉴权 | 客户端填的 API Key 和 `.env` 中的 `LITELLM_MASTER_KEY` 不一致；先确保 `/models` 返回 `200`，再测对话。 |
+| 本机 `4000` 正常，但远端连 `127.0.0.1:14000` 被拒 | SSH 隧道 | 确认本机 `ssh -NT ...` 隧道窗口仍在运行；检查电脑是否刚休眠/断网，重跑一次隧道命令。 |
+| `ssh llm-bridge` 超时或提示 `Permission denied (publickey)` | SSH 连通 | 先测远端 SSH 端口可达性（Windows 用 `Test-NetConnection 远端IP -Port 22`），再用 `ssh -v llm-bridge` 核对用户名、本机私钥路径与远端 `authorized_keys` 路径及权限。 |
+| SSH 登录成功，但带 `-R` 时报错退出 | 端口转发 | 检查远端 `14000` 端口是否已被占用，或检查远端 `sshd_config` 是否禁用了 TCP 转发；若端口冲突，把 `14000` 换成 `14001` 并同步修改客户端 Base URL。 |
 | `/models` 返回 `200`，但对话返回 `401` / `403` | 上游密钥问题 | 本地代理鉴权已通过，但 `.env` 中填写的**上游 API Key** 有误、已过期或无对应模型权限，核对 `.env` 里的上游密钥与 `api_base` 并重启 LiteLLM。 |
+
+| 对话返回 `400` | 请求内容 | 核对模型 ID、上下文长度和工具调用参数。 |
+| 对话返回 `429` | 限流与配额 | 检查代理和上游的速率限制、并发数及剩余额度。 |
+| 对话返回 `5xx` | 服务状态 | 查看代理日志中的超时或连接错误，再检查上游服务状态。 |
+
+---
+
+## 7. LiteLLM 与 SSH 如何转发请求
+
+### 本机请求
+
+Agent 请求 `127.0.0.1:4000/v1`。LiteLLM 根据模型别名选择上游地址和 API Key。只要别名不变，更换上游模型时就只需修改本机配置并重启代理。
+
+### 远端请求
+
+`127.0.0.1` 指向运行程序的那台机器。远端 Agent 访问的是服务器自己的 `14000` 端口，SSH 再把请求转到本机的 `4000` 端口。
+
+![远端应用从 14000 经 SSH 隧道访问本地 4000 端口的 LiteLLM，再由代理请求上游](./workspace.png)
 
 [返回文章列表](../../)

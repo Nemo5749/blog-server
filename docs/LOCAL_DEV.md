@@ -105,6 +105,10 @@ uv run --locked --no-sync playwright install chromium
 
 ### 文章与音乐资源管理
 
+每篇新博客都要先写不编号的精简导言，概括主题、具体好处和典型适用场景。导言用三级标题，正文从第 1 章开始。参见[导言写法和 Markdown 示例](../.agents/skills/blog-content/SKILL.md#新博客导言)。
+
+新建或修改博客时，多系统命令必须启用 `osAware: true` 并使用站点现有的系统切换按钮。参见[多系统命令的 Markdown 示例和验收步骤](../.agents/skills/blog-content/SKILL.md#多系统命令切换)。
+
 ```sh
 ./scripts/blog post new <slug> --title "标题" --description "摘要"  # 创建 src/content/posts/<slug>/index.md（加 --with-images 可建配图目录）
 ./scripts/blog post check                                          # 校验 Frontmatter、图片、相对路径、锚点与 RSS 收录

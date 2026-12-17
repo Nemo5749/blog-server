@@ -1,7 +1,7 @@
 ---
 import PostTags from './PostTags.astro';
 import AuthorName from './AuthorName.astro';
-import { formatDate, type EnrichedPost } from '../lib/posts';
+import type { EnrichedPost } from '../lib/posts';
 
 interface Props {
     post: EnrichedPost;
@@ -17,8 +17,7 @@ const href = `/posts/${id}/`;
         <span class:list={['post-cat-badge', data.category === 'tool' ? 'is-tool' : 'is-concept']}>
             {data.category === 'tool' ? '工具实战' : '概念科普'}
         </span>
-        <time datetime={data.published.toISOString()}>{compact ? formatDate(data.published).replaceAll('-', '.') : formatDate(data.published)}</time>
-        <span>·</span><span>约 {readingMinutes} 分钟</span>
+        <span>约 {readingMinutes} 分钟</span>
         {!compact && <><span>·</span><AuthorName name={data.author} /></>}
     </div>
     <h2><a href={href}>{compact ? data.shortTitle || data.title : data.title}</a></h2>
