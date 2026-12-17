@@ -1,4 +1,5 @@
-/* Homepage-only vertical depth of field (景深模式).
+/* Homepage-only top-edge depth of field (景深模式): blurs/fades only when a card's
+   center enters the top 25% of the viewport; the remaining 75% stays completely sharp.
    Applied directly to leaf card elements so ancestor wrappers never create Backdrop Roots
    that would suppress backdrop-filter on glass panes. */
 html[data-depth="on"] body.lake-home:not([data-quiet]) :is(

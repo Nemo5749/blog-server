@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'blog-depth';
+const TOP_ZONE_RATIO = 0.25;
 const MAX_BLUR_PX = 1.2;
 const MAX_FADE = 0.25;
 const FULL_SELECTOR = '.lake-posts > li.post-row, .recent-project .project-card';
@@ -121,7 +122,7 @@ export function setupDepth() {
         const vh = window.innerHeight;
         if (vh <= 0) return;
 
-        const halfVh = vh * 0.5;
+        const topZone = vh * TOP_ZONE_RATIO;
         const isMobile = window.innerWidth <= 860;
 
         // Batch DOM geometry reads before style writes to avoid layout thrashing.
@@ -136,9 +137,9 @@ export function setupDepth() {
             }
 
             const centerY = rect.top + rect.height * 0.5;
-            const norm = Math.abs(centerY - halfVh) / halfVh;
-            // Central 50% (norm <= 0.5) stays completely sharp; edges (norm >= 1) reach max blur/fade smoothly.
-            const u = Math.max(0, Math.min(1, (norm - 0.5) / 0.5));
+            // Only the top 25% (centerY < topZone) blurs/fades along the smoothstep curve toward the top edge;
+            // the remaining 75% (including the bottom edge and cards entering from below) stays completely sharp.
+            const u = Math.max(0, Math.min(1, (topZone - centerY) / topZone));
             const smooth = u * u * (3 - 2 * u);
             const weight = isMobile || entry.subtle ? 0.5 : 1;
             const strength = smooth * weight;

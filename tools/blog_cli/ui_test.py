@@ -1029,7 +1029,8 @@ def _run_core_suite(
     finally:
         rm_ctx.close()
 
-    # 4. Homepage depth-of-field mode: toggle, persistence, scroll curve, clarity recovery,
+    # 4. Homepage depth-of-field mode: toggle, persistence, top-25%-only scroll curve,
+    #    bottom/middle clarity, reverse-scroll clearance, clarity recovery,
     #    mobile half-strength, reduced-motion default off, storage fault tolerance, ClientRouter round-trip.
     depth_details: dict[str, Any] = {}
     depth_ok = False
@@ -1058,17 +1059,22 @@ def _run_core_suite(
             f"按钮位置异常：{btn_gap}"
         )
 
-        # Helper to parse filter blur px and opacity
+        # Helper to parse filter blur px, opacity, inline depth vars, and center position
         read_card_js = """(sel) => {
             const el = document.querySelector(sel);
             if (!el) return null;
             const cs = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
             const m = cs.filter.match(/blur\\(([\\d.]+)px\\)/);
             return {
                 filter: cs.filter,
                 blur: m ? parseFloat(m[1]) : 0,
                 opacity: parseFloat(cs.opacity),
+                depthFilterVar: el.style.getPropertyValue('--depth-filter').trim(),
+                depthOpacityVar: el.style.getPropertyValue('--depth-opacity').trim(),
                 backdrop: cs.backdropFilter || cs.webkitBackdropFilter || '',
+                centerY: Math.round(r.top + r.height / 2),
+                vh: window.innerHeight,
             };
         }"""
 
@@ -1081,12 +1087,47 @@ def _run_core_suite(
         }""")
         d_page.wait_for_timeout(120)
         center_state = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
-        assert center_state["blur"] == 0 and center_state["opacity"] == 1, (
-            f"视口中央卡片未保持完全清晰：{center_state}"
-        )
+        assert (
+            center_state["blur"] == 0
+            and center_state["opacity"] == 1
+            and center_state["depthFilterVar"] == ""
+            and center_state["depthOpacityVar"] == ""
+        ), f"视口中央卡片未保持完全清晰：{center_state}"
         assert "blur(" in center_state["backdrop"], f"玻璃效果缺失：{center_state}"
 
-        # Scroll first article card so its center is near top edge -> blurred up to 1.2px and opacity >= 0.75
+        # Card center just below the 25% threshold -> still completely sharp
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.lake-posts > li.post-row');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - (window.innerHeight * 0.25 + 8);
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(140)
+        below_threshold_state = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert (
+            below_threshold_state["blur"] == 0
+            and below_threshold_state["opacity"] == 1
+            and below_threshold_state["depthFilterVar"] == ""
+            and below_threshold_state["depthOpacityVar"] == ""
+        ), f"25% 阈值下方卡片不应模糊或淡出：{below_threshold_state}"
+
+        # Scroll first article card midway into top 25% (12.5%) -> smooth intermediate blur/fade
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.lake-posts > li.post-row');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - window.innerHeight * 0.125;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(160)
+        top_mid_state = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert 0.45 <= top_mid_state["blur"] <= 0.75, (
+            f"顶部 12.5% 处模糊度偏离原曲线：{top_mid_state}"
+        )
+        assert 0.84 <= top_mid_state["opacity"] <= 0.91, (
+            f"顶部 12.5% 处透明度偏离原曲线：{top_mid_state}"
+        )
+
+        # Scroll first article card so its center is near top edge -> stronger blur up to 1.2px and opacity >= 0.75
         d_page.evaluate("""() => {
             const card = document.querySelector('.lake-posts > li.post-row');
             const r = card.getBoundingClientRect();
@@ -1095,9 +1136,58 @@ def _run_core_suite(
         }""")
         d_page.wait_for_timeout(160)
         edge_state = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
-        assert 0.5 <= edge_state["blur"] <= 1.21, f"视口边缘文章卡片模糊度异常：{edge_state}"
-        assert 0.74 <= edge_state["opacity"] < 0.92, f"视口边缘文章卡片不透明度异常：{edge_state}"
+        assert 0.5 <= edge_state["blur"] <= 1.21, f"视口顶部文章卡片模糊度异常：{edge_state}"
+        assert edge_state["blur"] > top_mid_state["blur"], (
+            f"顶部越靠上模糊度应递增：{top_mid_state} -> {edge_state}"
+        )
+        assert 0.74 <= edge_state["opacity"] < 0.92, f"视口顶部文章卡片不透明度异常：{edge_state}"
         assert "blur(" in edge_state["backdrop"], f"模糊态玻璃效果缺失：{edge_state}"
+
+        # Reverse scroll: scroll page back up so the blurred card returns to lower 75% -> blur/fade cleared
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.lake-posts > li.post-row');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - window.innerHeight * 0.45;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(160)
+        reverse_clear_state = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert (
+            reverse_clear_state["blur"] == 0
+            and reverse_clear_state["opacity"] == 1
+            and reverse_clear_state["depthFilterVar"] == ""
+            and reverse_clear_state["depthOpacityVar"] == ""
+        ), f"反向滚回中下部后未清除顶部景深：{reverse_clear_state}"
+
+        # Bottom edge & entering from below: project card stays completely sharp with zero depth fade
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.recent-project .project-card');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - (window.innerHeight + 12);
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(320)
+        proj_entering = d_page.evaluate(read_card_js, ".recent-project .project-card")
+        assert (
+            proj_entering["blur"] == 0
+            and proj_entering["depthFilterVar"] == ""
+            and proj_entering["depthOpacityVar"] == ""
+        ), f"从底边刚进入的卡片不应有景深模糊或降透明度：{proj_entering}"
+
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.recent-project .project-card');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - (window.innerHeight - 60);
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(320)
+        proj_bottom = d_page.evaluate(read_card_js, ".recent-project .project-card")
+        assert (
+            proj_bottom["blur"] == 0
+            and proj_bottom["opacity"] == 1
+            and proj_bottom["depthFilterVar"] == ""
+            and proj_bottom["depthOpacityVar"] == ""
+        ), f"视口底边项目卡片未保持完全清晰：{proj_bottom}"
 
         # Non-interference: masthead, search, player, os-widget, song-tail stay completely sharp
         untouched = d_page.evaluate("""() => {
@@ -1115,43 +1205,59 @@ def _run_core_suite(
                 f"非目标组件受景深影响：{item}"
             )
 
-        # Hover recovery on edge card (use mouse.move directly so Playwright does not scroll the card to center)
+        # Clarity recovery (hover, focus, text selection, pointerdown) on a card in the top 25%
         d_page.evaluate("""() => {
-            const card = document.querySelector('.recent-project .project-card');
+            const card = document.querySelector('.lake-posts > li.post-row');
             const r = card.getBoundingClientRect();
-            const targetY = window.scrollY + r.top + r.height / 2 - (window.innerHeight - 60);
+            const targetY = window.scrollY + r.top + r.height / 2 - 95;
             window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
         }""")
-        d_page.wait_for_timeout(260)
-        proj_edge = d_page.evaluate(read_card_js, ".recent-project .project-card")
-        assert 0.4 <= proj_edge["blur"] <= 1.21 and 0.74 <= proj_edge["opacity"] < 0.94, (
-            f"项目卡片边缘景深异常：{proj_edge}"
+        d_page.wait_for_timeout(200)
+        top_card_blur = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert 0.4 <= top_card_blur["blur"] <= 1.21 and 0.74 <= top_card_blur["opacity"] < 0.94, (
+            f"顶部景深区文章卡片模糊异常：{top_card_blur}"
         )
 
-        proj_box = d_page.evaluate("""() => {
-            const r = document.querySelector('.recent-project .project-card').getBoundingClientRect();
-            return { x: r.left + 80, y: Math.min(window.innerHeight - 10, r.top + 30) };
+        hover_pt = d_page.evaluate("""() => {
+            const r = document.querySelector('.lake-posts > li.post-row').getBoundingClientRect();
+            const h = document.querySelector('.masthead')?.getBoundingClientRect();
+            const minY = Math.max(r.top + 8, (h ? h.bottom : 64) + 8);
+            const y = Math.min(r.bottom - 8, Math.max(minY, (minY + r.bottom) / 2));
+            return { x: r.left + 80, y };
         }""")
-        d_page.mouse.move(proj_box["x"], proj_box["y"])
-        d_page.wait_for_timeout(240)
-        proj_hover = d_page.evaluate(read_card_js, ".recent-project .project-card")
-        assert proj_hover["blur"] == 0 and proj_hover["opacity"] == 1, (
-            f"悬停未恢复清晰：{proj_hover}"
+        wait_clear_js = """(sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return false;
+            const cs = getComputedStyle(el);
+            return cs.filter === 'none' && parseFloat(cs.opacity) === 1;
+        }"""
+
+        def wait_for_clarity(sel: str) -> None:
+            try:
+                d_page.wait_for_function(wait_clear_js, arg=sel, timeout=1000)
+            except Exception:  # noqa: BLE001
+                pass
+
+        d_page.mouse.move(hover_pt["x"], hover_pt["y"])
+        wait_for_clarity(".lake-posts > li.post-row")
+        card_hover = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert card_hover["blur"] == 0 and card_hover["opacity"] == 1, (
+            f"悬停未恢复清晰：{card_hover}"
         )
 
         # Move pointer away, then test keyboard focus recovery
         d_page.mouse.move(10, 10)
         d_page.wait_for_timeout(160)
-        proj_unhover = d_page.evaluate(read_card_js, ".recent-project .project-card")
-        assert proj_unhover["blur"] > 0.3, f"移开鼠标未恢复景深：{proj_unhover}"
+        card_unhover = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert card_unhover["blur"] > 0.3, f"移开鼠标未恢复景深：{card_unhover}"
 
         d_page.evaluate(
-            "() => document.querySelector('.recent-project .project-card h2 a')?.focus({ preventScroll: true })"
+            "() => document.querySelector('.lake-posts > li.post-row h2 a')?.focus({ preventScroll: true })"
         )
-        d_page.wait_for_timeout(240)
-        proj_focus = d_page.evaluate(read_card_js, ".recent-project .project-card")
-        assert proj_focus["blur"] == 0 and proj_focus["opacity"] == 1, (
-            f"键盘聚焦未恢复清晰：{proj_focus}"
+        wait_for_clarity(".lake-posts > li.post-row")
+        card_focus = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert card_focus["blur"] == 0 and card_focus["opacity"] == 1, (
+            f"键盘聚焦未恢复清晰：{card_focus}"
         )
 
         d_page.evaluate("() => document.activeElement?.blur()")
@@ -1159,35 +1265,35 @@ def _run_core_suite(
 
         # Text selection recovery
         d_page.evaluate("""() => {
-            const p = document.querySelector('.recent-project .project-card p');
+            const h = document.querySelector('.lake-posts > li.post-row h2');
             const range = document.createRange();
-            range.selectNodeContents(p);
+            range.selectNodeContents(h);
             const sel = window.getSelection();
             sel.removeAllRanges();
             sel.addRange(range);
         }""")
-        d_page.wait_for_timeout(240)
-        proj_sel = d_page.evaluate(read_card_js, ".recent-project .project-card")
-        assert proj_sel["blur"] == 0 and proj_sel["opacity"] == 1, f"选中文字未恢复清晰：{proj_sel}"
+        wait_for_clarity(".lake-posts > li.post-row")
+        card_sel = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert card_sel["blur"] == 0 and card_sel["opacity"] == 1, f"选中文字未恢复清晰：{card_sel}"
         d_page.evaluate("() => window.getSelection()?.removeAllRanges()")
         d_page.wait_for_timeout(160)
 
         # Active interaction (pointerdown) recovery
         d_page.evaluate("""() => {
-            const card = document.querySelector('.recent-project .project-card');
+            const card = document.querySelector('.lake-posts > li.post-row');
             card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
         }""")
-        d_page.wait_for_timeout(240)
-        proj_engaged = d_page.evaluate(read_card_js, ".recent-project .project-card")
-        assert proj_engaged["blur"] == 0 and proj_engaged["opacity"] == 1, (
-            f"主动交互未恢复清晰：{proj_engaged}"
+        wait_for_clarity(".lake-posts > li.post-row")
+        card_engaged = d_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+        assert card_engaged["blur"] == 0 and card_engaged["opacity"] == 1, (
+            f"主动交互未恢复清晰：{card_engaged}"
         )
         d_page.evaluate(
             "() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))"
         )
         d_page.wait_for_timeout(160)
 
-        # Secondary cards (intro / activity / tag-panel) at half strength (<= 0.6px, >= 0.875)
+        # Secondary cards (intro / activity / tag-panel) at half strength in top 25%, sharp at bottom
         d_page.evaluate("""() => {
             const card = document.querySelector('.intro');
             const r = card.getBoundingClientRect();
@@ -1197,7 +1303,7 @@ def _run_core_suite(
         d_page.wait_for_timeout(160)
         intro_edge = d_page.evaluate(read_card_js, ".intro")
         assert 0.2 <= intro_edge["blur"] <= 0.61 and 0.87 <= intro_edge["opacity"] < 0.97, (
-            f"个人介绍减弱一半异常：{intro_edge}"
+            f"个人介绍顶部减弱一半异常：{intro_edge}"
         )
 
         d_page.evaluate("""() => {
@@ -1206,13 +1312,23 @@ def _run_core_suite(
             const targetY = window.scrollY + r.top + r.height / 2 - (window.innerHeight - 20);
             window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
         }""")
-        d_page.wait_for_timeout(160)
-        tag_edge = d_page.evaluate(read_card_js, ".widgets .tag-panel")
-        assert tag_edge["blur"] <= 0.61 and tag_edge["opacity"] >= 0.87, (
-            f"侧栏标签减弱一半异常：{tag_edge}"
-        )
+        d_page.wait_for_timeout(240)
+        tag_bottom = d_page.evaluate(read_card_js, ".widgets .tag-panel")
+        assert (
+            tag_bottom["blur"] == 0
+            and tag_bottom["opacity"] == 1
+            and tag_bottom["depthFilterVar"] == ""
+            and tag_bottom["depthOpacityVar"] == ""
+        ), f"侧栏标签位于底边时不应模糊或淡出：{tag_bottom}"
 
-        # Toggle OFF & persistence across reload
+        # Toggle OFF & persistence across reload (ensure intro is blurred in top 25% before toggling off)
+        d_page.evaluate("""() => {
+            const card = document.querySelector('.intro');
+            const r = card.getBoundingClientRect();
+            const targetY = window.scrollY + r.top + r.height / 2 - 10;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        }""")
+        d_page.wait_for_timeout(140)
         toggle.click()
         d_page.wait_for_timeout(260)
         assert d_page.evaluate("() => document.documentElement.dataset.depth") == "off"
@@ -1278,7 +1394,7 @@ def _run_core_suite(
             wait_for_page_ready(d_page, deterministic=False)
             assert d_page.locator("#depth-toggle").count() == 0, f"{non_home} 不应出现景深按钮"
 
-        # Mobile half-strength & toggle
+        # Mobile half-strength at top edge, sharp at bottom edge & toggle
         dm_ctx = session.new_context(mobile, deterministic=False)
         try:
             dm_page = dm_ctx.new_page()
@@ -1294,8 +1410,22 @@ def _run_core_suite(
             dm_page.wait_for_timeout(160)
             mob_edge = dm_page.evaluate(read_card_js, ".lake-posts > li.post-row")
             assert 0.2 <= mob_edge["blur"] <= 0.61 and 0.87 <= mob_edge["opacity"] < 0.97, (
-                f"移动端景深未减弱一半：{mob_edge}"
+                f"移动端顶部景深未减弱一半：{mob_edge}"
             )
+            dm_page.evaluate("""() => {
+                const card = document.querySelector('.lake-posts > li.post-row');
+                const r = card.getBoundingClientRect();
+                const targetY = window.scrollY + r.top + r.height / 2 - (window.innerHeight - 40);
+                window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+            }""")
+            dm_page.wait_for_timeout(160)
+            mob_bottom = dm_page.evaluate(read_card_js, ".lake-posts > li.post-row")
+            assert (
+                mob_bottom["blur"] == 0
+                and mob_bottom["opacity"] == 1
+                and mob_bottom["depthFilterVar"] == ""
+                and mob_bottom["depthOpacityVar"] == ""
+            ), f"移动端底边卡片未保持完全清晰：{mob_bottom}"
             dm_page.locator("#depth-toggle").tap()
             dm_page.wait_for_timeout(150)
             assert dm_page.locator("#depth-toggle").get_attribute("aria-pressed") == "false"
@@ -1343,10 +1473,16 @@ def _run_core_suite(
 
         depth_details = {
             "center": center_state,
-            "edge": edge_state,
-            "project_edge": proj_edge,
-            "intro_edge": intro_edge,
-            "mobile_edge": mob_edge,
+            "below_threshold": below_threshold_state,
+            "top_mid": top_mid_state,
+            "top_edge": edge_state,
+            "reverse_clear": reverse_clear_state,
+            "project_entering": proj_entering,
+            "project_bottom": proj_bottom,
+            "intro_top": intro_edge,
+            "tag_bottom": tag_bottom,
+            "mobile_top": mob_edge,
+            "mobile_bottom": mob_bottom,
         }
         depth_ok = True
     except Exception as exc:  # noqa: BLE001
