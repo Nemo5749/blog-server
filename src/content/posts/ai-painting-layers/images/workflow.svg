@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="566" viewBox="0 0 620 566" role="img" aria-labelledby="title desc">
+  <title id="title">从选区到候选图层</title>
+  <desc id="desc">人在 Krita 定选区，Agent 可直接调用 Python，或通过 ComfyUI 编排任务。Python 把选区和蒙版送到 Vertex AI，取回的结果经 ImageMagick 校准后回到 Krita，由人决定取舍。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#57766c"/>
+    </marker>
+  </defs>
+  <rect width="620" height="566" rx="20" fill="#f6f3e9"/>
+  <g fill="none" stroke="#57766c" stroke-width="2.6" marker-end="url(#arrow)">
+    <path d="M160 112v40"/>
+    <path d="M460 112v40"/>
+    <path d="M295 197h30"/>
+    <path d="M460 240v48"/>
+    <path d="M325 342h-30"/>
+    <path d="M160 388v42"/>
+  </g>
+  <g stroke="#a4b9ac" stroke-width="1.5" fill="#e4ede4">
+    <rect x="25" y="24" width="270" height="88" rx="15"/>
+    <rect x="325" y="24" width="270" height="88" rx="15"/>
+    <rect x="25" y="154" width="270" height="86" rx="15" fill="#fffdf7"/>
+    <rect x="325" y="154" width="270" height="86" rx="15" fill="#fffdf7"/>
+    <rect x="325" y="290" width="270" height="98" rx="15" fill="#f9e1c8" stroke="#d4a473"/>
+    <rect x="25" y="290" width="270" height="98" rx="15" fill="#fffdf7"/>
+    <rect x="25" y="432" width="570" height="108" rx="15" fill="#254d46"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="24" text-anchor="middle" fill="#21473f">
+    <g font-size="26" font-weight="650">
+      <text x="160" y="60">我 · Krita</text>
+      <text x="460" y="60">AI Agent</text>
+      <text x="160" y="190">ComfyUI</text>
+      <text x="460" y="190">Python 接口</text>
+      <text x="460" y="331" fill="#763d1e">Vertex AI · 云端</text>
+      <text x="160" y="331">ImageMagick</text>
+      <text x="310" y="475" fill="#fff9e6">回到 Krita · 独立图层</text>
+    </g>
+    <text x="160" y="93">圈选区，画蒙版</text>
+    <text x="460" y="93">整理指令，提交任务</text>
+    <text x="160" y="222">串起重复的操作</text>
+    <text x="460" y="222">发送素材，取回结果</text>
+    <text x="460" y="366" fill="#763d1e">Nano Banana 3</text>
+    <text x="160" y="366">核对尺寸和差异</text>
+    <text x="310" y="512" fill="#e3f0e6">开关图层看效果，自己补笔或舍弃</text>
+  </g>
+</svg>
