@@ -1167,6 +1167,19 @@ body.post-page .copy-code-btn:hover {
     border-color: rgba(255, 210, 156, .48);
 }
 
+.related-reading { margin-top: 36px }
+.related-reading h2 { margin: 0 0 14px; font-size: 19px; color: var(--ink) }
+.related-cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) }
+body.post-page .related-link {
+    display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: center;
+    gap: 8px 12px; padding: 20px; color: var(--ink); text-decoration: none;
+}
+.related-link .continue-meta { grid-column: 1 / -1 }
+.related-link strong { font-size: 16px; line-height: 1.55 }
+.related-link svg { color: var(--pine) }
+body.post-page .related-link:is(:hover,:focus-visible) { color: var(--pine); border-color: var(--pine) }
+body.post-page .related-reading + .end-twin { margin-top: 20px }
+
 /* Symmetric End-of-Article Twin Cards (Mirrors Project Page #history 2-Col Footer) */
 body.post-page .end-twin {
     display: grid;

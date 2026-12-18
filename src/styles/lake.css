@@ -486,6 +486,21 @@ html[data-theme="dark"][data-lake-short]:has(.lake) {
 /* Homepage Two-Section Category Split & Global OS Preference Widget */
 .journal-streams { display: flex; flex-direction: column; gap: 34px; min-width: 0 }
 .journal-group { min-width: 0 }
+.journal-extra { display: grid; grid-template-rows: 1fr }
+.journal-extra[inert] { grid-template-rows: 0fr; visibility: hidden; opacity: 0 }
+.journal-extra .lake-posts { min-height: 0; overflow: clip; overflow-clip-margin: 0 }
+.journal-extra .post-row:first-child { margin-top: 16px }
+.journal-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin: 10px auto 0; min-height: 44px; padding: 0 20px;
+    border-radius: 24px; color: inherit; font: 500 14px system-ui;
+}
+.journal-toggle:is(:hover,:focus-visible) { background: var(--frost); color: var(--pine) }
+.journal-toggle[aria-expanded="true"] svg { transform: rotate(180deg) }
+@media (prefers-reduced-motion: no-preference) {
+    .was-toggled .journal-extra { transition: grid-template-rows .28s ease, opacity .2s, visibility .28s }
+    .journal-toggle svg { transition: transform .24s ease }
+}
 .post-cat-badge {
     display: inline-flex;
     align-items: center;

@@ -16,6 +16,7 @@ const posts = defineCollection({
         updated: z.coerce.date().optional(),
         author: z.string().min(1).default('小组维护者'),
         tags: z.array(z.string().min(1)).default([]),
+        related: z.array(z.string().min(1)).max(3).default([]),
         featured: z.boolean().default(false),
         category: z.enum(['tool', 'concept']).default('concept'),
         solves: z.string().min(1).optional(),

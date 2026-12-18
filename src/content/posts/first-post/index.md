@@ -8,6 +8,9 @@ tags:
   - LiteLLM
   - SSH
 featured: true
+related:
+  - local-ai-agent-api-guide
+  - how-harness-works
 category: tool
 solves: 多个 Agent 共用本机 LiteLLM，统一管理上游密钥、模型别名和 MCP。
 prerequisites:

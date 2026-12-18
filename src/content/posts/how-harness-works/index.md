@@ -8,6 +8,9 @@ tags:
   - 科普
   - Agent
 featured: false
+related:
+  - agent-session-handoff
+  - agent-session-handoff-toolkit
 category: concept
 ---
 

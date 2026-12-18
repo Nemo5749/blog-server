@@ -107,6 +107,8 @@ uv run --locked --no-sync playwright install chromium
 
 每篇新博客都要先写不编号的精简导言，概括主题、具体好处和典型适用场景。导言用三级标题，正文从第 1 章开始。参见[导言写法和 Markdown 示例](../.agents/skills/blog-content/SKILL.md#新博客导言)。
 
+每篇文章的「延伸阅读」用 Frontmatter 的 `related` 单独绑定 0～3 篇已有文章。参见[延伸阅读示例和校验规则](../.agents/skills/blog-content/SKILL.md#文章延伸阅读)。
+
 新建或修改博客时，多系统命令必须启用 `osAware: true` 并使用站点现有的系统切换按钮。参见[多系统命令的 Markdown 示例和验收步骤](../.agents/skills/blog-content/SKILL.md#多系统命令切换)。
 
 ```sh

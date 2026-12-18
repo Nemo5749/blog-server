@@ -12,11 +12,19 @@ import '../../styles/post.css';
 
 export async function getStaticPaths() {
     const posts = await getSortedPosts();
+    const byId = new Map(posts.map(post => [post.id, post]));
     return posts.map((post, index) => ({
         params: { slug: post.id },
         props: {
             post,
             postIndex: index,
+            related: post.data.related.map((slug, i, ids) => {
+                const target = byId.get(slug);
+                if (!target || slug === post.id || ids.indexOf(slug) !== i) {
+                    throw new Error(`${post.id}: related 中的 ${slug} 不存在、重复或指向自身`);
+                }
+                return target;
+            }),
             totalPosts: posts.length,
             newerPost: index > 0 ? posts[index - 1] : null,
             olderPost: index < posts.length - 1 ? posts[index + 1] : null,
@@ -26,6 +34,7 @@ export async function getStaticPaths() {
 
 interface Props {
     post: EnrichedPost;
+    related: EnrichedPost[];
     postIndex: number;
     totalPosts: number;
     newerPost: EnrichedPost | null;
@@ -62,7 +71,7 @@ function makeShortChapterLabel(raw: string, fallbackIdx: number): { num: string;
     return { num, numInt, shortText: short, fullText: body };
 }
 
-const { post, postIndex, totalPosts, newerPost, olderPost } = Astro.props;
+const { post, related, postIndex, totalPosts, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post.entry);
 const {
     title,
@@ -340,6 +349,21 @@ const deepNumsCsv = [...deepSet].join(',');
                     <button type="button" class="view-bridge-btn" data-switch-view="practical">← 回到实用与上手</button>
                 </div>
             </aside>
+        )}
+
+        {related.length > 0 && (
+            <nav class="related-reading" aria-label="延伸阅读">
+                <h2>延伸阅读</h2>
+                <div class="related-cards">
+                    {related.map(item => (
+                        <a class="pane-glass related-link" href={`/posts/${item.id}/`}>
+                            <span class="continue-meta">{item.data.category === 'tool' ? '工具实战' : '概念科普'} · 约 {item.readingMinutes} 分钟</span>
+                            <strong>{item.data.shortTitle || item.data.title}</strong>
+                            <Icon name="go" size={18} />
+                        </a>
+                    ))}
+                </div>
+            </nav>
         )}
 
         <section class="end-twin" aria-label="作者与继续阅读">

@@ -2,6 +2,10 @@ name: Deploy blog
 on:
   push:
     branches: [main]
+  schedule:
+    # 每天北京时间 04:00（UTC 20:00）自动重新拉取 GitHub 上一天的贡献情况并重新部署
+    - cron: '0 20 * * *'
+  workflow_dispatch:
 
 concurrency:
   group: blog-production
@@ -32,9 +36,12 @@ jobs:
             || { echo "Set repository variable BLOG_DOMAIN to a lowercase hostname (e.g. blog.duckdns.org)." >&2; exit 1; }
           repo=${GITHUB_REPOSITORY,,}
           printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          refresh_at=$(date -u +%Y%m%dT%H%M%SZ)
           docker buildx build --platform linux/amd64 --push \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --build-arg "SITE_URL=https://$DOMAIN" --tag "ghcr.io/$repo:main" \
+            --build-arg "SITE_URL=https://$DOMAIN" \
+            --build-arg "ACTIVITY_REFRESH_AT=$refresh_at" \
+            --tag "ghcr.io/$repo:main" \
             --metadata-file "$RUNNER_TEMP/image.json" .
           digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/image.json")
           echo "image=$repo@$digest" >> "$GITHUB_OUTPUT"
@@ -94,7 +101,7 @@ jobs:
 
   notify:
     needs: [build, deploy]
-    if: ${{ always() }}
+    if: ${{ always() && (github.event_name != 'schedule' || needs.build.result != 'success' || needs.deploy.result != 'success') }}
     runs-on: ubuntu-latest
     steps:
       - name: Notify Slack

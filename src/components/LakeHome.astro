@@ -39,18 +39,26 @@ const tags = getAllTags(posts);
     </Search>
     <div class="journal">
         <div class="journal-streams">
-            {toolPosts.length > 0 && (
-                <section id="tools" class="journal-group">
-                    <h2 class="lake-heading">工具实战<i></i><a href="/posts/">全部文章 <Icon name="go" /></a></h2>
-                    <ul class="lake-posts">{toolPosts.map(post => <PostRow {post} compact />)}</ul>
+            {[
+                { id: 'tools', title: '工具实战', items: toolPosts },
+                { id: 'concepts', title: '概念科普', items: conceptPosts },
+            ].filter(group => group.items.length).map(({ id, title, items }) => (
+                <section id={id} class="journal-group">
+                    <h2 class="lake-heading">{title}<i></i><a href="/posts/">全部文章 <Icon name="go" /></a></h2>
+                    <ul class="lake-posts">{items.slice(0, 2).map(post => <PostRow {post} compact />)}</ul>
+                    {items.length > 2 && (
+                        <>
+                            <div class="journal-extra" id={`${id}-extra`} inert>
+                                <ul class="lake-posts">{items.slice(2, 6).map(post => <PostRow {post} compact />)}</ul>
+                            </div>
+                            <button class="journal-toggle" type="button" aria-expanded="false" aria-controls={`${id}-extra`}>
+                                <span>加载更多</span><span class="sr-only">{title}</span>
+                                <Icon name="down" size={16} />
+                            </button>
+                        </>
+                    )}
                 </section>
-            )}
-            {conceptPosts.length > 0 && (
-                <section id="concepts" class="journal-group">
-                    <h2 class="lake-heading">概念科普<i></i><a href="/posts/">全部文章 <Icon name="go" /></a></h2>
-                    <ul class="lake-posts">{conceptPosts.map(post => <PostRow {post} compact />)}</ul>
-                </section>
-            )}
+            ))}
         </div>
         <aside class="widgets">
             <section class="pane os-widget" aria-label="本机操作系统偏好">
@@ -105,6 +113,34 @@ const tags = getAllTags(posts);
     import { setupQuiet } from '../lib/quiet';
     import { setupRipples } from '../lib/ripples';
     import { setupDepth } from '../lib/depth';
+
+    function setExpanded(button: HTMLButtonElement, open: boolean) {
+        const extra = button.previousElementSibling as HTMLElement;
+        extra.toggleAttribute('inert', !open);
+        button.setAttribute('aria-expanded', String(open));
+        button.querySelector('span')!.textContent = open ? '收起' : '加载更多';
+    }
+
+    // Restore layout before Astro restores the history entry's scroll position.
+    function restoreGroups(root: Document) {
+        for (const button of root.querySelectorAll<HTMLButtonElement>('.journal-toggle')) {
+            setExpanded(button, history.state?.journal?.includes(button.getAttribute('aria-controls')) ?? false);
+        }
+    }
+    restoreGroups(document);
+    document.addEventListener('astro:before-swap', event => {
+        if (event.navigationType === 'traverse') restoreGroups(event.newDocument);
+    });
+    document.addEventListener('click', event => {
+        const button = (event.target as Element).closest<HTMLButtonElement>('.journal-toggle');
+        if (!button) return;
+        button.parentElement!.classList.add('was-toggled');
+        setExpanded(button, button.getAttribute('aria-expanded') !== 'true');
+        const journal = Array.from(document.querySelectorAll('.journal-toggle[aria-expanded="true"]'),
+            el => el.getAttribute('aria-controls'));
+        history.replaceState({ ...history.state, journal }, '');
+    });
+
     document.addEventListener('astro:page-load', () => {
         const canvas = document.querySelector<HTMLCanvasElement>('.ripple-plane canvas');
         if (canvas) setupRipples(canvas);

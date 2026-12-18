@@ -394,6 +394,45 @@ def _run_core_suite(
                 }
             )
 
+        # A history traversal must restore the expanded lists before restoring scroll.
+        groups = page.locator(".journal-group:has(.journal-toggle)")
+        if groups.count():
+            name = "core:journal_navigation"
+            try:
+                for group in groups.all():
+                    assert group.locator(".post-row:visible").count() == 2
+                    group.locator(".journal-toggle").click()
+                    group.locator(".journal-extra a").first.wait_for(state="visible", timeout=2500)
+                    assert 3 <= group.locator(".post-row:visible").count() <= 6
+                page.wait_for_timeout(350)
+                link = groups.last.locator(".journal-extra h2 a").last
+                target = link.get_attribute("href")
+                link.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
+                page.evaluate("""() => document.addEventListener('astro:before-preparation', () => {
+                    window.homeDepartureY = scrollY;
+                }, {once: true})""")
+                link.click()
+                page.wait_for_url(f"**{target}", timeout=5000)
+                page.locator("article.post").wait_for(timeout=5000)
+                settled = "() => !document.documentElement.hasAttribute('data-transition')"
+                page.wait_for_function(settled, timeout=5000)
+                page.go_back()
+                page.wait_for_url(f"{base_url}/", timeout=5000)
+                link.wait_for(state="visible", timeout=3500)
+                page.wait_for_function(settled, timeout=5000)
+                delta = page.evaluate("Math.abs(window.homeDepartureY - scrollY)")
+                assert delta < 12, f"返回首页时位置偏移 {delta}px"
+                for group in groups.all():
+                    assert group.locator(".post-row:visible").count() > 2
+                    group.locator(".journal-toggle").click()
+                    group.locator(".journal-extra").wait_for(state="hidden", timeout=2500)
+                checks.append({"name": name, "status": "passed"})
+            except Exception as exc:
+                checks.append({"name": name, "status": "failed"})
+                errors.append({"check": name, "message": f"首页栏目展开、返回或收起失败：{exc}"})
+                page.goto(f"{base_url}/", wait_until="load", timeout=20000)
+            page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+
         # Theme toggle & persistence across navigation + reload
         has_toggle = page.locator("#theme-toggle").count() > 0
         if not has_toggle:
@@ -668,7 +707,7 @@ def _run_core_suite(
                 "lite llm": [litellm, "/tags/litellm/"],
                 "ＬｉｔｅＬＬＭ": [litellm, "/tags/litellm/"],
                 "故障排查": [litellm],
-                "免密登录": [litellm],
+                "为远端服务器代发请求": [litellm],
                 "官方订阅": [agent],
                 "Docker": ["/projects/blog-server/"],
                 "代理": [],
@@ -684,7 +723,7 @@ def _run_core_suite(
                 if got != hrefs:
                     mismatches[query] = got
             # A match in an h2 names that section and links to its anchor.
-            search_input.fill("免密登录")
+            search_input.fill("为远端服务器代发请求")
             section = page.evaluate(
                 """() => { const a = document.querySelector('.hero-search .search-results a:not([hidden])');
                     return { href: a?.getAttribute('href'), note: a?.querySelector('small')?.textContent } }"""
@@ -693,7 +732,7 @@ def _run_core_suite(
                 (section["href"] or "").startswith(litellm + "#")
                 and (section["note"] or "").startswith("命中小节 · ")
             ):
-                mismatches["免密登录 (section)"] = section
+                mismatches["为远端服务器代发请求 (section)"] = section
             # The first result is highlighted; arrows move it while focus stays in the field; Enter opens it.
             search_input.fill("SSH")
             first = page.evaluate(

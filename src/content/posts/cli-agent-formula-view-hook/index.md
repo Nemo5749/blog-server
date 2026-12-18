@@ -7,6 +7,9 @@ author: Nemo
 tags:
   - Orca
   - Agent 工具
+related:
+  - agent-session-handoff-toolkit
+  - how-harness-works
 category: tool
 solves: 解决 CLI 模式 AI Agent 在终端里无法渲染 LaTeX 数学公式的痛点——回答结束后自动提取公式渲染成 PNG 或完整 Markdown，并直接在 Orca 中打开阅读。
 prerequisites:

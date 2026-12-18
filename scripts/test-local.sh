@@ -2,10 +2,15 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-docker compose --project-directory "$PWD" -p team-blog-preview -f - up --build -d --wait <<'YAML'
+ACTIVITY_REFRESH_AT="${ACTIVITY_REFRESH_AT:-$(date -u +%Y%m%dT%H%M%SZ)}"
+
+docker compose --project-directory "$PWD" -p team-blog-preview -f - up --build -d --wait <<YAML
 services:
   blog:
-    build: .
+    build:
+      context: .
+      args:
+        ACTIVITY_REFRESH_AT: "${ACTIVITY_REFRESH_AT}"
     image: team-blog:local
     container_name: team-blog-local
     restart: unless-stopped
