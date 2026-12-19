@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getSortedSkills } from '../../lib/skills';
+import '../../styles/skills.css';
+
+const skills = await getSortedSkills();
+---
+<BaseLayout title="技能" description="Nemo 沉淀的可复用 Agent Skills 技能包与脚本工具。">
+    <a class="lake-back" href="/"><Icon name="back" /> 返回首页</a>
+    <div class="lake-title">
+        <h1>技能</h1>
+        <span>{skills.length} 个 Agent Skill</span>
+    </div>
+
+    <div class="skills-list">
+        {skills.map((skill) => (
+            <article class="pane skill-card" data-share={`skill:${skill.id}:card`}>
+                <div class="skill-card-copy">
+                    <div class="skill-meta-row">
+                        <span class="skill-meta-dot" aria-hidden="true"></span>
+                        <span>{skill.domain}</span>
+                        <span class="skill-meta-sep" aria-hidden="true"></span>
+                        <span class="skill-slug-chip">{skill.name}</span>
+                        <span class="skill-meta-sep" aria-hidden="true"></span>
+                        <span class="skill-meta-muted">SKILL.md + {skill.files.length} 个脚本</span>
+                    </div>
+
+                    <h2>
+                        <a href={`/skills/${skill.id}/`} data-share={`skill:${skill.id}:title`}>
+                            {skill.title}
+                        </a>
+                    </h2>
+                    <p>{skill.summary}</p>
+
+                    {skill.dependencies.length > 0 && (
+                        <ul class="skill-deps" aria-label="运行依赖">
+                            {skill.dependencies.map((dep) => <li>{dep}</li>)}
+                        </ul>
+                    )}
+
+                    <div class="skill-card-actions">
+                        <a class="skill-btn-primary" href={`/skills/${skill.id}/`}>
+                            查看详情 <Icon name="go" size={16} />
+                        </a>
+                        {skill.zipPath && (
+                            <a class="skill-btn-ghost" href={skill.zipPath} download>
+                                下载技能包 (.zip)
+                            </a>
+                        )}
+                    </div>
+                </div>
+
+                {skill.demoImage && (
+                    <a class="skill-thumb" href={`/skills/${skill.id}/`} aria-label={`查看 ${skill.title} 示例图`}>
+                        <img src={skill.demoImage} alt={`${skill.title} 效果示例`} loading="lazy" />
+                    </a>
+                )}
+            </article>
+        ))}
+    </div>
+</BaseLayout>

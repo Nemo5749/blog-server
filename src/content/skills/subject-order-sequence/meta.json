@@ -1,0 +1,11 @@
+{
+  "title": "主体订单序列观察图",
+  "domain": "数据分析",
+  "summary": "给定订单表、样本号与观察截止时间，按主体画出全部已放款订单的时间序列状态图，直观呈现样本前借款密度（24h / 3d / 7d 分界）、展期次数与样本前后逾期演变。",
+  "dependencies": ["Python 3.10+", "pandas", "numpy", "matplotlib", "pyarrow（读 parquet）"],
+  "triggers": ["画这几个样本的订单序列", "看样本前的借款密度", "样本前后逾期情况", "主体订单时间线"],
+  "demoImage": "/skills/subject-order-sequence-demo.png",
+  "demoCaption": "使用合成模拟订单数据生成的多样本观察图示例（非真实业务数据）",
+  "zipPath": "/skills/subject-order-sequence.zip",
+  "updated": "2026-12-18"
+}

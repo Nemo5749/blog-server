@@ -1,0 +1,257 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getSortedSkills, type EnrichedSkill } from '../../lib/skills';
+import '../../styles/skills.css';
+
+export async function getStaticPaths() {
+    const skills = await getSortedSkills();
+    return skills.map((skill) => ({
+        params: { slug: skill.id },
+        props: { skill },
+    }));
+}
+
+interface Props {
+    skill: EnrichedSkill;
+}
+
+const { skill } = Astro.props;
+const { Content } = await render(skill.entry);
+const zipFileName = skill.zipPath ? skill.zipPath.split('/').pop() : `${skill.id}.zip`;
+---
+<BaseLayout title={`${skill.title} · 技能`} description={skill.summary}>
+    <a class="lake-back" href="/skills/"><Icon name="back" /> 全部技能</a>
+
+    <header class="pane skill-detail-hero" data-share={`skill:${skill.id}:card`}>
+        <div class="skill-meta-row">
+            <span class="skill-meta-dot" aria-hidden="true"></span>
+            <span>{skill.domain}</span>
+            <span class="skill-meta-sep" aria-hidden="true"></span>
+            <span class="skill-slug-chip">{skill.name}</span>
+            {skill.updated && (
+                <>
+                    <span class="skill-meta-sep" aria-hidden="true"></span>
+                    <span class="skill-meta-muted">更新于 {skill.updated}</span>
+                </>
+            )}
+        </div>
+
+        <h1 data-share={`skill:${skill.id}:title`}>{skill.title}</h1>
+        <p class="skill-detail-lead">{skill.summary}</p>
+
+        {skill.triggers.length > 0 && (
+            <div class="skill-triggers">
+                <strong>适用指令：</strong>
+                {skill.triggers.map((t) => <span>「{t}」</span>)}
+            </div>
+        )}
+
+        <div class="skill-hero-foot">
+            {skill.dependencies.length > 0 && (
+                <ul class="skill-deps" aria-label="运行依赖">
+                    {skill.dependencies.map((dep) => <li>{dep}</li>)}
+                </ul>
+            )}
+
+            <div class="skill-card-actions">
+                {skill.zipPath && (
+                    <a class="skill-btn-primary" href={skill.zipPath} download>
+                        下载技能包 (.zip)
+                    </a>
+                )}
+                <button
+                    type="button"
+                    class="skill-btn-ghost"
+                    data-copy-target="skill-md-raw"
+                >
+                    <svg class="ico-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <svg class="ico-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span data-copy-label>复制 SKILL.md</span>
+                </button>
+            </div>
+        </div>
+        <textarea id="skill-md-raw" hidden readonly>{skill.rawSkillMd}</textarea>
+    </header>
+
+    <nav class="pane skill-sections" aria-label="技能章节导航">
+        {skill.demoImage && <a href="#demo">效果示例</a>}
+        <a href="#guide">技能说明</a>
+        {skill.files.length > 0 && <a href="#files">附带脚本</a>}
+        <a href="#install">安装方式</a>
+    </nav>
+
+    <div class="skill-sections-stack">
+        {skill.demoImage && (
+            <section id="demo" class="pane skill-section">
+                <div class="skill-section-head">
+                    <h2>效果示例</h2>
+                    <span class="skill-section-sub">点击图片可放大查看细节</span>
+                </div>
+                <div class="skill-demo-frame">
+                    <button type="button" class="skill-demo-trigger" data-open-dialog="skill-demo-zoom" aria-label="放大查看示例图">
+                        <img src={skill.demoImage} alt={`${skill.title} 效果示例`} />
+                    </button>
+                </div>
+                {skill.demoCaption && (
+                    <div class="skill-demo-caption">
+                        <span>{skill.demoCaption}</span>
+                    </div>
+                )}
+
+                <dialog id="skill-demo-zoom" class="pane skill-zoom-dialog" aria-label="示例图大图预览">
+                    <div class="skill-zoom-head">
+                        <strong>{skill.title} · 效果示例</strong>
+                        <button type="button" class="skill-zoom-close" data-close-dialog aria-label="关闭预览">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    <img src={skill.demoImage} alt={`${skill.title} 大图预览`} />
+                </dialog>
+            </section>
+        )}
+
+        <section id="guide" class="pane skill-section">
+            <div class="skill-section-head">
+                <h2>技能说明</h2>
+                <span class="skill-section-sub">SKILL.md 完整规范</span>
+            </div>
+            <div class="skill-prose">
+                <Content />
+            </div>
+        </section>
+
+        {skill.files.length > 0 && (
+            <section id="files" class="pane skill-section">
+                <div class="skill-section-head">
+                    <h2>附带脚本</h2>
+                    <span class="skill-section-sub">共 {skill.files.length} 个脚本文件</span>
+                </div>
+                <div class="skill-files-list">
+                    {skill.files.map((file, idx) => (
+                        <details class="skill-file-details">
+                            <summary class="skill-file-summary">
+                                <span class="skill-file-path">{file.path}</span>
+                                <span class="skill-file-meta">
+                                    <span>{file.language}</span>
+                                    <span>·</span>
+                                    <span>{file.lines} 行</span>
+                                    <span>展开 ▾</span>
+                                </span>
+                            </summary>
+                            <div class="skill-file-body">
+                                <div class="skill-file-bar">
+                                    <span>相对路径：{skill.id}/{file.path}</span>
+                                    <button
+                                        type="button"
+                                        class="skill-btn-ghost"
+                                        style="min-height:30px;padding:0 12px;font-size:12px;"
+                                        data-copy-target={`skill-file-${idx}`}
+                                    >
+                                        <span data-copy-label>复制源码</span>
+                                    </button>
+                                </div>
+                                <pre class="skill-code-pre skill-file-code"><code id={`skill-file-${idx}`}>{file.content}</code></pre>
+                            </div>
+                        </details>
+                    ))}
+                </div>
+            </section>
+        )}
+
+        <section id="install" class="pane skill-section">
+            <div class="skill-section-head">
+                <h2>安装到本机 Agent</h2>
+                <span class="skill-section-sub">兼容 Claude Code / Codex / Cursor / Antigravity</span>
+            </div>
+            <div class="skill-install-steps">
+                <div class="skill-install-card">
+                    <h3>1. 解压放到技能目录</h3>
+                    <p>下载 <code>{zipFileName}</code> 并解压到通用技能目录（或项目的 <code>.agents/skills/</code> 目录）：</p>
+                    <pre class="skill-code-pre"><code>mkdir -p ~/.agents/skills
+unzip {zipFileName} -d ~/.agents/skills/</code></pre>
+                </div>
+                <div class="skill-install-card">
+                    <h3>2. 在对话里直接调用</h3>
+                    <p>首次运行如本机未安装依赖，建议用 <code>uv</code> 按需临时拉起运行环境，无需污染全局 Python：</p>
+                    <pre class="skill-code-pre"><code>uv run --with pandas --with numpy --with matplotlib \
+  python ~/.agents/skills/{skill.id}/scripts/{skill.files[0]?.name || 'run.py'} --help</code></pre>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script is:inline>
+        (() => {
+            function initSkillPage() {
+                window.__skillPageAbort?.abort();
+                const ac = new AbortController();
+                window.__skillPageAbort = ac;
+                const { signal } = ac;
+
+                if (!document.body.classList.contains('skills-page')) return;
+
+                async function copyReliable(text) {
+                    if (navigator.clipboard?.writeText) {
+                        try { await navigator.clipboard.writeText(text); return true; } catch {}
+                    }
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.setAttribute('readonly', '');
+                        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+                        document.body.append(ta);
+                        ta.select();
+                        const ok = document.execCommand('copy');
+                        ta.remove();
+                        return ok;
+                    } catch {
+                        return false;
+                    }
+                }
+
+                for (const btn of document.querySelectorAll('[data-copy-target]')) {
+                    let timer = 0;
+                    const labelEl = btn.querySelector('[data-copy-label]');
+                    const defaultLabel = labelEl?.textContent || '复制';
+                    btn.addEventListener('click', async () => {
+                        const id = btn.getAttribute('data-copy-target');
+                        const target = id ? document.getElementById(id) : null;
+                        const text = target ? ('value' in target ? target.value : target.textContent) : '';
+                        if (!text) return;
+                        const ok = await copyReliable(text);
+                        clearTimeout(timer);
+                        if (ok) {
+                            btn.classList.add('is-copied');
+                            if (labelEl) labelEl.textContent = '已复制';
+                            timer = window.setTimeout(() => {
+                                btn.classList.remove('is-copied');
+                                if (labelEl) labelEl.textContent = defaultLabel;
+                            }, 1600);
+                        }
+                    }, { signal });
+                    signal.addEventListener('abort', () => clearTimeout(timer));
+                }
+
+                for (const btn of document.querySelectorAll('[data-open-dialog]')) {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-open-dialog');
+                        const dlg = id ? document.getElementById(id) : null;
+                        if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+                    }, { signal });
+                }
+                for (const dlg of document.querySelectorAll('dialog.skill-zoom-dialog')) {
+                    dlg.querySelector('[data-close-dialog]')?.addEventListener('click', () => dlg.close(), { signal });
+                    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }, { signal });
+                }
+            }
+
+            if (!window.__skillPageBound) {
+                window.__skillPageBound = true;
+                document.addEventListener('astro:page-load', initSkillPage);
+            }
+            initSkillPage();
+        })();
+    </script>
+</BaseLayout>

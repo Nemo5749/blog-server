@@ -311,9 +311,12 @@ html[data-theme="dark"][data-lake-short]:has(.lake) {
     box-shadow: 0 12px 32px rgba(14, 24, 24, .18), inset 0 1px 1px var(--glass-highlight);
     text-decoration: none;
 }
-.lake .post-tags a {
-    background: var(--wash); color: var(--pine); border-color: var(--rule);
+.lake .post-tags a,
+.lake .skill-row-chips span {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--wash); color: var(--pine); border: 1px solid var(--rule);
     border-radius: 9px; padding: 0 10px; min-height: 28px;
+    font-size: 12px; font-weight: 500;
 }
 .lake .post-tags a:is(:hover,[aria-current]) { color: var(--paper); background: var(--pine) }
 .widgets { margin-top: 56px; position: sticky; top: 82px; align-self: start }
@@ -450,7 +453,7 @@ html[data-theme="dark"][data-lake-short]:has(.lake) {
     .intro .portrait { width: 46px }
     .intro > span { font-size: 12px }
     .contact { gap: 14px; font-size: 13px }
-    .lake .post-tags a { padding: 0 6px; font-size: 12px }
+    .lake .post-tags a, .lake .skill-row-chips span { padding: 0 6px; font-size: 12px }
     .tag-tiles a { padding: 9px }
     .tag-tiles strong { font-size: 14px }
 }
@@ -525,6 +528,16 @@ html[data-theme="dark"][data-lake-short]:has(.lake) {
 [data-theme=dark] .post-cat-badge.is-concept {
     background: rgba(240, 188, 125, .14);
     border-color: rgba(240, 188, 125, .28);
+}
+.post-cat-badge.is-skill {
+    background: rgba(40, 92, 114, .11);
+    border: 1px solid rgba(40, 92, 114, .24);
+    color: #26546a;
+}
+[data-theme=dark] .post-cat-badge.is-skill {
+    background: rgba(164, 212, 232, .14);
+    border-color: rgba(164, 212, 232, .28);
+    color: #b4e0f2;
 }
 .os-widget { padding: 16px 20px }
 .os-widget-head {

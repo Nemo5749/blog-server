@@ -14,7 +14,7 @@
     html[data-theme-fading] :is(body, .pane, .pane-reader, .pane-glass, .pane-pill, .post-header, .post-brief, .brief-prompt-preview-btn, .brief-prompt-copy-btn, .view-switch, .view-bridge, .reading-column, .chapter-card, .continue-card, .rail-popover, .os-tabs, .os-path-card, .os-widget, .sem-card, .toc, .author-card,
         .masthead, .masthead-inner, .search-masthead, .find label, .search-results, .floating-player, .player-shell,
         .radio, .deck, .lake-dialog, .post-nav-card, .reader-tool-btn, .post-tags a, .lake .post-tags a,
-        #navigation a, .project-card, .project-button, .sections, .flowchart, .tag-tiles a, .post-row,
+        #navigation a, .project-card, .project-button, .skill-card, .skill-detail-hero, .skill-section, .skill-sections, .sections, .flowchart, .tag-tiles a, .post-row,
         .article-body :is(pre, code, table, th, td, blockquote, a), .toc a, .lake-heading, .lake-back, .lake-title,
         .lake-foot, .site-footer, button, kbd) {
         transition-property: color, background-color, border-color, box-shadow, fill, stroke, text-decoration-color !important;

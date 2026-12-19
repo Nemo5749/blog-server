@@ -32,7 +32,8 @@ const isHome = path === '/' || path === '/lake/';
 const archive = path.startsWith('/tags/') || path === '/posts/';
 const isPost = path.startsWith('/posts/') && path !== '/posts/';
 const projects = path.startsWith('/projects/') && !hills;
-const lake = isHome || archive || projects;
+const skills = path.startsWith('/skills/');
+const lake = isHome || archive || projects || skills;
 // Same key = same continuous backdrop (D); different keys = scene change (C). The lake pages share
 // one lake-wide picture, even where a project card shows the hills thumbnail. Pages whose backdrop
 // is unknown get no key and keep plain navigation.
@@ -40,6 +41,7 @@ const scene = sceneProp ?? (lake ? 'lake-wide' : hills ? 'hills' : undefined);
 const navItems = [
     ['/', '首页', isHome],
     ['/tags/', '文章', archive || path.startsWith('/posts/')],
+    ['/skills/', '技能', skills],
     ['/projects/', '项目', projects || hills],
 ] as const;
 // Every page but the hills template keeps search in the masthead instead of a site title.
@@ -121,7 +123,7 @@ const posts = searchBar ? await getSortedPosts() : [];
             });
         </script>
     </head>
-    <body id="top" class:list={{ hills, lake, 'lake-home': isHome, archive, projects, 'project-page': path === '/projects/blog-server/', 'post-page': isPost }}>
+    <body id="top" class:list={{ hills, lake, 'lake-home': isHome, archive, projects, 'project-page': path === '/projects/blog-server/', 'skills-page': skills, 'post-page': isPost }}>
         <header class:list={['masthead', { 'search-masthead': searchBar }]}>
             <div class="wrap masthead-inner">
                 {searchBar

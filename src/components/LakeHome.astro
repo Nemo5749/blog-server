@@ -5,15 +5,18 @@ import Search from './Search.astro';
 import '../styles/quiet.css';
 import '../styles/depth.css';
 import PostRow from './PostRow.astro';
+import SkillRow from './SkillRow.astro';
 import PostTags from './PostTags.astro';
 import AvatarSlot from './AvatarSlot.astro';
 import Activity from './Activity.astro';
 import ProjectCard from './ProjectCard.astro';
 import { getAllTags, getSortedPosts } from '../lib/posts';
+import { getSortedSkills } from '../lib/skills';
 import { siteProfile, github, repository } from '../lib/site';
 const posts = await getSortedPosts();
 const toolPosts = posts.filter((p) => p.data.category === 'tool');
 const conceptPosts = posts.filter((p) => p.data.category !== 'tool');
+const skills = await getSortedSkills();
 const tags = getAllTags(posts);
 ---
 <BaseLayout title="湖畔" description={siteProfile.tagline}>
@@ -59,6 +62,23 @@ const tags = getAllTags(posts);
                     )}
                 </section>
             ))}
+            {skills.length > 0 && (
+                <section id="skills" class="journal-group">
+                    <h2 class="lake-heading">技能<i></i><a href="/skills/">全部技能 <Icon name="go" /></a></h2>
+                    <ul class="lake-posts">{skills.slice(0, 2).map(skill => <SkillRow {skill} compact />)}</ul>
+                    {skills.length > 2 && (
+                        <>
+                            <div class="journal-extra" id="skills-extra" inert>
+                                <ul class="lake-posts">{skills.slice(2, 6).map(skill => <SkillRow {skill} compact />)}</ul>
+                            </div>
+                            <button class="journal-toggle" type="button" aria-expanded="false" aria-controls="skills-extra">
+                                <span>加载更多</span><span class="sr-only">技能</span>
+                                <Icon name="down" size={16} />
+                            </button>
+                        </>
+                    )}
+                </section>
+            )}
         </div>
         <aside class="widgets">
             <section class="pane os-widget" aria-label="本机操作系统偏好">

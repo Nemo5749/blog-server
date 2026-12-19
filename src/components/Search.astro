@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { getAllTags, getSearchSections, type EnrichedPost } from '../lib/posts';
+import { getSortedSkills } from '../lib/skills';
 import { projectPath, stack } from '../lib/site';
 
 interface Props {
@@ -11,9 +12,10 @@ interface Props {
     class?: string;
 }
 const { posts, projects = false, name = 'search', class: className } = Astro.props;
-const placeholder = projects ? '搜索文章、项目、标签…' : '搜索文章、标签…';
+const placeholder = projects ? '搜索文章、技能、项目、标签…' : '搜索文章、技能、标签…';
 const terms = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' ');
 const results = `${name}-results`;
+const skills = await getSortedSkills();
 const items = [
     ...await Promise.all(posts.map(async ({ id, data, entry }) => {
         const sections = await getSearchSections(entry);
@@ -23,6 +25,11 @@ const items = [
             terms: terms(data.title, data.shortTitle, ...data.tags, ...sections.map(s => s.title)),
         } as const;
     })),
+    ...skills.map(skill => ({
+        href: `/skills/${skill.id}/`, icon: 'code', kind: '技能', title: `${skill.title} (${skill.name})`,
+        note: skill.summary, sections: undefined,
+        terms: terms('skill 技能', skill.name, skill.title, skill.domain, skill.description, ...skill.triggers, ...skill.dependencies),
+    } as const)),
     ...projects ? [{
         href: projectPath, icon: 'cube', kind: '项目', title: 'Blog Server', note: stack.join(' · '), sections: undefined,
         terms: terms('Blog Server', '静态博客 山间模板 自动部署', ...stack),

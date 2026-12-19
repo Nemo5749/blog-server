@@ -1,0 +1,23 @@
+---
+import type { EnrichedSkill } from '../lib/skills';
+
+interface Props {
+    skill: EnrichedSkill;
+    compact?: boolean;
+}
+
+const { skill, compact = false } = Astro.props;
+const href = `/skills/${skill.id}/`;
+---
+<li class:list={['post-row', 'skill-row', { pane: compact }]} data-share={`skill:${skill.id}:card`}>
+    <div class="post-date">
+        <span class="post-cat-badge is-skill">{skill.domain}</span>
+        <span>SKILL.md{skill.files.length > 0 ? ` · ${skill.files.length} 个脚本` : ''}</span>
+    </div>
+    <h2><a href={href} data-share={`skill:${skill.id}:title`}>{skill.title}</a></h2>
+    {skill.dependencies.length > 0 && (
+        <div class="post-tags skill-row-chips" aria-label="运行依赖">
+            {skill.dependencies.slice(0, 5).map(dep => <span>{dep}</span>)}
+        </div>
+    )}
+</li>
