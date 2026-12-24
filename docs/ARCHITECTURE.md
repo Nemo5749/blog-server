@@ -75,3 +75,7 @@ flowchart LR
 - **内容相对路径**：所有 Markdown 文章内的配图（如 `./workspace.png`）与站内链接均采用相对路径，禁止硬编码域名。
 - **构建时注入 `SITE_URL`**：`astro.config.mjs` 通过 `process.env.SITE_URL` 生成 `/rss.xml` 中的绝对链接；本地预览默认为 `http://localhost:8080`，生产由 GitHub Actions 传入 `https://${vars.BLOG_DOMAIN}`。
 - **运行时注入 `BLOG_DOMAIN`**：`Caddyfile` 读取 `{$BLOG_DOMAIN::80}`，本地默认监听 `:80` HTTP，生产按域名自动签发并续期 HTTPS 证书，且已在注释中预留旧域名 301 永久重定向模板。
+- **HSTS（仅 HTTPS）**：`Caddyfile` 用 `@https protocol https` 限定，仅 HTTPS 响应（含 `handle_errors` 返回的 404 页）携带 `Strict-Transport-Security: max-age=86400`；不含 `includeSubDomains` 与 `preload`。本地预览未设置 `BLOG_DOMAIN`，只有 HTTP，不会下发该头；HTTP→HTTPS 308/301 重定向走明文连接，同样不带 HSTS。
+  - **观察期**：上线后先用 `max-age=86400`（一天），用浏览器与 `./scripts/blog server verify` 确认同域跳转、证书与 RSS 域名仍正常。
+  - **延长**：观察无异常后，可将 `max-age` 提高到例如 `31536000`（一年），仍建议暂不启用 `includeSubDomains`/`preload`，除非所有子域均已具备长期、可靠的 HTTPS（仅有 DNS 指向并不够）。
+  - **回退**：若需放宽已被浏览器缓存的动态策略，可临时改为 `Strict-Transport-Security: max-age=0` 并部署；仅对实际收到该条有效 HTTPS 响应的客户端生效（本次未启用 preload）。待旧缓存过期后再移除该头或恢复目标时长。

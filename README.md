@@ -48,6 +48,10 @@ uv run --locked pre-commit run --all-files
 
 推送到博客仓库的 `main` 会触发 `.github/workflows/deploy.yml`。先按 `.env.example` 的注释在 GitHub 设置 Variables 和 Secrets。SSH 主机密钥须通过可信渠道核对。构建和拉取 GHCR 镜像分别使用 Actions 自带的短期 token，仓库需要对该包有对应权限。
 
+### 公网域名监控
+
+`.github/workflows/domain-monitor.yml` 独立于部署：每 30 分钟错峰运行（支持手动触发），通过 `BLOG_MONITOR=1` 调用 `scripts/verify-domain.sh`，检查双路 DoH、证书剩余不少于 14 天、HTTP 重定向与首页/RSS。须配置变量 `BLOG_DOMAIN` 与密钥 `GCP_SSH_HOST`（期望公网 IPv4）。同一运行内先做一轮检查，失败则等待 65 秒后再做第二轮；仅当两轮都失败时向 `SLACK_WEBHOOK_URL` 发送至多一条脱敏告警（含 Actions 运行链接），成功不发。
+
 在 Debian/Ubuntu amd64 实例上以 `sudo ./scripts/init-gcp.sh 部署用户名` 初始化 2 GiB Swap 和 Docker，重新登录使组权限生效。部署用户需要可通过 SSH 登录，并有 Docker 管理权限。流水线将运行配置写入该用户的 `~/team-blog/current`，每次按镜像摘要更新同一个 Compose 项目。Slack 播报构建和部署结果；发布成功时附上相对上次上线新增的文章链接，首次发布以空站点为基准。
 
 运行同步的机器须安装 rclone；用执行同步的账号运行 `rclone config` 授权 Drive，再导出模板中的四个路径变量。下面两条命令预览变更，正式复制时移除 `--dry-run`。备份源目录由运维人员准备，目标端独有文件会保留。

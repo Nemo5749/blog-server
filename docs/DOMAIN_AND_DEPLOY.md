@@ -11,7 +11,7 @@
    ```sh
    dig +short schnappi-one-mile.duckdns.org A
    ```
-   > 提示：如果本机开启了代理/TUN 虚拟网卡（返回 `198.18.x.x` / `198.20.x.x` 假 IP），可直接运行 `./scripts/verify-domain.sh <你的域名> <GCP公网IP>`，脚本会自动通过 DoH 核对真实公网 A 记录。
+   > 提示：若本机 DNS 被代理或 TUN 干扰（常见为 RFC 2544 的 `198.18.x.x` / `198.19.x.x`，或本地结果与公网不一致），请带上 GCP 公网 IP 运行 `./scripts/verify-domain.sh <你的域名> <GCP公网IP>`。脚本会用 Google 与 Cloudflare 的 DoH 交叉核对完整 A 记录集合，并在本地与公网不一致时告警；`198.20.x.x` 等非 RFC 2544 地址不会单凭网段判为假 IP。
 
 ## 2. 放行 GCP 防火墙（80 / 443 端口）
 
@@ -65,11 +65,13 @@ docker compose version
 ./scripts/verify-domain.sh schnappi-one-mile.duckdns.org 34.4.219.233
 ```
 
+日常验收（默认）与监控 worker 严格模式（`BLOG_MONITOR=1`）共用同一命令行：`./scripts/verify-domain.sh <域名> <GCP公网IP>`。默认模式在至少一个 DoH 可用时即可继续（仅一个可用时会 `[WARN]`，两个都失败则退出）；`BLOG_MONITOR=1` 时必须提供合法公网 IPv4，且 Google、Cloudflare DoH 均成功、两边 A 集合完全一致且**恰好**为该 IP，证书剩余有效期须 ≥ 14 天，否则非零退出。
+
 脚本会依次校验 6 项指标，全部 `[PASS]` 且退出码为 `0` 表示公网验收通过：
-1. DNS A 记录指向预期 GCP 公网 IP
-2. TCP `80` 与 `443` 端口公网可达
+1. DNS A 记录（DoH 共识或严格双 DoH）包含预期 GCP 公网 IP
+2. TCP `80` 与 `443` 端口在已验证 IP 上可达（不连接意外地址）
 3. `http://<域名>/` 自动返回 `301` / `308` 跳转至 `https://<域名>/`
-4. `443` 端口已呈现有效 TLS 证书（Let's Encrypt 签发）
+4. `443` 端口 TLS 证书可读（严格模式额外检查 ≥ 14 天有效期）
 5. `https://<域名>/` 返回 `HTTP 200`
 6. `https://<域名>/rss.xml` 返回 `HTTP 200` 且条目链接与当前 HTTPS 域名一致
 

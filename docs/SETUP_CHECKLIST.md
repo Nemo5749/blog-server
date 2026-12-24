@@ -17,7 +17,7 @@
 
 | 名称 | 必填 | 说明 |
 | --- | --- | --- |
-| `GCP_SSH_HOST` | 是 | GCP 实例公网 IPv4 地址（如 `34.4.219.233`） |
+| `GCP_SSH_HOST` | 是 | GCP 实例当前公网 IPv4（与 DuckDNS A 记录、`verify-domain` 期望地址一致） |
 | `GCP_SSH_USER` | 是 | 专用非 root 部署账号（推荐使用 `deploy`，已加入 `docker` 组） |
 | `GCP_SSH_KEY` | 是 | 专供 GitHub Actions 使用的 SSH 私钥全文（勿复用个人电脑私钥） |
 | `GCP_SSH_KNOWN_HOSTS` | 是 | 已核验的服务器公钥指纹行（格式 `<ip> ssh-ed25519 AAAA...`，非 22 端口写 `[<ip>]:<port>`） |
@@ -55,9 +55,57 @@ gh secret set GCP_SSH_KNOWN_HOSTS --repo <owner>/<repo> < "$tmp/known_hosts"
    ```sh
    gh secret set SLACK_WEBHOOK_URL --repo <owner>/<repo> --body 'https://hooks.slack.com/services/...'
    ```
-5. **密钥轮换**：若 Webhook 链接不慎暴露，进入该 App 的 **Incoming Webhooks** 页面删除旧 Webhook、重新添加一个新的，再重新执行上面的 `gh secret set` 覆盖即可。
+5. **密钥轮换**：若 Webhook 暴露，须在 Slack **先删除**旧 Incoming Webhook，新建后再 `gh secret set`（仅改 GitHub Secret 不会使旧 URL 失效）。
 
-## 3. Google Drive 离线同步（`rclone` 授权清单）
+## 3. GCP 静态公网 IP、DuckDNS 与事故响应
+
+DuckDNS 用运维 **GitHub 账号** OAuth 登录即可；**不要**把 DuckDNS token 写入仓库或 Actions Secret（本仓库不配名含 `DUCKDNS` 的 secret）。
+
+### 3.1 预留 IP 只读核对
+
+在博客 VM **同一 GCP 项目**、用具 `compute.readonly` 的凭据只读执行。本机若配置了多个 `gcloud` 账号，用 `--account` **仅作用于当次命令**（示例中的 `"$GCLOUD_ACCOUNT"` 先 `export` 为目标用户，勿把账号写进仓库）：
+
+```sh
+gcloud compute addresses list --filter='address="<公网 IPv4>"' \
+  --format='table(name,region,address,status,addressType)' --account "$GCLOUD_ACCOUNT"
+
+gcloud compute instances list --filter='networkInterfaces.accessConfigs.natIP="<公网 IPv4>"' \
+  --format='table(name,zone,status)' --account "$GCLOUD_ACCOUNT"
+```
+
+`<公网 IPv4>` 与 `GCP_SSH_HOST` / 验收脚本登记值一致，勿写入仓库 Markdown。
+
+- **API 报错**（如 `insufficient authentication scopes`、403）：视为**查询失败**，停止解读，先换凭据或权限；不算「无绑定」。
+- **成功但两表均无行**：表示在该项目下未找到该 IP 的地址资源或 VM 绑定，需人工核对项目是否与实例一致。
+- **地址表有行**：多为区域静态保留；记下 `region`。
+- **仅实例表有行、地址表无行**：多为临时 IP；可在**原 VM 区域**对当前外网 IP 做「升级为静态」（数字不变）——**无需**改 DuckDNS、`GCP_SSH_HOST` 或 `KNOWN_HOSTS`。
+- **公网 IPv4 数字发生变化**（换机、重绑、释放后新申请）：须按 §3.2 同步 DNS 与 `GCP_SSH_HOST`；`GCP_SSH_KNOWN_HOSTS` 仅更新 IP（或 `[ip]:port`）前缀。**仅当**服务器 SSH **主机公钥**变更时才重采 `ssh_host_ed25519_key.pub` 并改 `KNOWN_HOSTS`，与轮换 Actions 部署密钥无关。
+
+公网验收：`./scripts/verify-domain.sh <BLOG_DOMAIN> <期望 IPv4>`。
+
+### 3.2 仅当公网地址**改变**时的同步顺序
+
+1. GCP：完成保留/绑定，确认 VM 外网已是目标 IPv4。
+2. DuckDNS：**update ip** 为同一数字。
+3. GitHub：`GCP_SSH_HOST` 改为新 IPv4；若仍用原主机密钥，只改 `GCP_SSH_KNOWN_HOSTS` 行首 IP（非 22 端口用 `[ip]:port` 格式）。主机重装导致公钥变更时，再按 §1 重采指纹更新 `KNOWN_HOSTS`。
+4. 用 Actions **workflow_dispatch** 或下一次正常 `main` 部署验证 SSH；勿为触发展示而推空提交。
+5. `verify-domain` 全部 `[PASS]`。
+
+**回退**：仅当目标 IPv4 **仍在 GCP 上保留且仍绑定博客 VM** 时，才可把 DuckDNS / Secrets 改回该地址；**已释放或已指向别处的旧 IP 不得作为回退目标**。应用层回滚靠 `deploy-gcp.sh` 上一 `release`，不修复 DNS。
+
+### 3.3 MFA 与凭据
+
+- `gh api user --jq 'if .two_factor_authentication == true then true elif .two_factor_authentication == false then false else "unknown" end'` — `unknown` 时到 GitHub 网页确认 MFA，**不得**把 `null` 当 `false`。
+- 更新 GitHub Secret **不会自动**使 Slack Webhook、旧部署私钥或 DuckDNS API token 在签发端失效；须在各签发端**显式撤销**后再写入新 Secret。轮换前须保留可用的独立管理渠道（如已授权的运维 SSH / 控制台），避免把自己锁在门外。
+
+| 暴露项 | 须到签发端撤销 | 再更新 Secret |
+| --- | --- | --- |
+| `SLACK_WEBHOOK_URL` | Slack 删旧 Incoming Webhook | `gh secret set SLACK_WEBHOOK_URL` |
+| `GCP_SSH_KEY` | 在服务器 `~deploy/.ssh/authorized_keys` 中**删除与泄漏公钥匹配的那一行**（勿删整份文件、勿清空他人条目）；与 `KNOWN_HOSTS` 无关 | 新密钥对 + `GCP_SSH_KEY` |
+| 服务器 SSH **主机**密钥变更 | 重采 `ssh_host_ed25519_key.pub` | `GCP_SSH_KNOWN_HOSTS` |
+| DuckDNS token 泄漏 | DuckDNS 控制台**重置 token**（登出≠令牌失效）；核对 A 记录 | （通常无 GitHub Secret） |
+
+## 4. Google Drive 离线同步（`rclone` 授权清单）
 
 Google Drive 仅用于离线草稿/素材同步与异地备份，严禁在网页前端实时调用。
 

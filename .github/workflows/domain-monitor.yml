@@ -1,0 +1,48 @@
+name: Domain monitor
+on:
+  schedule:
+    # 每 30 分钟错峰（:17 / :47 UTC），避免整点与其它定时任务叠峰
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify public domain
+        id: verify
+        env:
+          BLOG_DOMAIN: ${{ vars.BLOG_DOMAIN }}
+          EXPECTED_IP: ${{ secrets.GCP_SSH_HOST }}
+        run: |
+          set -uo pipefail
+          run_verify() {
+            [[ -n "$BLOG_DOMAIN" ]] || { echo "Set repository variable BLOG_DOMAIN." >&2; return 1; }
+            [[ -n "$EXPECTED_IP" ]] || { echo "Set repository secret GCP_SSH_HOST." >&2; return 1; }
+            BLOG_MONITOR=1 ./scripts/verify-domain.sh "$BLOG_DOMAIN" "$EXPECTED_IP"
+          }
+          if run_verify; then
+            exit 0
+          fi
+          sleep "${DOMAIN_MONITOR_RETRY_SLEEP_SEC:-65}"
+          run_verify
+      - name: Notify Slack on domain failure
+        if: failure() && steps.verify.outcome == 'failure'
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          [[ -n "$WEBHOOK" ]] || { echo "Set repository secret SLACK_WEBHOOK_URL." >&2; exit 1; }
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          payload=$(jq -n --arg url "$run_url" \
+            '{text: ("公网域名监控连续两次检查失败，请查看运行日志 " + $url)}')
+          curl --silent --show-error --fail --max-time 20 \
+            -H 'Content-Type: application/json' --data-binary "$payload" "$WEBHOOK" >/dev/null
