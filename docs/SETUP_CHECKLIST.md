@@ -91,7 +91,7 @@ gcloud compute instances list --filter='networkInterfaces.accessConfigs.natIP="<
 4. 用 Actions **workflow_dispatch** 或下一次正常 `main` 部署验证 SSH；勿为触发展示而推空提交。
 5. `verify-domain` 全部 `[PASS]`。
 
-**回退**：仅当目标 IPv4 **仍在 GCP 上保留且仍绑定博客 VM** 时，才可把 DuckDNS / Secrets 改回该地址；**已释放或已指向别处的旧 IP 不得作为回退目标**。应用层回滚靠 `deploy-gcp.sh` 上一 `release`，不修复 DNS。
+**回退**：仅当目标 IPv4 **仍在 GCP 上保留且仍绑定博客 VM** 时，才可把 DuckDNS / Secrets 改回该地址；**已释放或已指向别处的旧 IP 不得作为回退目标**。应用层回滚靠 `deploy-gcp.sh` 在上一 `release` 目录执行 `docker compose -p team-blog up -d --wait` 并沿用该目录 `.env`；仅当上一 release 为**旧单容器**形态时脚本才会先 `rm` 当前 `gateway` 以释放宿主 `80`/`443`，网关代际之间**勿**手工强删 `gateway`。**勿删除** `team-blog_caddy_data` / `team-blog_caddy_config` 卷。回滚不修复 DNS。
 
 ### 3.3 MFA 与凭据
 

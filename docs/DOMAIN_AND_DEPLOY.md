@@ -77,32 +77,38 @@ docker compose version
 
 ### 服务器运行态核查
 
-登录 GCP 实例检查容器内存（目标常驻 `< 50 MiB`）与证书持久卷：
+登录 GCP 实例检查双容器与证书持久卷。`docker ps` 的 **PORTS** 列里，宿主 `0.0.0.0:80`/`443` 映射应只出现在 `team-blog-gateway-1`；`blog` 无宿主端口映射，其镜像 `EXPOSE` 仅会显示为 `80/tcp` 等元数据，不代表对外发布：
 
 ```sh
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
-docker stats --no-stream team-blog-blog-1
+docker stats --no-stream team-blog-blog-1 team-blog-gateway-1
 docker volume ls --filter name=team-blog
+docker logs --tail 50 team-blog-gateway-1
 ```
+
+当前 release 的网关配置路径见 `~/team-blog/current/.env` 中的 `GATEWAY_CONFIG`（按 `Gateway.Caddyfile` SHA 固定在 `~/team-blog/gateway-config/` 下）。
 
 ### 常见排错
 
-- **Caddy 日志出现 `Timeout during connect (likely firewall problem)`**：检查第 2 节 GCP 实例网络标签是否包含 `http-server` 与 `https-server`，保存后执行 `docker restart team-blog-blog-1` 立即重试签发。
+- **Caddy 日志出现 `Timeout during connect (likely firewall problem)`**（`docker logs team-blog-gateway-1`）：检查第 2 节 GCP 实例网络标签是否包含 `http-server` 与 `https-server`，保存后执行 `docker restart team-blog-gateway-1` 重试签发。
+- **自旧单容器架构升级**：`deploy-gcp.sh` 会先 `up` 无宿主端口的新 `blog`，Compose 会替换仍占用 `80`/`443` 的旧 `blog` 并释放宿主端口，再启动 `gateway`，**无需手工提前停站**。证书卷名不变时可沿用 `team-blog_caddy_*` 卷；失败回滚勿 `docker volume rm`。若要从网关形态**回退**到旧单容器 release，须先停止并移除当前 `gateway` 以释放 `80`/`443`，再在该上一 release 目录执行 `docker compose -p team-blog up -d --wait`（固定项目名 `team-blog`，勿因目录名生成新项目）。网关 release 之间失败回滚由脚本直接在上一 release 目录执行同一条 `up` 命令，**不强制** `rm` 当前 `gateway`；手工恢复亦然。
 - **SSH 连接被拒或 Host Key 不匹配**：确认 GitHub Secret `GCP_SSH_KNOWN_HOSTS` 与服务器 `/etc/ssh/ssh_host_ed25519_key.pub` 一致。
 
 ---
 
 ## 5. 未来迁移至正式 `.com` 域名的平滑切换清单
 
-因为文章内所有图片和站内链接均采用相对路径，且 `SITE_URL` / `BLOG_DOMAIN` 全部参数化，迁移正式域名无需修改任何 Markdown 文章，按以下顺序操作即可零停机切换：
+因为文章内所有图片和站内链接均采用相对路径，且 `SITE_URL` / `BLOG_DOMAIN` 全部参数化，迁移正式域名无需修改任何 Markdown 文章。按以下顺序操作；切换时长取决于 DNS 与证书签发，本文档不对停机时间作承诺。
 
 1. **配置新域名 DNS**：在域名注册商（如 Cloudflare / Porkbun / Namecheap）为新域名（如 `blog.example.com`）添加 `A` 记录，指向同一台 GCP 实例公网 IP，等待生效（用 `dig +short blog.example.com A` 确认）。
    - **保留旧 DuckDNS 域名的 A 记录不要立即删除**，以便旧链接自动 301 跳转。
-2. **启用 `Caddyfile` 中的 301 永久重定向**：打开仓库根目录 `Caddyfile`，取消注释并填入旧域名：
+2. **启用 `Gateway.Caddyfile` 中的 301 永久重定向**：取消注释旧域名块，并保留与线上一致的 HSTS，例如：
    ```caddyfile
-   {$BLOG_DOMAIN::80} {
-       root * /srv
-       file_server
+   {$BLOG_DOMAIN} {
+       @https protocol https
+       header @https Strict-Transport-Security "max-age=86400"
+
+       reverse_proxy blog:80
    }
 
    schnappi-one-mile.duckdns.org {
@@ -113,17 +119,21 @@ docker volume ls --filter name=team-blog
    ```sh
    gh variable set BLOG_DOMAIN --repo Nemo5749/blog-server --body 'blog.example.com'
    ```
-4. **提交并推送 `Caddyfile` 到 `main`**：
+4. **提交并推送 `Gateway.Caddyfile` 到 `main`**：
    ```sh
-   git add Caddyfile
+   git add Gateway.Caddyfile
    git commit -m "chore: migrate blog domain and redirect old duckdns host"
    git push origin main
    ```
-   GitHub Actions 会自动用新 `SITE_URL=https://blog.example.com` 重新编译 RSS 和镜像，部署到 GCP 后 Caddy 自动为新域名签发 HTTPS 证书并保留旧域名证书完成 301 跳转。
+   GitHub Actions 会用新 `SITE_URL=https://blog.example.com` 重新编译 RSS 和 `blog` 镜像；`gateway` 为新域名签发 HTTPS 并保留旧域名证书以完成 301 跳转。
 5. **双域名验收**：
    ```sh
    ./scripts/verify-domain.sh blog.example.com 34.4.219.233
    curl -sSI https://schnappi-one-mile.duckdns.org/posts/first-post/ | head -n 5
    ```
    确认新域名所有检查 `[PASS]`，且旧域名文章地址返回 `HTTP/2 301` 并携带原路径跳转至 `https://blog.example.com/posts/first-post/`。
-6. **后续清理（可选）**：观察数周、确认外部引用与 RSS 订阅者已切至新域名后，再移除 `Caddyfile` 中的旧域名重定向块与 DuckDNS 记录。
+6. **后续清理（可选）**：观察数周、确认外部引用与 RSS 订阅者已切至新域名后，再移除 `Gateway.Caddyfile` 中的旧域名重定向块与 DuckDNS 记录。
+
+### 未来游戏站（预留接入步骤）
+
+游戏放在**独立 Git 仓库**与独立 Compose 项目中运行。接入时在博客 `docker-compose.yml` 为 `gateway` **同时**保留默认网络 `team-blog_default`（继续反代 `blog`）并加入 `external: true` 的游戏网络（示例 `game_default`）；在 `Gateway.Caddyfile` 取消注释 `game.example.com { reverse_proxy game:80 }` 类块。游戏域名、DNS 与容器由游戏仓库自行管理；本仓库文档与注释仅作接入模板，不代为开通生产资源。

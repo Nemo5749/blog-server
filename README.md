@@ -18,7 +18,7 @@ GitHub 动态在静态构建时读取公开贡献日历。无法获取完整数�
 
 查看日志用 `docker logs team-blog-local`，停止预览用 `docker stop team-blog-local`。
 
-生产 Compose 使用 `BLOG_IMAGE` 指定 GHCR 中的 `owner/repository:tag`（也可使用摘要），`BLOG_DOMAIN` 填写公网主机名。构建镜像时传入 `--build-arg SITE_URL=https://你的域名`，让 RSS 地址与 Caddy 提供服务的域名一致。
+生产 Compose 项目名为 `team-blog`：`blog` 仅在内网 `blog:80` 提供静态 HTTP 源站，不映射宿主端口；`gateway` 使用官方 `caddy:alpine` 独占发布 `80`/`443`，挂载根目录 `Gateway.Caddyfile`（Compose 通过 `${GATEWAY_CONFIG:-./Gateway.Caddyfile}` 只读映射）。`BLOG_IMAGE` 指定 GHCR 中的 `owner/repository@sha256:…`，`BLOG_DOMAIN` 为公网主机名。构建镜像时传入 `--build-arg SITE_URL=https://你的域名`，让 RSS 与网关对外域名一致。
 
 新增文章时创建 `src/content/posts/<slug>/index.md`（slug 使用小写英文、数字和连字符），填写 `title`、`description`、`published`，配图放在同一目录。可选字段 `shortTitle` 用于卡片和搜索结果，正文与 RSS 仍使用 `title`。首页与 RSS 按发布日期倒序排列。
 
@@ -41,7 +41,7 @@ uv run --locked pre-commit run --all-files
 - GitHub 保存源码、正式文章与工程文档。Markdown 图片与站内链接使用相对路径，文章插图随文章纳入版本控制。
 - 本地展示验证使用 Docker，约定访问地址为 `http://localhost:8080`。
 - 生产构建由 GitHub Actions 执行。流水线将 Astro 静态文件打包为 linux/amd64 镜像，推送到 GHCR，再通过 SSH 触发 GCP 拉取和更新。
-- GCP 实例为 1 GB 内存、30 GB 磁盘，计划配置 2 GB Swap。线上仅运行 Caddy，证书保存在 Docker 卷中。容器内存上限为 256 MB，常驻内存目标为 50 MB 以内，部署后实测。
+- GCP 实例为 1 GB 内存、30 GB 磁盘，计划配置 2 GB Swap。线上运行 `blog` 源站与 `gateway` 入口两个容器；TLS 与 ACME 状态保存在项目卷 `team-blog_caddy_data` / `team-blog_caddy_config` 中，由 `gateway` 复用。`blog` 与 `gateway` 容器内存上限各 128 MB（Compose 合计 256 MB）。
 - Google Drive 保存草稿、原始媒体与异地备份，使用 rclone 离线同步。Slack 接收部署结果和新文章通知。
 
 ## 云端构建与运维
@@ -52,7 +52,7 @@ uv run --locked pre-commit run --all-files
 
 `.github/workflows/domain-monitor.yml` 独立于部署：每 30 分钟错峰运行（支持手动触发），通过 `BLOG_MONITOR=1` 调用 `scripts/verify-domain.sh`，检查双路 DoH、证书剩余不少于 14 天、HTTP 重定向与首页/RSS。须配置变量 `BLOG_DOMAIN` 与密钥 `GCP_SSH_HOST`（期望公网 IPv4）。同一运行内先做一轮检查，失败则等待 65 秒后再做第二轮；仅当两轮都失败时向 `SLACK_WEBHOOK_URL` 发送至多一条脱敏告警（含 Actions 运行链接），成功不发。
 
-在 Debian/Ubuntu amd64 实例上以 `sudo ./scripts/init-gcp.sh 部署用户名` 初始化 2 GiB Swap 和 Docker，重新登录使组权限生效。部署用户需要可通过 SSH 登录，并有 Docker 管理权限。流水线将运行配置写入该用户的 `~/team-blog/current`，每次按镜像摘要更新同一个 Compose 项目。Slack 播报构建和部署结果；发布成功时附上相对上次上线新增的文章链接，首次发布以空站点为基准。
+在 Debian/Ubuntu amd64 实例上以 `sudo ./scripts/init-gcp.sh 部署用户名` 初始化 2 GiB Swap 和 Docker，重新登录使组权限生效。部署用户需要可通过 SSH 登录，并有 Docker 管理权限。流水线经 SSH 将 `docker-compose.yml`、`Gateway.Caddyfile` 与 `scripts/deploy-gcp.sh` 写入每次独立的 `~/team-blog/release-<run>-<attempt>/`；`deploy-gcp.sh` 按 `Gateway.Caddyfile` 内容 SHA 复制到 `~/team-blog/gateway-config/<sha>/` 并在该 release 的 `.env` 持久化 `GATEWAY_CONFIG`。成功后将 `current` 指到新 release；失败回滚到上一 release 及其 `.env`，**勿删除** `caddy_*` 卷。若需回退到旧版单容器 Compose，须先停止并移除占用 `80`/`443` 的 `gateway` 再恢复旧 release。Slack 播报构建和部署结果；发布成功时附上相对上次上线新增的文章链接，首次发布以空站点为基准。
 
 运行同步的机器须安装 rclone；用执行同步的账号运行 `rclone config` 授权 Drive，再导出模板中的四个路径变量。下面两条命令预览变更，正式复制时移除 `--dry-run`。备份源目录由运维人员准备，目标端独有文件会保留。
 

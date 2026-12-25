@@ -1,8 +1,5 @@
-# 本地默认监听 HTTP；生产由 Compose 注入域名，Caddy 自动管理 HTTPS。
-{$BLOG_DOMAIN::80} {
-	@https protocol https
-	header @https Strict-Transport-Security "max-age=86400"
-
+# 本地预览与生产源站均只提供 HTTP；公网 HTTPS 由独立 gateway 服务终止。
+:80 {
 	root * /srv
 	file_server
 	handle_errors {
@@ -11,9 +8,3 @@
 		file_server
 	}
 }
-
-# 迁移时将 BLOG_DOMAIN 改为新域名，并将下方旧域名替换为实际值。
-# 保留旧域名的 DNS 解析和证书，让原有文章链接携带路径和查询参数跳转。
-# old-name.duckdns.org {
-# 	redir https://{$BLOG_DOMAIN}{uri} 301
-# }

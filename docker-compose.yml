@@ -3,6 +3,18 @@ services:
     image: "ghcr.io/${BLOG_IMAGE:?Set BLOG_IMAGE to owner/repository:tag}"
     platform: linux/amd64
     restart: unless-stopped
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  gateway:
+    image: caddy:alpine
+    platform: linux/amd64
+    restart: unless-stopped
     environment:
       BLOG_DOMAIN: "${BLOG_DOMAIN:?Set BLOG_DOMAIN to the public hostname}"
     ports:
@@ -11,7 +23,8 @@ services:
     volumes:
       - caddy_data:/data
       - caddy_config:/config
-    mem_limit: 256m
+      - ${GATEWAY_CONFIG:-./Gateway.Caddyfile}:/etc/caddy/Caddyfile:ro
+    mem_limit: 128m
 
 volumes:
   caddy_data:
