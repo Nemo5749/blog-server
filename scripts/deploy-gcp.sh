@@ -4,50 +4,25 @@ set -euo pipefail
 cd "$(dirname "$0")"
 release=$(pwd -P)
 root=$(dirname "$release")
-previous=$(readlink -f "$root/current" 2>/dev/null || true)
 export COMPOSE_PROJECT_NAME=team-blog
-export DOCKER_CONFIG
-DOCKER_CONFIG=$(mktemp -d)
-trap 'rm -r -- "$DOCKER_CONFIG"' EXIT
 
+LOCK_FILE="${HOME:?HOME is required}/.vps-deploy.lock"
+LOCK_TIMEOUT="${DEPLOY_LOCK_TIMEOUT:-300}"
 VERIFY_TIMEOUT="${DEPLOY_VERIFY_TIMEOUT:-45}"
 VERIFY_RETRIES="${DEPLOY_VERIFY_RETRIES:-5}"
 VERIFY_RETRY_SLEEP="${DEPLOY_VERIFY_RETRY_SLEEP:-3}"
 RESOLVE_IP="${DEPLOY_VERIFY_RESOLVE_IP:-127.0.0.1}"
 
-gateway_config_dest() {
-    local sha=$1
-    printf '%s/gateway-config/%s/Gateway.Caddyfile' "$root" "$sha"
-}
-
-install_gateway_config() {
-    local src=$1
-    local sha dest dir
-    [[ -f "$src" ]] || { echo "Missing gateway config: $src" >&2; exit 1; }
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha=$(sha256sum "$src" | awk '{print $1}')
-    else
-        sha=$(shasum -a 256 "$src" | awk '{print $1}')
+acquire_deploy_lock() {
+    if ! command -v flock >/dev/null 2>&1; then
+        echo "flock is required to serialize deployments via $LOCK_FILE" >&2
+        exit 1
     fi
-    dest=$(gateway_config_dest "$sha")
-    if [[ ! -f "$dest" ]]; then
-        dir=$(dirname "$dest")
-        mkdir -p -m 755 "$dir"
-        cp -f "$src" "$dest"
-        chmod 644 "$dest"
+    exec 9>>"$LOCK_FILE"
+    if ! flock -w "$LOCK_TIMEOUT" 9; then
+        echo "Failed to acquire deploy lock $LOCK_FILE within ${LOCK_TIMEOUT}s" >&2
+        exit 1
     fi
-    printf '%s' "$dest"
-}
-
-update_env_gateway_config() {
-    local path=$1
-    local tmp
-    tmp=$(mktemp)
-    if [[ -f .env ]]; then
-        grep -v '^GATEWAY_CONFIG=' .env > "$tmp" || true
-    fi
-    printf 'GATEWAY_CONFIG=%s\n' "$path" >> "$tmp"
-    mv -f "$tmp" .env
 }
 
 read_env_var() {
@@ -60,31 +35,13 @@ read_env_var() {
     printf '%s' "${line#*=}"
 }
 
-remove_release_gateway() {
-    docker compose stop gateway 2>/dev/null || true
-    docker compose rm -sf gateway 2>/dev/null || true
-}
-
-previous_is_legacy_release() {
-    local prev=${1:-$previous}
-    [[ -n "$prev" && -d "$prev" ]] || return 1
-    [[ ! -f "$prev/Gateway.Caddyfile" ]] || return 1
-    if [[ -f "$prev/docker-compose.yml" ]] && grep -Fq '  gateway:' "$prev/docker-compose.yml"; then
-        return 1
-    fi
-    [[ -f "$prev/docker-compose.yml" ]]
-}
-
 rollback_to_previous() {
     local reason=${1:-deploy failed}
-    echo "Rolling back: $reason" >&2
-    if previous_is_legacy_release; then
-        remove_release_gateway
-    fi
+    echo "Rolling back blog service: $reason" >&2
     if [[ -n "$previous" && -d "$previous" ]]; then
         (
             cd "$previous"
-            docker compose -p team-blog up -d --wait
+            docker compose -p team-blog up -d --no-deps --wait blog
         )
     fi
 }
@@ -93,7 +50,7 @@ curl_common_args() {
     printf '%s\n' --noproxy '*' --connect-timeout 5 --max-time "$VERIFY_TIMEOUT"
 }
 
-verify_gateway_https_once() {
+verify_public_https_once() {
     local domain=$1
     local failures=0
     local resolve=(--resolve "$domain:443:$RESOLVE_IP")
@@ -130,10 +87,10 @@ verify_gateway_https_once() {
     (( failures == 0 ))
 }
 
-verify_gateway_https() {
+verify_public_https() {
     local domain=$1 attempt
     for (( attempt = 1; attempt <= VERIFY_RETRIES; attempt++ )); do
-        if verify_gateway_https_once "$domain"; then
+        if verify_public_https_once "$domain"; then
             return 0
         fi
         if (( attempt < VERIFY_RETRIES )); then
@@ -145,36 +102,33 @@ verify_gateway_https() {
 }
 
 switch_current_release() {
-    ln -sfn "$release" "$root/current.next"
-    if mv -Tf "$root/current.next" "$root/current" 2>/dev/null; then
+    local next="$root/current.next"
+    ln -sfn "$release" "$next" || return 1
+    if mv -Tf "$next" "$root/current" 2>/dev/null; then
         return 0
     fi
-    mv -fh "$root/current.next" "$root/current"
+    if mv -fh "$next" "$root/current" 2>/dev/null; then
+        return 0
+    fi
+    echo "Failed to atomically switch $root/current to $release" >&2
+    rm -f "$next" 2>/dev/null || true
+    return 1
 }
 
 if ! command -v curl >/dev/null 2>&1; then
-    echo "curl is required for gateway HTTPS verification before switching current" >&2
+    echo "curl is required for local HTTPS verification before switching current" >&2
     exit 1
 fi
+
+acquire_deploy_lock
+
+previous=$(readlink -f "$root/current" 2>/dev/null || true)
+
+export DOCKER_CONFIG
+DOCKER_CONFIG=$(mktemp -d)
+trap 'rm -r -- "$DOCKER_CONFIG"' EXIT
 
 docker login ghcr.io --username "${1:?GitHub actor required}" --password-stdin
-
-if [[ ! -f Gateway.Caddyfile ]]; then
-    echo "Gateway.Caddyfile missing in release bundle" >&2
-    exit 1
-fi
-
-gateway_path=$(install_gateway_config Gateway.Caddyfile)
-update_env_gateway_config "$gateway_path"
-
-docker compose config --quiet
-docker compose pull
-
-if ! docker compose run --rm --no-deps gateway \
-    caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
-    echo "Gateway Caddyfile preflight validation failed" >&2
-    exit 1
-fi
 
 domain=$(read_env_var BLOG_DOMAIN .env || true)
 if [[ -z "$domain" ]]; then
@@ -182,17 +136,19 @@ if [[ -z "$domain" ]]; then
     exit 1
 fi
 
-if ! docker compose up -d --wait blog; then
+docker compose -p team-blog config --quiet blog
+docker compose -p team-blog pull blog
+
+if ! docker compose -p team-blog up -d --no-deps --wait blog; then
     rollback_to_previous "blog service failed to start"
     exit 1
 fi
-if ! docker compose up -d --wait gateway; then
-    rollback_to_previous "gateway service failed to start"
-    exit 1
-fi
-if ! verify_gateway_https "$domain"; then
+if ! verify_public_https "$domain"; then
     rollback_to_previous "local HTTPS verification failed"
     exit 1
 fi
 
-switch_current_release
+if ! switch_current_release; then
+    rollback_to_previous "failed to switch current release symlink"
+    exit 1
+fi

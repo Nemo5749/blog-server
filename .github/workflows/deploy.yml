@@ -84,7 +84,7 @@ jobs:
           previous=$("${sshcmd[@]}" "set -e; mkdir -p -m 700 '$release'; if test -f team-blog/current/revision; then cat team-blog/current/revision; fi")
           printf 'BLOG_DOMAIN=%s\nBLOG_IMAGE=%s\n' "$BLOG_DOMAIN" "$BLOG_IMAGE" > "$sshdir/.env"
           printf '%s\n' "$GITHUB_SHA" > "$sshdir/revision"
-          scp "${opts[@]}" -P "$GCP_SSH_PORT" -- docker-compose.yml Gateway.Caddyfile scripts/deploy-gcp.sh \
+          scp "${opts[@]}" -P "$GCP_SSH_PORT" -- docker-compose.yml scripts/deploy-gcp.sh \
             "$sshdir/.env" "$sshdir/revision" "$target:$release/"
           printf '%s' "$TOKEN" | "${sshcmd[@]}" "bash '$release/deploy-gcp.sh' '$GITHUB_ACTOR'"
 

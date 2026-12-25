@@ -4,6 +4,8 @@ services:
     platform: linux/amd64
     restart: unless-stopped
     mem_limit: 128m
+    networks:
+      - default
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 5s
@@ -11,21 +13,7 @@ services:
       retries: 3
       start_period: 5s
 
-  gateway:
-    image: caddy:alpine
-    platform: linux/amd64
-    restart: unless-stopped
-    environment:
-      BLOG_DOMAIN: "${BLOG_DOMAIN:?Set BLOG_DOMAIN to the public hostname}"
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - caddy_data:/data
-      - caddy_config:/config
-      - ${GATEWAY_CONFIG:-./Gateway.Caddyfile}:/etc/caddy/Caddyfile:ro
-    mem_limit: 128m
-
-volumes:
-  caddy_data:
-  caddy_config:
+networks:
+  default:
+    name: team-blog_default
+    external: true

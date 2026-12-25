@@ -77,21 +77,22 @@ docker compose version
 
 ### 服务器运行态核查
 
-登录 GCP 实例检查双容器与证书持久卷。`docker ps` 的 **PORTS** 列里，宿主 `0.0.0.0:80`/`443` 映射应只出现在 `team-blog-gateway-1`；`blog` 无宿主端口映射，其镜像 `EXPOSE` 仅会显示为 `80/tcp` 等元数据，不代表对外发布：
+登录 GCP 实例检查博客源站容器、外部网关与证书持久卷。博客项目 `team-blog` 仅运行 `team-blog-blog-1`（无宿主端口映射，显式接入外部网络 `team-blog_default`，镜像 `EXPOSE` 仅显示 `80/tcp` 元数据）；宿主 `0.0.0.0:80`/`443` 监听由独立仓库 `Nemo5749/vps-infra`（服务器目录 `~/vps-infra/current`）管理的 `gateway` 容器负责，并复用持久卷 `team-blog_caddy_data` / `team-blog_caddy_config`：
 
 ```sh
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
-docker stats --no-stream team-blog-blog-1 team-blog-gateway-1
+docker stats --no-stream team-blog-blog-1
+docker network inspect team-blog_default --format '{{range .Containers}}{{.Name}} {{end}}'
 docker volume ls --filter name=team-blog
-docker logs --tail 50 team-blog-gateway-1
 ```
 
-当前 release 的网关配置路径见 `~/team-blog/current/.env` 中的 `GATEWAY_CONFIG`（按 `Gateway.Caddyfile` SHA 固定在 `~/team-blog/gateway-config/` 下）。
+公网网关的 Caddyfile、Compose 定义与日志请在独立网关目录 `~/vps-infra/current` 下核查。
 
 ### 常见排错
 
-- **Caddy 日志出现 `Timeout during connect (likely firewall problem)`**（`docker logs team-blog-gateway-1`）：检查第 2 节 GCP 实例网络标签是否包含 `http-server` 与 `https-server`，保存后执行 `docker restart team-blog-gateway-1` 重试签发。
-- **自旧单容器架构升级**：`deploy-gcp.sh` 会先 `up` 无宿主端口的新 `blog`，Compose 会替换仍占用 `80`/`443` 的旧 `blog` 并释放宿主端口，再启动 `gateway`，**无需手工提前停站**。证书卷名不变时可沿用 `team-blog_caddy_*` 卷；失败回滚勿 `docker volume rm`。若要从网关形态**回退**到旧单容器 release，须先停止并移除当前 `gateway` 以释放 `80`/`443`，再在该上一 release 目录执行 `docker compose -p team-blog up -d --wait`（固定项目名 `team-blog`，勿因目录名生成新项目）。网关 release 之间失败回滚由脚本直接在上一 release 目录执行同一条 `up` 命令，**不强制** `rm` 当前 `gateway`；手工恢复亦然。
+- **Caddy 日志出现 `Timeout during connect (likely firewall problem)`**：检查第 2 节 GCP 实例网络标签是否包含 `http-server` 与 `https-server`，并到独立网关目录 `~/vps-infra/current` 查看 `gateway` 容器日志与按 `Nemo5749/vps-infra` 流程重启/验证。
+- **部署互斥与回滚边界**：`scripts/deploy-gcp.sh` 通过 Linux `flock` 锁定 `$HOME/.vps-deploy.lock`，与 `Nemo5749/vps-infra` 的网关发布互斥；`config` / `pull` / `up` 与失败回滚均严格只操作 `blog` 服务（`docker compose -p team-blog up -d --no-deps --wait blog`），即使上一 release 仍包含旧版 `gateway` 定义也不会重启旧版网关或操作 `team-blog_caddy_*` 卷。
+- **迁移后禁止旧版回退与重跑旧 CI**：网关迁出到 `Nemo5749/vps-infra`（`~/vps-infra/current`）后，**不可**使用旧版 `deploy-gcp.sh` 整体回退，也**不可**在 GitHub Actions 中重跑迁移前的旧部署运行（旧脚本/旧 CI 会尝试启动或移除博客侧 `gateway` 容器，与独立网关争抢 `80`/`443` 端口）。跨版本与回滚均**勿** `docker volume rm` 删除 `team-blog_caddy_*` 卷。
 - **SSH 连接被拒或 Host Key 不匹配**：确认 GitHub Secret `GCP_SSH_KNOWN_HOSTS` 与服务器 `/etc/ssh/ssh_host_ed25519_key.pub` 一致。
 
 ---
@@ -101,8 +102,32 @@ docker logs --tail 50 team-blog-gateway-1
 因为文章内所有图片和站内链接均采用相对路径，且 `SITE_URL` / `BLOG_DOMAIN` 全部参数化，迁移正式域名无需修改任何 Markdown 文章。按以下顺序操作；切换时长取决于 DNS 与证书签发，本文档不对停机时间作承诺。
 
 1. **配置新域名 DNS**：在域名注册商（如 Cloudflare / Porkbun / Namecheap）为新域名（如 `blog.example.com`）添加 `A` 记录，指向同一台 GCP 实例公网 IP，等待生效（用 `dig +short blog.example.com A` 确认）。
-   - **保留旧 DuckDNS 域名的 A 记录不要立即删除**，以便旧链接自动 301 跳转。
-2. **启用 `Gateway.Caddyfile` 中的 301 永久重定向**：取消注释旧域名块，并保留与线上一致的 HSTS，例如：
+   - **保留旧 DuckDNS 域名的 A 记录不要立即删除**，以便过渡期探活与后续 301 跳转。
+2. **网关第一阶段（在 `Nemo5749/vps-infra` 保留旧主域、同时临时服务新域）**：在 `Nemo5749/vps-infra`（服务器目录 `~/vps-infra/current`）中，**先保持旧域名作为主域**（继续用于旧域 `/rss.xml` 验收，暂不对旧域配置 301），同时新增一条指向 `blog:80` 的临时站点块为新域名签发 TLS 证书并提供反代（保留与线上一致的 HSTS），并完成网关发布，例如：
+   ```caddyfile
+   {$BLOG_DOMAIN} {
+       @https protocol https
+       header @https Strict-Transport-Security "max-age=86400"
+
+       reverse_proxy blog:80
+   }
+
+   blog.example.com {
+       @https protocol https
+       header @https Strict-Transport-Security "max-age=86400"
+
+       reverse_proxy blog:80
+   }
+   ```
+   > 原因：在博客镜像按新域名重新生成 `/rss.xml` 之前，若先将旧域改为 301 或先把网关主域验收切到新域，旧域会返回 301、新域 `/rss.xml` 仍含旧域链接，均会被 HTTPS + RSS 探活拦截。
+3. **更新博客仓库 `BLOG_DOMAIN` 并发布新域博客**：
+   - 将博客仓库 GitHub Repository Variable `BLOG_DOMAIN` 从旧域名改为新域名（例如 `blog.example.com`）：
+     ```sh
+     gh variable set BLOG_DOMAIN --repo Nemo5749/blog-server --body 'blog.example.com'
+     ```
+   - 在博客仓库通过 `workflow_dispatch` 或正常推送 `main` 触发 `.github/workflows/deploy.yml`：
+     GitHub Actions 会用新 `SITE_URL=https://blog.example.com` 重新编译静态站点与 `/rss.xml` 并发布 `blog` 容器；由于网关已在上一步临时服务新域并完成证书签发，`deploy-gcp.sh` 对 `https://blog.example.com/` 与 `/rss.xml` 的本机 HTTPS 探活可直接通过。
+4. **网关第二阶段（在 `Nemo5749/vps-infra` 切换新主域并给旧域配置 301）**：确认新域名博客发布完成后，在 `Nemo5749/vps-infra` 将网关主域变量 `BLOG_DOMAIN` 改为新域名（以新域完成网关侧 HTTPS + RSS 验收），并将旧域名站点块改为 `301` 永久重定向后重新发布网关，例如：
    ```caddyfile
    {$BLOG_DOMAIN} {
        @https protocol https
@@ -115,25 +140,14 @@ docker logs --tail 50 team-blog-gateway-1
        redir https://{$BLOG_DOMAIN}{uri} 301
    }
    ```
-3. **更新 GitHub Repository Variable**：将 `BLOG_DOMAIN` 从旧域名改为新域名（例如 `blog.example.com`）：
-   ```sh
-   gh variable set BLOG_DOMAIN --repo Nemo5749/blog-server --body 'blog.example.com'
-   ```
-4. **提交并推送 `Gateway.Caddyfile` 到 `main`**：
-   ```sh
-   git add Gateway.Caddyfile
-   git commit -m "chore: migrate blog domain and redirect old duckdns host"
-   git push origin main
-   ```
-   GitHub Actions 会用新 `SITE_URL=https://blog.example.com` 重新编译 RSS 和 `blog` 镜像；`gateway` 为新域名签发 HTTPS 并保留旧域名证书以完成 301 跳转。
 5. **双域名验收**：
    ```sh
    ./scripts/verify-domain.sh blog.example.com 34.4.219.233
    curl -sSI https://schnappi-one-mile.duckdns.org/posts/first-post/ | head -n 5
    ```
    确认新域名所有检查 `[PASS]`，且旧域名文章地址返回 `HTTP/2 301` 并携带原路径跳转至 `https://blog.example.com/posts/first-post/`。
-6. **后续清理（可选）**：观察数周、确认外部引用与 RSS 订阅者已切至新域名后，再移除 `Gateway.Caddyfile` 中的旧域名重定向块与 DuckDNS 记录。
+6. **后续清理（可选）**：观察数周、确认外部引用与 RSS 订阅者已切至新域名后，再在 `Nemo5749/vps-infra` 中移除旧域名重定向块，并清理 DuckDNS 记录。
 
-### 未来游戏站（预留接入步骤）
+### 未来其他站点（如游戏站）
 
-游戏放在**独立 Git 仓库**与独立 Compose 项目中运行。接入时在博客 `docker-compose.yml` 为 `gateway` **同时**保留默认网络 `team-blog_default`（继续反代 `blog`）并加入 `external: true` 的游戏网络（示例 `game_default`）；在 `Gateway.Caddyfile` 取消注释 `game.example.com { reverse_proxy game:80 }` 类块。游戏域名、DNS 与容器由游戏仓库自行管理；本仓库文档与注释仅作接入模板，不代为开通生产资源。
+其他站点放在**独立 Git 仓库**与独立 Compose 项目中运行，并由独立网关仓库 `Nemo5749/vps-infra`（`~/vps-infra/current`）统一接入外部网络并维护反代规则；博客仓库仅管理 `team-blog` 项目下的 `blog` 服务，不再承载网关配置。
